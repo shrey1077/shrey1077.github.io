@@ -39,8 +39,8 @@ import { BrainSequence } from "@/components/home/BrainSequence";
 import { LeftRightBrain } from "@/components/home/LeftRightBrain";
 import { CodeStream } from "@/components/home/CodeStream";
 import { Corner3DGrid } from "@/components/home/Corner3DGrid";
-import { ORB_SRC, PortraitOrb } from "@/components/home/PortraitOrb";
-import { markPhotoShown } from "@/components/home/nearness";
+import { ORB_SRC, ORB_SRC_PHONE, PortraitOrb } from "@/components/home/PortraitOrb";
+import { markPhotoShown, NOT_PHONE_MEDIA, PHONE_MEDIA } from "@/components/home/nearness";
 import { clipFor, easeTime, gridFor } from "@/components/home/pixelDissolve";
 import { useInViewport } from "@/hooks/useInViewport";
 import { DURATION, EASE_IN_OUT, EASE_OUT } from "@/constants/motion";
@@ -161,8 +161,12 @@ export function HeroStage() {
   // fetch them first, at high priority, rather than discover them then,
   // behind everything else (speed fix 1, 2026-10-12). Nothing on screen
   // changes: the orb still appears, and fades in, exactly when it did.
-  preload(ORB_SRC.line, { as: "image", fetchPriority: "high" });
-  preload(ORB_SRC.paint, { as: "image", fetchPriority: "high" });
+  // A phone preloads its own pair, a smaller one (2026-12-01): `media` picks,
+  // by the same query the orb picks its pictures by (PortraitOrb).
+  preload(ORB_SRC.line, { as: "image", fetchPriority: "high", media: NOT_PHONE_MEDIA });
+  preload(ORB_SRC.paint, { as: "image", fetchPriority: "high", media: NOT_PHONE_MEDIA });
+  preload(ORB_SRC_PHONE.line, { as: "image", fetchPriority: "high", media: PHONE_MEDIA });
+  preload(ORB_SRC_PHONE.paint, { as: "image", fetchPriority: "high", media: PHONE_MEDIA });
 
   // Keep the scrub loop running while the hero is near the viewport; idle it
   // once the visitor has scrolled well past.

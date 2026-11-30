@@ -64,8 +64,9 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import { useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion";
 import { IDLE_MS, SWEEP_PERIOD } from "@/components/home/idleSweep";
-import { markPhotoShown } from "@/components/home/nearness";
+import { markPhotoShown, PHONE_MEDIA } from "@/components/home/nearness";
 import { hash, smooth } from "@/components/home/pixelDissolve";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 /** The two frames. ⚠ HeroStage preloads both from the page's <head>
  *  (2026-10-12, speed fix 1): the orb only renders once the stage has been
@@ -73,6 +74,12 @@ import { hash, smooth } from "@/components/home/pixelDissolve";
  *  not learn of the photo until then — and would fetch it behind everything
  *  else the page asks for at that moment. */
 export const ORB_SRC = { line: "/content/portrait/orb-line.webp", paint: "/content/portrait/orb-paint.webp" } as const;
+/** …and a phone's (owner, 2026-12-01: "do 3 and 4" — the fourth speed step):
+ *  1000 × 505, 128 KB the pair instead of 385 (scripts/prepare-orb-phone.mjs).
+ *  ⚠ CHOSEN BY PHONE_MEDIA, in both places: the preload in the <head> (its
+ *  `media`) and here — the same query, so the browser fetches exactly the one
+ *  pair it then draws, never both. */
+export const ORB_SRC_PHONE = { line: "/content/portrait/orb-line-phone.webp", paint: "/content/portrait/orb-paint-phone.webp" } as const;
 
 /** Both frames share this canvas exactly. See the header. */
 const ASPECT = 1200 / 606;
@@ -111,6 +118,9 @@ const FOLLOW = 9;
 
 export function PortraitOrb({ className = "" }: { className?: string }) {
   const reduceMotion = useReducedMotion();
+  // ⚠ The orb first renders after the page's code has run (it waits for the
+  // stage's measure), never while hydrating, so this is the device's answer.
+  const src = useMediaQuery(PHONE_MEDIA) ? ORB_SRC_PHONE : ORB_SRC;
   const rootRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const paintRef = useRef<HTMLDivElement>(null);
@@ -281,7 +291,7 @@ export function PortraitOrb({ className = "" }: { className?: string }) {
       {/* Logic half — circuit ring, mono portrait. */}
       <div ref={lineRef} className="absolute inset-0">
         <Image
-          src={ORB_SRC.line}
+          src={src.line}
           alt="Shrey Singh"
           fill
           sizes="500px"
@@ -298,7 +308,7 @@ export function PortraitOrb({ className = "" }: { className?: string }) {
             2026-10-12): the photo is the first screen's picture, and it is
             whole only when both halves are in. */}
         <Image
-          src={ORB_SRC.paint}
+          src={src.paint}
           alt=""
           fill
           sizes="500px"

@@ -20,6 +20,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { leanSrc } from "@/constants/leanPngs";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE_OUT } from "@/constants/motion";
 import { EducationMark, PartTimeMark } from "@/components/home/HomeMarks";
@@ -86,7 +87,7 @@ function ChessMark() {
   return (
     <span className="relative block size-6 shrink-0">
       <Image
-        src="/content/icons/chess.png"
+        src={leanSrc("/content/icons/chess.png")}
         alt=""
         fill
         sizes="24px"

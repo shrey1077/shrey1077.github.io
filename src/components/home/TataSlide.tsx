@@ -86,6 +86,7 @@ import type { Showcase } from "@/constants/showcase";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { TataTurn } from "@/components/home/TataTurn";
 import { typeVoiceClass } from "@/constants/typography";
+import { leanSrc } from "@/constants/leanPngs";
 import { FILM, FILM_RATIO, FIRST, HOLD_MS, LAST_FRAME, inkOf, layout, loadWrap, paintLetters, wake, type Painted, type Wrap } from "@/components/film/setFree";
 
 // The Tata page's own files (TATA_GRID, TATA_GUIDELINES.wordmark, TATA_HERO.art
@@ -120,7 +121,7 @@ function CampusMarks() {
           {near && (
             // eslint-disable-next-line @next/next/no-img-element -- placed by its ink, which next/image's fill cannot do
             <img
-              src={m.src}
+              src={leanSrc(m.src)}
               alt={m.alt}
               className="absolute max-w-none"
               style={{

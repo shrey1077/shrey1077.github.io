@@ -59,13 +59,17 @@
  * it plays there and back by itself. Cropped as the still was: its right edge
  * and top on a wide screen, the cast on a tall one. The still (key-art.webp,
  * key-art-960.webp) stays on disk, unused.
+ *
+ * STILL AGAIN since 2026-12-01 (owner: "remove the ai extincts video Bg"):
+ * the film is off (COUNCIL_FILM, kept) and the key art stands as a still,
+ * cropped as it was before the film.
  */
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { FilmScrub, type FilmCut } from "@/components/home/FilmScrub";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePixelPresence } from "@/components/home/pixelReveal";
-import { RoomImage as Image } from "@/components/home/nearness";
+import { NearContext, RoomImage as Image, useOnPhone } from "@/components/home/nearness";
 import { PixelButton } from "@/components/home/PixelButton";
 import { SlidePanel } from "@/components/home/SlidePanel";
 import { ExtinctsReader } from "@/components/home/ExtinctsRoom";
@@ -83,6 +87,17 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** The council on the ridge, 0–2 s of the owner's film, 25 frames
  *  (scripts/prepare-extincts-council.mjs). */
 const COUNCIL: FilmCut = { dir: "/content/extincts/council", frames: 25, w: 1920, h: 1080, big: 1280, small: 960 };
+/** OFF since 2026-12-01 (owner: "remove the ai extincts video Bg"): the slide
+ *  stands on the still key art again, as it did before the film (2026-10-17
+ *  → 18) — the film's 25 frames (1.5–3 MB a visit) are not fetched. Kept, all
+ *  of it — the frames in public/content/extincts/council, FilmScrub, the code
+ *  below; set this to true to bring it back. (The owner was asked "the still
+ *  art, or the plain sky?" and moved on; the still was the recommendation.) */
+const COUNCIL_FILM = false;
+/** The EXMANGA key art (owner's upload, 2026-10-17), and a copy for phones —
+ *  the one a phone gets (134 KB, as the film's phone frames were 960 wide). */
+const ART = "/content/extincts/key-art.webp";
+const ART_SMALL = "/content/extincts/key-art-960.webp";
 /** The sky along the art's top edge, left to right (read off its pixels). */
 const SKY = "linear-gradient(90deg, rgb(50,72,114), rgb(10,39,78) 45%, rgb(4,21,46))";
 
@@ -266,6 +281,8 @@ export function SheetCycle({ live, reduceMotion }: { live: boolean; reduceMotion
 
 export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boolean; live?: boolean }) {
   const tall = useMediaQuery("(orientation: portrait)");
+  const near = useContext(NearContext);
+  const phone = useOnPhone();
   const [panel, setPanel] = useState<Panel>(null);
   const [reading, setReading] = useState<ExtinctsReport | null>(null);
   // The reader mounts on the first open, never in the static render.
@@ -283,8 +300,24 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
       {/* The key art, from the strip's foot down, fading in from the sky
           above it; a shade under the words. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem))] [mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]">
-        <FilmScrub cut={COUNCIL} live={live} reduceMotion={reduceMotion} fit="cover" focus={tall ? { x: 0.3, y: 0.5 } : { x: 1, y: 0 }} />
-        <p className="sr-only">The council of The Extincts Project on a snowy ridge above a city at war</p>
+        {COUNCIL_FILM ? (
+          <>
+            <FilmScrub cut={COUNCIL} live={live} reduceMotion={reduceMotion} fit="cover" focus={tall ? { x: 0.3, y: 0.5 } : { x: 1, y: 0 }} />
+            <p className="sr-only">The council of The Extincts Project on a snowy ridge above a city at war</p>
+          </>
+        ) : (
+          near && (
+            // eslint-disable-next-line @next/next/no-img-element -- the slide's ground, cropped to keep its title (wide) or its cast (tall)
+            <img
+              src={phone ? ART_SMALL : ART}
+              srcSet={phone ? undefined : `${ART_SMALL} 960w, ${ART} 1672w`}
+              sizes="100vw"
+              alt="EXMANGA key art: the cast of The Extincts Project on a snowy ridge above a city at war"
+              decoding="async"
+              className="h-full w-full object-cover object-[40%_50%] landscape:object-[100%_0%]"
+            />
+          )
+        )}
       </div>
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(3,8,20,0.55),transparent_32%),linear-gradient(to_top,rgba(3,8,20,0.88),rgba(3,8,20,0.4)_42%,transparent_62%)] landscape:bg-[radial-gradient(42%_62%_at_100%_80%,rgba(3,8,20,0.82),rgba(3,8,20,0.5)_55%,transparent)]" />
 

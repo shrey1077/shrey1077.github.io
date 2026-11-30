@@ -22,6 +22,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { leanSrc } from "@/constants/leanPngs";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { EASE_OUT } from "@/constants/motion";
 import { EducationMark, PartTimeMark } from "@/components/home/HomeMarks";
@@ -86,7 +87,7 @@ const LEFT: Fact[] = [
     value: (
       <>
         <span className="relative block size-[1.15em] shrink-0 [filter:invert(1)_brightness(1.5)]">
-          <Image src="/content/icons/chess.png" alt="" fill sizes="24px" className="object-contain" />
+          <Image src={leanSrc("/content/icons/chess.png")} alt="" fill sizes="24px" className="object-contain" />
         </span>
         <span className="font-sans font-bold text-white">{CHESS_RATING}</span>
       </>

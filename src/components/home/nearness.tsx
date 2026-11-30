@@ -19,6 +19,11 @@
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import Image, { type ImageProps } from "next/image";
+// The WebP beside a PNG the home page shows, drawn at the size it shows it
+// (owner, 2026-12-01: "do 3 and 4" — the third speed step;
+// scripts/prepare-lean-pngs.mjs): 47 PNGs, 2.5 MB → 0.3 MB. ⚠ Home-page
+// sizes: the client pages keep the PNG.
+import { leanSrc } from "@/constants/leanPngs";
 
 /** True where pictures may load. The default — no provider — is true. */
 export const NearContext = createContext(true);
@@ -39,6 +44,13 @@ export function onPhone(): boolean {
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
   return saveData || (Math.min(screen.width, screen.height) <= 520 && window.matchMedia("(pointer: coarse)").matches);
 }
+/** `onPhone`'s test as a media query (Save-Data aside), for a choice that must
+ *  be made before the page's code runs — the photo's preload in the <head>
+ *  (HeroStage) — and the picture that has to agree with it (PortraitOrb).
+ *  device-width/height are the screen's, as `screen.width/height` are. The
+ *  second is its exact complement: one or the other always holds. */
+export const PHONE_MEDIA = "(pointer: coarse) and (max-device-width: 520px), (pointer: coarse) and (max-device-height: 520px)";
+export const NOT_PHONE_MEDIA = "(pointer: fine), (pointer: none), (min-device-width: 521px) and (min-device-height: 521px)";
 const noSubscribe = () => () => {};
 const serverFalse = () => false;
 /** `onPhone` for render: false on the server and while hydrating, then the
@@ -48,10 +60,11 @@ export const useOnPhone = () => useSyncExternalStore(noSubscribe, onPhone, serve
 /** A transparent pixel: what a waiting picture shows (it is hidden anyway). */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-/** next/image, holding its download until its room is near. */
+/** next/image, holding its download until its room is near — and drawing a
+ *  PNG's lean WebP where it has one (`leanSrc`). */
 export function RoomImage({ src, alt, ...rest }: ImageProps) {
   const near = useContext(NearContext);
-  return <Image {...rest} alt={alt} src={near ? src : BLANK} />;
+  return <Image {...rest} alt={alt} src={near ? leanSrc(src) : BLANK} />;
 }
 
 // ── The page's own milestones.
