@@ -32,14 +32,27 @@
  * holds for the browser session (sessionStorage). A simple gate by the
  * owner's choice: the agents' words still ship with the page, for anyone who
  * reads its code.
+ *
+ * PUBLIC AGAIN since 2026-11-30 (owner: "list our agents too, with proper
+ * explanations… only the icon and explanation/idea behind it" — "everything
+ * public, but no access to actual agents, tree shud be visible"): PRIVATE is
+ * false, so the lock is never shown (it is kept, with the password's hash, to
+ * turn back on). The window opens on THE LIST — every built agent, its icon,
+ * name, post, who it reports to, and the idea behind it, one under another on
+ * a phone and two across where there is room — and the switch above it turns
+ * to THE TREE, as before. Nothing links to an agent itself: the words only.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { PixelButton } from "@/components/home/PixelButton";
 import { RAINBOW } from "@/components/home/MoodField";
-import { AGENT_SYSTEM, type AgentStatus, type SystemAgent } from "@/constants/agentSystem";
+import { NearContext } from "@/components/home/nearness";
+import { AGENT_ICONS, AGENT_SYSTEM, type AgentStatus, type SystemAgent } from "@/constants/agentSystem";
 import { typeVoiceClass } from "@/constants/typography";
+
+/** The password gate. Off: the agents are public (see the header). */
+const PRIVATE = false;
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] text-neutral-500`;
 /** A pill's width, and where each depth's column starts, in % of the tree —
@@ -193,8 +206,10 @@ export function AgentsSlide({
   const narrow = useMediaQuery("(max-width: 639px)");
   const { w: NODE_W, cols } = narrow ? NARROW : WIDE;
   const { nodes, rows } = useMemo(() => place(AGENT_SYSTEM, cols), [cols]);
-  const [pick, setPick] = useState("alfred");
-  const [unlocked, setUnlocked] = useState(false);
+  const [pick, setPick] = useState("morpheus");
+  const [view, setView] = useState<"list" | "tree">("list");
+  const [unlockedHere, setUnlocked] = useState(false);
+  const unlocked = !PRIVATE || unlockedHere;
   useEffect(() => {
     let had = false;
     try {
@@ -213,7 +228,19 @@ export function AgentsSlide({
     return s;
   }, [picked, nodes]);
   const all = [...nodes.values()];
-  const counts = { active: all.filter((a) => a.status !== "suggested").length, suggested: all.filter((a) => a.status === "suggested").length };
+  // The list: the built agents, in the tree's own order (each after the one
+  // it reports to), the hub first.
+  const listed = useMemo(() => {
+    const out: Placed[] = [];
+    const walk = (id: string) => {
+      const n = nodes.get(id)!;
+      if (n.status !== "suggested") out.push(n);
+      n.kids.forEach(walk);
+    };
+    walk(AGENT_SYSTEM.find((a) => !a.parent)!.id);
+    return out;
+  }, [nodes]);
+  const counts ={ active: all.filter((a) => a.status !== "suggested").length, suggested: all.filter((a) => a.status === "suggested").length };
   const crossLinks = all.flatMap((a) => (a.links ?? []).map((l) => ({ from: a, to: nodes.get(l.to)!, label: l.label })));
 
   // The card scrolls by itself where its words outrun it (a small phone).
@@ -228,7 +255,7 @@ export function AgentsSlide({
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
-  }, [rows, narrow, unlocked]);
+  }, [rows, narrow, unlocked, view]);
   const cardRef = useRef<HTMLElement>(null);
   const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
@@ -240,7 +267,7 @@ export function AgentsSlide({
     const ro = new ResizeObserver(look);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [pick, unlocked]);
+  }, [pick, unlocked, view]);
 
   const parent = picked.parent ? nodes.get(picked.parent) : undefined;
   const works = [
@@ -271,7 +298,19 @@ export function AgentsSlide({
         </div>
 
         {swap ?? (unlocked ? (
-        <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1.75fr)_minmax(0,1fr)] gap-3 overflow-hidden rounded-2xl bg-white p-3 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)] ring-1 ring-neutral-900/[0.08] sm:p-5 landscape:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] landscape:grid-rows-1 landscape:gap-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden rounded-2xl bg-white p-3 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)] ring-1 ring-neutral-900/[0.08] sm:p-5 [@media(max-height:31.25rem)]:gap-1.5 [@media(max-height:31.25rem)]:p-2.5">
+          <ViewSwitch view={view} onView={setView} />
+          {view === "list" ? (
+            <AgentList
+              agents={listed}
+              nameOf={(id) => nodes.get(id)?.name}
+              onTree={(id) => {
+                setPick(id);
+                setView("tree");
+              }}
+            />
+          ) : (
+        <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1.75fr)_minmax(0,1fr)] gap-3 overflow-hidden landscape:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] landscape:grid-rows-1 landscape:gap-6">
           {/* ── The tree. */}
           {/* The rows keep a least height (more on a phone, where a post
               takes two lines), and the tree scrolls in its own window only
@@ -361,7 +400,10 @@ export function AgentsSlide({
                 {STATUS[picked.status]}
               </span>
             </div>
-            <h3 className="face-creative text-[clamp(1.4rem,3vw,2.6rem)] font-bold leading-none text-neutral-900 [@media(max-height:42rem)]:text-[1.25rem]">{picked.name}</h3>
+            <div className="flex items-center gap-2.5">
+              <AgentIcon agent={picked} className="size-9 sm:size-11 [@media(max-height:42rem)]:size-8" />
+              <h3 className="face-creative text-[clamp(1.4rem,3vw,2.6rem)] font-bold leading-none text-neutral-900 [@media(max-height:42rem)]:text-[1.25rem]">{picked.name}</h3>
+            </div>
             <p className="font-helv -mt-0.5 text-[0.78rem] text-neutral-500">{picked.role}</p>
             <p className="font-helv text-[clamp(0.74rem,1.1vw,0.92rem)] leading-snug text-neutral-700 landscape:leading-relaxed [@media(max-height:42rem)]:text-[0.7rem] [@media(max-height:42rem)]:leading-[1.35]">
               {picked.text}
@@ -401,6 +443,8 @@ export function AgentsSlide({
             </dl>
           </article>
         </div>
+          )}
+        </div>
         ) : (
           <AgentsLock onOpen={() => setUnlocked(true)} />
         ))}
@@ -409,6 +453,92 @@ export function AgentsSlide({
         <PixelButton side="creative">The system — in development</PixelButton>
       </div>
     </section>
+  );
+}
+
+/** An agent's icon — fetched once its room is near (they are small: the
+ *  drawn ones under 1 KB, the others about 6 KB). */
+function AgentIcon({ agent, className }: { agent: SystemAgent; className: string }) {
+  const near = useContext(NearContext);
+  if (!agent.icon) return null;
+  if (!near) return <span aria-hidden className={`block shrink-0 rounded-[22%] bg-neutral-900/10 ${className}`} />;
+  // eslint-disable-next-line @next/next/no-img-element -- an SVG or a 192 px icon, shown at 36–56 px
+  return <img src={`${AGENT_ICONS}/${agent.icon}`} alt="" width={56} height={56} className={`block shrink-0 rounded-[22%] ${className}`} />;
+}
+
+/** List or tree. */
+function ViewSwitch({ view, onView }: { view: "list" | "tree"; onView: (v: "list" | "tree") => void }) {
+  const VIEWS = [
+    ["list", "All agents"],
+    ["tree", "System tree"],
+  ] as const;
+  return (
+    <div role="tablist" aria-label="Show the agents as" className="flex shrink-0 items-center gap-1 self-start rounded-full bg-neutral-100 p-1">
+      {VIEWS.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={view === id}
+          onClick={() => onView(id)}
+          className={`face-creative rounded-full px-3 py-1 text-[0.74rem] font-bold leading-tight outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-neutral-900/40 ${
+            view === id ? "bg-neutral-950 text-white" : "text-neutral-700 hover:text-neutral-950"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Every built agent: its icon, name, post, who it reports to, and the idea
+ *  behind it — one under another on a phone, two across where there is room.
+ *  The list scrolls in its own window (data-own-scroll) when it outruns it. */
+function AgentList({ agents, nameOf, onTree }: { agents: readonly Placed[]; nameOf: (id: string) => string | undefined; onTree: (id: string) => void }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const look = () => setScrolls(el.scrollHeight > el.clientHeight + 1);
+    look();
+    const ro = new ResizeObserver(look);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <ul
+      ref={ref}
+      role="tabpanel"
+      aria-label="All agents"
+      data-own-scroll={scrolls || undefined}
+      className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-2.5 overflow-y-auto overscroll-contain pr-0.5 md:grid-cols-2 [@media(min-aspect-ratio:19/10)]:grid-cols-2"
+    >
+      {agents.map((a) => (
+        <li key={a.id} className="flex gap-3 rounded-xl bg-neutral-50 p-3 ring-1 ring-neutral-900/[0.06]">
+          <AgentIcon agent={a} className="size-12 sm:size-14" />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <h3 className="face-creative text-[1.05rem] font-bold leading-tight text-neutral-900">{a.name}</h3>
+              <p className={META}>{a.position}</p>
+            </div>
+            <p className="font-helv mt-0.5 text-[0.72rem] leading-snug text-neutral-500">
+              {a.role}
+              {a.parent ? ` · reports to ${nameOf(a.parent)}` : ""}
+            </p>
+            <p className="font-helv mt-1.5 text-[0.8rem] leading-snug text-neutral-700">{a.text}</p>
+            <button
+              type="button"
+              onClick={() => onTree(a.id)}
+              className="face-creative mt-1.5 rounded text-[0.72rem] font-bold text-neutral-900 underline decoration-neutral-900/30 underline-offset-2 outline-none hover:decoration-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-900/40"
+            >
+              Where it sits in the system →
+            </button>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

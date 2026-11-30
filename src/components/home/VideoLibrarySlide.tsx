@@ -14,18 +14,36 @@
  *
  * ADD A FILM: an entry in FILMS — its title, and the id from its link
  * (youtube.com/watch?v=ID or youtu.be/ID).
+ *
+ * OR ONE OF OUR OWN (owner, 2026-11-30: "I have one ready as "6" in rob.aep
+ * folder, rename it as Bank Heist and upload and display"): the film in
+ * public/content/videos/ai-films, encoded for the web (H.264, fast start —
+ * it plays while it comes down), with a still of its own. Nothing of it is
+ * fetched until it is asked for: the still waits until the slide is near,
+ * and the film until play is pressed. A vertical film stands at its own shape
+ * in the middle of the screen, black either side.
  */
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { PixelButton } from "@/components/home/PixelButton";
+import { NearContext } from "@/components/home/nearness";
 import { typeVoiceClass } from "@/constants/typography";
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] text-neutral-500`;
 
-/** The films, in order: none yet. { title: "…", youtube: "ID", note?: "…" }. */
-const FILMS: { title: string; youtube: string; note?: string }[] = [];
+type Film = { title: string; note?: string } & ({ youtube: string } | { src: string; poster: string });
+
+const AI_FILMS = "/content/videos/ai-films";
+/** The films, in order. A YouTube one: { title, youtube: "ID" }; one of our
+ *  own: { title, src, poster }. */
+const FILMS: Film[] = [
+  // D:/Shrey/AI filmmaking/rob1.aep_AME/6.mp4 — 72 s, 720 × 1280, from 91 MB to 16.8 MB.
+  { title: "Bank Heist", src: `${AI_FILMS}/bank-heist.mp4`, poster: `${AI_FILMS}/bank-heist.webp`, note: "AI documentary short · 1 min 12 s" },
+];
+const keyOf = (f: Film) => ("youtube" in f ? f.youtube : f.src);
 
 export function VideoLibrarySlide() {
+  const near = useContext(NearContext);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState<string | null>(null);
   const film = FILMS[i];
@@ -44,7 +62,7 @@ export function VideoLibrarySlide() {
             ) : (
               FILMS.map((f, k) => (
                 <button
-                  key={f.youtube}
+                  key={keyOf(f)}
                   type="button"
                   onClick={() => {
                     setI(k);
@@ -62,28 +80,49 @@ export function VideoLibrarySlide() {
           </div>
           <div className="relative min-h-0 overflow-hidden rounded-xl bg-neutral-950">
             {film ? (
-              playing === film.youtube ? (
-                <iframe
-                  key={film.youtube}
-                  src={`https://www.youtube-nocookie.com/embed/${film.youtube}?autoplay=1&rel=0&modestbranding=1`}
-                  title={film.title}
-                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full"
-                />
+              playing === keyOf(film) ? (
+                "youtube" in film ? (
+                  <iframe
+                    key={film.youtube}
+                    src={`https://www.youtube-nocookie.com/embed/${film.youtube}?autoplay=1&rel=0&modestbranding=1`}
+                    title={film.title}
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full"
+                  />
+                ) : (
+                  <video
+                    key={film.src}
+                    src={film.src}
+                    poster={film.poster}
+                    controls
+                    autoPlay
+                    playsInline
+                    preload="metadata"
+                    aria-label={film.title}
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                )
               ) : (
                 <button
                   type="button"
-                  onClick={() => setPlaying(film.youtube)}
+                  onClick={() => setPlaying(keyOf(film))}
                   aria-label={`Play ${film.title}`}
                   className="group absolute inset-0 grid place-items-center outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own still, only once there is a film */}
-                  <img src={`https://i.ytimg.com/vi/${film.youtube}/hqdefault.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
+                  {"youtube" in film ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- YouTube's own still, only once there is a film
+                    <img src={`https://i.ytimg.com/vi/${film.youtube}/hqdefault.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity group-hover:opacity-100" />
+                  ) : (
+                    near && (
+                      // eslint-disable-next-line @next/next/no-img-element -- the film's own still (25 KB), only once the slide is near
+                      <img src={film.poster} alt="" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
+                    )
+                  )}
                   <span className="relative grid size-16 place-items-center rounded-full bg-white/90 text-neutral-950 shadow-lg transition-transform group-hover:scale-105">
                     <span aria-hidden className="ml-1 text-xl">▶</span>
                   </span>
-                  {film.note && <span className="font-helv absolute bottom-3 left-4 text-xs text-white/80">{film.note}</span>}
+                  {film.note && <span className="font-helv absolute bottom-3 left-4 right-4 text-xs text-white/80 [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">{film.note}</span>}
                 </button>
               )
             ) : (

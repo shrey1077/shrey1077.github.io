@@ -24,6 +24,18 @@
  * Desk under Market Guru, Web Desk under the Brand Desk.
  * ⚠ Nothing personal (public page): no health, money or calendar details of
  * the owner's own — what each agent is and does.
+ *
+ * 2026-11-30 (owner: "We need to list our agents too, with proper
+ * explanations, dont upload as project but only the icon and explanation/idea
+ * behind it" — "everything public, but no access to actual agents, tree shud
+ * be visible"): the hub is MORPHEUS now (the Alfred project renamed itself);
+ * Dr. House is told from his own project and is built, not a draft; NIOBI
+ * (D:/Projects/Mrs-Dieting, README) joins under him. Each built agent has an
+ * ICON in public/content/agents: Morpheus's, Hitchcock's and Niobi's are
+ * their projects' own (morpheus.ico, hitchcock-icon.png, icon.svg); the rest
+ * were drawn to match them — a dark tile, one symbol — Dr. House's after his
+ * logo's colours and cane, with no actor's face (owner: "make similar but
+ * different").
  */
 
 import { AGENTS } from "@/constants/agents";
@@ -45,41 +57,49 @@ export interface SystemAgent {
   status: AgentStatus;
   /** Agents it works with across the tree (drawn as a dashed link). */
   links?: { to: string; label: string }[];
+  /** Its icon, a file in AGENT_ICONS — the built ones only. */
+  icon?: string;
 }
+
+/** Where the agents' icons are. */
+export const AGENT_ICONS = "/content/agents";
 
 const intro = (id: string) => AGENTS.find((a) => a.id === id)?.intro ?? "";
 
 export const AGENT_SYSTEM: readonly SystemAgent[] = [
   {
-    id: "alfred",
+    id: "morpheus",
     position: "Chief of Staff",
-    name: "Alfred",
-    role: "The hub · personal agent for Windows",
-    text: intro("alfred"),
+    name: "Morpheus",
+    role: "The hub · voice-first agent for Windows",
+    text: intro("morpheus"),
+    icon: "morpheus.webp",
     status: "active",
   },
-  // ── Reporting to Alfred.
-  { id: "donna", position: "Personal Secretary", name: "Donna", parent: "alfred", role: "Executive assistant · personal secretary", text: intro("donna"), status: "active" },
-  { id: "andy", position: "Chartered Accountant", name: "Andy", parent: "alfred", role: "Chartered accountant · financial advisor", text: intro("andy"), status: "active" },
-  { id: "dr-house", position: "Doctor", name: "Dr. House", parent: "alfred", role: "A doctor AI · diagnostic thinking", text: intro("dr-house"), status: "draft" },
+  // ── Reporting to Morpheus.
+  { id: "donna", position: "Personal Secretary", name: "Donna", parent: "morpheus", role: "Executive assistant · personal secretary", text: intro("donna"), status: "active", icon: "donna.svg" },
+  { id: "andy", position: "Chartered Accountant", name: "Andy", parent: "morpheus", role: "Chartered accountant · financial advisor", text: intro("andy"), status: "active", icon: "andy.svg" },
+  { id: "dr-house", position: "Doctor", name: "Dr. House", parent: "morpheus", role: "A doctor AI · personal health desk", text: intro("dr-house"), status: "active", icon: "dr-house.svg" },
   {
     id: "hitchcock",
     position: "Director-Producer",
     name: "Hitchcock",
-    parent: "alfred",
+    parent: "morpheus",
     role: "AI film director-producer",
     text: "Hitchcock interviews you about the project, plans the film like a director and budgets it like a producer: concept, script, asset bible, production table, budget. It writes every prompt in the dialect of the model that runs it, generates what can run online, checks the quality and hands over a clean edit package. It stops for a yes at every gate that costs money, and its knowledge base, Hitchcock Brain, holds the AI filmmaking course alongside a feed of what has changed since, kept current with updates the owner approves.",
     status: "active",
+    icon: "hitchcock.webp",
     links: [{ to: "market-guru", label: "Market Guru sells what Hitchcock makes" }],
   },
   {
     id: "market-guru",
     position: "Sales & Marketing",
     name: "Market Guru",
-    parent: "alfred",
+    parent: "morpheus",
     role: "Client acquisition · sales and marketing",
     text: "Market Guru is the sales-and-marketing producer. It finds clients, writes the outreach, preps the calls, closes the deals and keeps the clients, and runs two product lines on the side: merchandise made from the owner's artworks, and a colouring-book series. It works from a sales playbook, shows its plans as tables, and never sounds desperate: three good recurring clients is the whole goal. It drafts everything; nothing leaves the building without the owner's yes. It sells; Hitchcock makes.",
     status: "active",
+    icon: "market-guru.svg",
   },
   // ── Under Hitchcock, in the order a film goes: the story, the prompts,
   // the renders, the edit, the sound.
@@ -92,14 +112,14 @@ export const AGENT_SYSTEM: readonly SystemAgent[] = [
     text: "Turns a brief into the story before a single prompt is written: the concept, the beats, the script and its dialogue, and the shot-by-shot storyboard Hitchcock plans from, keeping every character and place consistent from the first draft to the last clip.",
     status: "suggested",
   },
-  { id: "ray", position: "Prompt Writer", name: "Ray", parent: "hitchcock", role: "The brief desk · prompts", text: intro("ray"), status: "active" },
+  { id: "ray", position: "Prompt Writer", name: "Ray", parent: "hitchcock", role: "The brief desk · prompts", text: intro("ray"), status: "active", icon: "ray.svg" },
   {
     id: "render-scout",
     position: "Render Tracker",
     name: "Render Scout",
     parent: "hitchcock",
     role: "Suggested · render tracker",
-    text: "Watches every generation job across the video and image models, downloads each finished take into the right shot folder, names it, and tells Hitchcock what is ready and what failed, so no take is waited on or lost. (Alfred's own agent registry already gives it as its example.)",
+    text: "Watches every generation job across the video and image models, downloads each finished take into the right shot folder, names it, and tells Hitchcock what is ready and what failed, so no take is waited on or lost. (Morpheus's own agent registry gives it as its example.)",
     status: "suggested",
   },
   {
@@ -110,6 +130,7 @@ export const AGENT_SYSTEM: readonly SystemAgent[] = [
     role: "The edit pipeline",
     text: "EditMAX takes a recorded take to a finished video: the pauses cut out frame-exact, music and sound effects laid in, the intro, lower thirds and outro rendered as motion graphics, and the whole assembled and exported, each video one folder driven by a single edit file.",
     status: "active",
+    icon: "editmax.svg",
   },
   {
     id: "sound-desk",
@@ -186,13 +207,24 @@ export const AGENT_SYSTEM: readonly SystemAgent[] = [
     role: "Personal trainer · habit coach",
     text: "A practical, supportive habit coach: small, achievable steps towards fitness and regular meals and sleep, asked about in a few short questions at a time. It never shames and never promises results, and it hands anything medical to Dr. House.",
     status: "active",
+    icon: "trainer.svg",
   },
-  // ── Reporting straight to Alfred.
+  {
+    id: "niobi",
+    position: "Dietician",
+    name: "Niobi",
+    parent: "dr-house",
+    role: "Nutrition · egg-free vegetarian eating",
+    text: "Niobi is a nutrition agent for egg-free vegetarian eating, with a theatrical and strictly kind supervillain dietician, Mrs. Dieting, whose nemesis is unhelpful habits, never you. Log a meal, consult her about it and follow your progress; she can read the ingredients from a photo, explains how every estimate was reached, and keeps everything on this computer. She is clear about her limits: she explains, and never diagnoses, prescribes or sets calorie targets.",
+    status: "active",
+    icon: "niobi.svg",
+  },
+  // ── Reporting straight to Morpheus.
   {
     id: "brand-desk",
     position: "Brand Manager",
     name: "Brand Desk",
-    parent: "alfred",
+    parent: "morpheus",
     role: "Suggested · brand systems",
     text: "The design studio's own agent: it keeps every client's brand kit, logo files, colours and type in one place, sets out guideline documents, exports every size a campaign needs, and checks new work against the rulebook before it goes out.",
     status: "suggested",
@@ -211,7 +243,7 @@ export const AGENT_SYSTEM: readonly SystemAgent[] = [
     id: "archivist",
     position: "Archivist",
     name: "Archivist",
-    parent: "alfred",
+    parent: "morpheus",
     role: "Suggested · files and portfolio",
     text: "Files every project as it closes, finds any asset on request, and keeps the portfolio current: new work, case studies and the resume, drafted for the owner's yes.",
     status: "suggested",
@@ -220,7 +252,7 @@ export const AGENT_SYSTEM: readonly SystemAgent[] = [
     id: "sentinel",
     position: "Security & Spend",
     name: "Sentinel",
-    parent: "alfred",
+    parent: "morpheus",
     role: "Suggested · backups, keys and spend",
     text: "Backs up the projects nightly, watches what each agent spends on its models and tools against a monthly budget, and keeps the keys and permissions every agent holds to the least it needs.",
     status: "suggested",

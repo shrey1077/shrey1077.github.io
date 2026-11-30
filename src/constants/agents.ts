@@ -12,6 +12,13 @@
  * owner to correct.
  * ⚠ Nothing personal: these are public pages. No health, money or calendar
  * details of the owner's own — only what each identity is and does.
+ *
+ * 2026-11-30: ALFRED IS NOW MORPHEUS — the project renamed and re-dressed
+ * itself (D:/Projects/Morpheus and D:/Projects/Alfred both read "# Morpheus":
+ * a voice-first agent for Windows in The Matrix Reloaded's look), so his words
+ * are told from that README. DR. HOUSE has a project of his own now
+ * (D:/Projects/My Trainer app — DESIGN.md, HEALTH-CONNECT.md, REPORTS.md), so
+ * his intro is told from it and is no longer a draft.
  */
 
 export interface Agent {
@@ -26,11 +33,11 @@ export interface Agent {
 
 export const AGENTS: readonly Agent[] = [
   {
-    id: "alfred",
-    name: "Alfred",
-    role: "The hub · personal agent for Windows",
+    id: "morpheus",
+    name: "Morpheus",
+    role: "The hub · voice-first agent for Windows",
     intro:
-      "Alfred is the voice-first personal agent at the centre of the system, and the hub every other identity reports to. Calm, precise and quietly competent, with a dry British wit used sparingly: a butler who happens to be an excellent engineer and creative producer. Today he works through a console: opening apps, finding files, reading the weather, always aware of the local time. Every action passes his Protocols first, tier by tier: some run on their own, some wait for a yes, some never run at all. Coming next: a voice, a night shift for long jobs, lasting memory, and a mesh of agents.",
+      "Morpheus is the voice-first personal agent at the centre of the system, and the hub every other agent links to. He starts with Windows, keeps watch from the tray and opens on a hotkey; you talk to him by voice or by typing. His look follows The Matrix Reloaded: an operator console with code falling behind it, a sphere of code that turns gold when he speaks, and a red pill or a blue pill whenever he needs your say-so. He works the PC through tools held behind tiers of protocol, keeps an audit log, remembers what you tell him, and runs Zion, where the other agents dock to ask him questions and hand him tasks.",
   },
   {
     id: "donna",
@@ -56,9 +63,13 @@ export const AGENTS: readonly Agent[] = [
   {
     id: "dr-house",
     name: "Dr. House",
-    role: "A doctor AI · diagnostic thinking",
-    draft: true,
+    role: "A doctor AI · personal health desk",
     intro:
-      "Dr. House is a doctor AI, named for television's most stubborn diagnostician and his love of a differential. Describe what is going on and he asks the questions a careful clinician would: when it started, what makes it better or worse, what else is happening alongside it. Then he lays out what could explain it, what would tell those possibilities apart, and what to watch for. He is blunt about one thing above all: when something needs a real doctor, and how soon. A thinking partner for understanding a problem, never a replacement for medical care.",
+      "Dr. House is a personal health desk, staged as a diagnostic office: a case board, a consultation room, a results notebook and an evidence room. He reads activity, sleep, exercise and weight from the phone's health data, read-only and only what is allowed; files lab reports, reads them on the device and keeps them there, with nothing uploaded; and talks a result through the way a careful clinician would. He is blunt about one thing above all: when something needs a real doctor, and how soon. The Trainer works beside him on the daily habits. A thinking partner, never a replacement for medical care.",
   },
 ];
+
+/** Dr. House's first intro, drafted from the owner's word ("a doctor AI bot")
+ *  before his project existed — kept, unused. */
+export const DR_HOUSE_FIRST_DRAFT =
+  "Dr. House is a doctor AI, named for television's most stubborn diagnostician and his love of a differential. Describe what is going on and he asks the questions a careful clinician would: when it started, what makes it better or worse, what else is happening alongside it. Then he lays out what could explain it, what would tell those possibilities apart, and what to watch for. He is blunt about one thing above all: when something needs a real doctor, and how soon. A thinking partner for understanding a problem, never a replacement for medical care.";

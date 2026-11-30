@@ -22,7 +22,20 @@ import { useReducedMotion } from "framer-motion";
 import { useInViewport } from "@/hooks/useInViewport";
 import { useFirstScreenUp } from "@/components/home/nearness";
 
+/** OFF since 2026-11-30 (owner: "lets remove the white video with sparks
+ *  flowing from the bg, dont forget rather keep it, we can revert back"): the
+ *  backdrop is the plain white wall, and neither the film nor its poster is
+ *  fetched. It was also the phone's largest paint (Lighthouse: its 8%-faded
+ *  poster, 6 s on a mid phone). Everything is kept — the film and poster in
+ *  public/videos, the code below; set this to true to bring it back. */
+const CIRCUIT_FILM = false;
+
 export function CircuitBackdrop({ active = true }: { active?: boolean } = {}) {
+  if (!CIRCUIT_FILM) return <div aria-hidden className="pointer-events-none absolute inset-0 z-0 bg-white" />;
+  return <CircuitFilm active={active} />;
+}
+
+function CircuitFilm({ active }: { active: boolean }) {
   const reduceMotion = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
   const { ref, inView } = useInViewport<HTMLDivElement>({ initial: false });
