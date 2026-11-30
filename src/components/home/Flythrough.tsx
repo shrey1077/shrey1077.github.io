@@ -138,7 +138,7 @@ import { AppsSlide } from "@/components/home/AppsSlide";
 import { PersonalProjectsSlide } from "@/components/home/PersonalProjectsSlide";
 import { ShowcaseStrip } from "@/components/home/ShowcaseStrip";
 import { SectionMenu } from "@/components/home/SectionMenu";
-import { NearContext, useFirstScreenUp, usePageSettled } from "@/components/home/nearness";
+import { NearContext, useFirstScreenUp, useOnPhone, usePageSettled } from "@/components/home/nearness";
 import { ALL_PROJECTS_ID, CREATIVE_SHOWCASE, LOGIC_SHOWCASE, type Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
 
@@ -741,13 +741,26 @@ export function Flythrough({
   // ── When each slide's pictures may download (speed fix 4, nearness): the
   //    brain slide's once the first screen is up or the camera leaves the orb;
   //    a room's once the camera is a step from it or flying to it — `reach`,
-  //    the furthest slide that has been in reach — and every room's once the
-  //    page has settled.
+  //    the slides the camera has been on and the one either side of each —
+  //    and, except on a phone, every room's once the page has settled.
+  //    ⚠ ON A PHONE NOTHING COMES DOWN UNASKED (owner, 2026-12-01: "do 1 and
+  //    2"): a room's pictures wait until the visitor heads for it. And a jump
+  //    (THE WARP — every slide between is hidden) brings only the room it
+  //    lands in; `reach` was the furthest slide reached until then, so a jump
+  //    to the last room fetched every room on the way.
   const [leftOrb, setLeftOrb] = useState(false);
-  const [reach, setReach] = useState(0);
-  const extendReach = useCallback((k: number) => setReach((r) => Math.max(r, k + 1)), []);
+  const [reach, setReach] = useState<ReadonlySet<number>>(() => new Set());
+  const extendReach = useCallback(
+    (k: number) =>
+      setReach((r) => {
+        if (r.has(k - 1) && r.has(k) && r.has(k + 1)) return r;
+        return new Set([...r, k - 1, k, k + 1]);
+      }),
+    [],
+  );
   const firstScreenUp = useFirstScreenUp();
   const pageSettled = usePageSettled();
+  const phone = useOnPhone();
 
   // ── The band's split (FootBand): its black part's share of the width —
   //    half on the landing and at the footer, three quarters in a logic room,
@@ -1372,7 +1385,7 @@ export function Flythrough({
                 logic={logic}
                 live={live}
                 soon={current >= BRAIN && Math.abs(current - index) <= 1}
-                near={pageSettled || index <= reach}
+                near={(pageSettled && !phone) || reach.has(index)}
                 moving={movingMV}
                 reduceMotion={reduceMotion}
                 artThumbs={artThumbs}

@@ -9,17 +9,41 @@
  * the Projects boards, the logos — alongside the first screen. Now a room's
  * pictures wait until the camera is one step from it (or flying to it), or
  * until the page has settled, when the rest come down in the background. So
- * they are in before any room flies in; nothing on screen changes.
+ * they are in before any room flies in; nothing on screen changes. On a
+ * phone (`onPhone`, 2026-12-01) there is no background round: a room's
+ * pictures come only as the visitor heads for it.
  *
  * Pictures that should wait use RoomImage instead of next/image. Anything
  * outside a NearContext (every other page) loads exactly as it always did.
  */
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import Image, { type ImageProps } from "next/image";
 
 /** True where pictures may load. The default — no provider — is true. */
 export const NearContext = createContext(true);
+
+// ── Phones (owner, 2026-12-01: "do 1 and 2" — the first two speed steps). A
+//    phone gets the brain's frames at phone size (BrainSequence, BrainDock),
+//    and a room's pictures only as the visitor heads for it — never every
+//    room's in the background once the page has settled (Flythrough). Phones
+//    were downloading 10.5 MB in the first 15 seconds, most of it unseen.
+//    ⚠ TOLD BY THE DEVICE, NOT THE LAYOUT: a phone held sideways is given a
+//    laptop's width (landscapeFit), so a width query would miss it. The test is
+//    landscapeFit's own — the screen's short side 520 px or less, on a touch
+//    screen — or Save-Data switched on, on anything.
+
+/** A phone, or a visitor saving data. Never true on the server. */
+export function onPhone(): boolean {
+  if (typeof window === "undefined") return false;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  return saveData || (Math.min(screen.width, screen.height) <= 520 && window.matchMedia("(pointer: coarse)").matches);
+}
+const noSubscribe = () => () => {};
+const serverFalse = () => false;
+/** `onPhone` for render: false on the server and while hydrating, then the
+ *  device's own answer (it does not change while the page is open). */
+export const useOnPhone = () => useSyncExternalStore(noSubscribe, onPhone, serverFalse);
 
 /** A transparent pixel: what a waiting picture shows (it is hidden anyway). */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";

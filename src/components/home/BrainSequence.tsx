@@ -60,16 +60,26 @@
  * the visitor starts for the brain's screen, whichever is first; then the frame the turn is on comes first, alone, and the rest
  * follow a few at a time in the order the sweep will reach them. Nothing on
  * screen changes: the brain is drawn exactly as before, frame by frame.
+ *
+ * ⚠ A PHONE GETS ITS OWN SET (owner, 2026-12-01: "do 1 and 2" — the first
+ * speed step). The same 48 frames at 720 × 405 (frames-phone, made by
+ * scripts/prepare-brain-phone-frames.mjs): 2.9 MB instead of 9.5, and at a
+ * phone's size the two cannot be told apart. All 48, so the turn is as smooth.
+ * They are drawn onto the same 1280 × 720 canvas, scaled up, so nothing that
+ * measures in FRAME pixels (BrainTraces) changes; the alpha was checked to
+ * match (the drop points opaque in every frame, the lowest row the same).
  */
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { watchPointer } from "@/components/home/idleSweep";
 import { useFlight } from "@/components/home/flight";
-import { markBrainFramesIn, whenFirstScreenUp } from "@/components/home/nearness";
+import { markBrainFramesIn, onPhone, whenFirstScreenUp } from "@/components/home/nearness";
 
 const FRAME_COUNT = 48;
-const BASE = "/brain/frames";
+/** The frames, and a phone's set (see the header). BrainDock uses both. */
+export const BRAIN_FRAMES = "/brain/frames";
+export const BRAIN_FRAMES_PHONE = "/brain/frames-phone";
 /** The frames' own pixel size. Exported because BrainTraces maps points given
  *  in FRAME pixels onto the stage, and has to agree with the canvas about it. */
 export const BRAIN_FRAME_W = 1280;
@@ -125,6 +135,7 @@ export function BrainSequence({ active = true, mode = "sweep" }: { active?: bool
 
     const rest = (FRAME_COUNT - 1) / 2;
     const frames: HTMLImageElement[] = [];
+    const base = onPhone() ? BRAIN_FRAMES_PHONE : BRAIN_FRAMES;
 
     /** `img`, and over it `next` at `f` (0 … 1) — a true blend of the two:
      *  each drawn at its share and added. */
@@ -201,7 +212,7 @@ export function BrainSequence({ active = true, mode = "sweep" }: { active?: bool
           inFlight--;
           settle();
         };
-        img.src = `${BASE}/${String(i).padStart(3, "0")}.webp`;
+        img.src = `${base}/${String(i).padStart(3, "0")}.webp`;
         frames[i] = img;
       }
     };

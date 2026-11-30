@@ -30,16 +30,19 @@
  */
 
 // Waits for its room (speed fix 4, nearness).
-import { RoomImage as Image } from "@/components/home/nearness";
+import { RoomImage as Image, useOnPhone } from "@/components/home/nearness";
+import { BRAIN_FRAMES, BRAIN_FRAMES_PHONE } from "@/components/home/BrainSequence";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 import { typeVoiceClass } from "@/constants/typography";
 
 /** Frame px across the circle, and the frame point at its centre. The frames
- *  are 1280×720; both crops stay clear of the export rule in rows 718–719. */
+ *  are 1280×720; both crops stay clear of the export rule in rows 718–719.
+ *  On a phone the stills are the phone set's (2026-12-01) — the ones its
+ *  landing loaded — placed by the same numbers, which are only proportions. */
 const CROP = 700;
 const FRAMES = {
-  logic: { src: "/brain/frames/000.webp", cx: 600, cy: 360 },
-  creative: { src: "/brain/frames/047.webp", cx: 560, cy: 360 },
+  logic: { file: "000.webp", cx: 600, cy: 360 },
+  creative: { file: "047.webp", cx: 560, cy: 360 },
 } as const;
 const FRAME_W = 1280;
 const FRAME_H = 720;
@@ -67,6 +70,7 @@ function Corner({
 }) {
   const logic = side === "logic";
   const f = FRAMES[side];
+  const src = `${useOnPhone() ? BRAIN_FRAMES_PHONE : BRAIN_FRAMES}/${f.file}`;
   const x = useTransform(pan, (v) => `${v * 100}%`);
   const visibility = useTransform(pan, (v) => (Math.abs(v) > 0.999 ? "hidden" : "visible"));
 
@@ -107,7 +111,7 @@ function Corner({
                 transformOrigin: `${(f.cx / FRAME_W) * 100}% ${(f.cy / FRAME_H) * 100}%`,
               }}
             >
-              <Image src={f.src} alt="" fill sizes="300px" className="object-fill" />
+              <Image src={src} alt="" fill sizes="300px" className="object-fill" />
             </span>
           </span>
         </span>
