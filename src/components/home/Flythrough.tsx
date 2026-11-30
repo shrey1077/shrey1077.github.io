@@ -138,7 +138,7 @@ import { AppsSlide } from "@/components/home/AppsSlide";
 import { PersonalProjectsSlide } from "@/components/home/PersonalProjectsSlide";
 import { ShowcaseStrip } from "@/components/home/ShowcaseStrip";
 import { SectionMenu } from "@/components/home/SectionMenu";
-import { NearContext, useFirstScreenUp, useOnPhone, usePageSettled } from "@/components/home/nearness";
+import { EagerContext, NearContext, useFirstScreenUp, useOnPhone, usePageSettled } from "@/components/home/nearness";
 import { ALL_PROJECTS_ID, CREATIVE_SHOWCASE, LOGIC_SHOWCASE, type Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
 
@@ -416,6 +416,25 @@ function Slide({
   // ancestor is the one thing nothing inside can undo.
   const shown = useTransform(visibility, (v) => (v === "hidden" ? 0 : 1));
 
+  // ⚠ A SLIDE MORE THAN A STEP AWAY IS NOT RENDERED AT ALL (owner,
+  // 2026-12-01: "do 5" — less work for a phone). Hidden, a room was still
+  // styled, laid out and walked for painting every frame, all fourteen of
+  // them, on the page's first load and the whole time a visitor sat still:
+  // with it, a phone sat ~85–100% busy in a room doing nothing (measured,
+  // CPU ×4; a creative room 82% → 47% with this). `content-visibility:
+  // hidden` takes a slide out of all of that and KEEPS its state — nothing
+  // unmounts, and what it laid out is kept for when it comes back. The slides
+  // a step either way, on both sides, stay rendered (hidden, as ever), so the
+  // room a move or a pan brings in is laid out before it starts — no stall at
+  // the start of a flight. A warp's far end is a step away while it runs
+  // (slotOf). It is in the static HTML too, so the first load skips the far
+  // rooms. Inside, what watches for being on screen (IntersectionObserver)
+  // reads "off", and the pixel buttons and the orb stop there.
+  const contentVisibility = useTransform([cam, warpTick], ([v]: number[]) => {
+    const k = slot();
+    return k === null || Math.abs(k - v) > 1 + 1e-3 ? "hidden" : "visible";
+  });
+
   // The squares: written straight to the DOM, only on a fly-through step.
   useLayoutEffect(() => {
     const el = outerRef.current;
@@ -520,6 +539,7 @@ function Slide({
         y,
         zIndex,
         visibility,
+        contentVisibility,
         opacity: shown,
         // ⚠ Here, not on the stage: a perspective only reaches an element's
         // direct children, and the inner layer is the one that flies.
@@ -550,6 +570,7 @@ const RoomBody = memo(function RoomBody({
   live,
   soon,
   near,
+  eager,
   moving,
   reduceMotion,
   artThumbs,
@@ -562,6 +583,8 @@ const RoomBody = memo(function RoomBody({
   /** The camera is here or a step away (on this side). */
   soon: boolean;
   near: boolean;
+  /** Its pictures come down in the background round (EagerContext). */
+  eager: boolean;
   moving: MotionValue<number>;
   reduceMotion: boolean;
   artThumbs: ArtThumb[];
@@ -621,13 +644,15 @@ const RoomBody = memo(function RoomBody({
   );
   return (
     <NearContext.Provider value={near}>
-      {logic && item.rights ? (
-        <div className="absolute inset-x-0 top-0" style={{ bottom: RIGHTS_H }}>
-          {body}
-        </div>
-      ) : (
-        body
-      )}
+      <EagerContext.Provider value={eager}>
+        {logic && item.rights ? (
+          <div className="absolute inset-x-0 top-0" style={{ bottom: RIGHTS_H }}>
+            {body}
+          </div>
+        ) : (
+          body
+        )}
+      </EagerContext.Provider>
     </NearContext.Provider>
   );
 });
@@ -1386,6 +1411,7 @@ export function Flythrough({
                 live={live}
                 soon={current >= BRAIN && Math.abs(current - index) <= 1}
                 near={(pageSettled && !phone) || reach.has(index)}
+                eager={pageSettled && !phone}
                 moving={movingMV}
                 reduceMotion={reduceMotion}
                 artThumbs={artThumbs}

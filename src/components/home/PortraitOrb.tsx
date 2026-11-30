@@ -169,10 +169,20 @@ export function PortraitOrb({ className = "" }: { className?: string }) {
         const x = i * c;
         // How much of this square is paint, 0 … 1 (paint lies right of the
         // edge), its own jitter making the edge ragged; past the row, none.
+        // ⚠ Only a square near the edge needs working out (2026-12-01, owner:
+        // "do 5"): the jitter moves it at most JITTER/2 squares, so one
+        // further than (BAND + JITTER) / 2 squares from the edge is wholly
+        // line or wholly paint — what the sum would come to anyway, with
+        // nine squares in ten spared the hash and the easing, every frame.
+        const off = (x + c / 2 - edge) / c;
         const s =
-          i < cols
-            ? smooth(Math.min(1, Math.max(0, ((x + c / 2 - edge) / c + (hash(i + 11, j + 7) - 0.5) * JITTER) / BAND + 0.5)))
-            : -1;
+          i >= cols
+            ? -1
+            : off <= -(BAND + JITTER) / 2
+              ? smooth(0)
+              : off >= (BAND + JITTER) / 2
+                ? smooth(1)
+                : smooth(Math.min(1, Math.max(0, (off + (hash(i + 11, j + 7) - 0.5) * JITTER) / BAND + 0.5)));
         // Whole squares run together along the row, a hair over their edges.
         if (s >= 0.999) {
           if (runP < 0) runP = x;

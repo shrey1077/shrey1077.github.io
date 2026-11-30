@@ -112,9 +112,36 @@ export function PixelGround({ side, tone = "light" }: { side: PixelSide; tone?: 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     // The squares, laid out off the ground's own size.
-    let squares: { x: number; y: number; light: Rgba; dark: Rgba; beat: number; lead: number }[] = [];
+    // ⚠ ONLY ONCE IT IS FIRST SEEN (owner, 2026-12-01: "do 5"): every button
+    // on the page — in every room — measured itself and laid out its squares
+    // as the page started, a tenth of a phone's start-up (and a forced layout
+    // of rooms not yet rendered: Flythrough's content-visibility). Now `fit`
+    // waits for the first sighting (the IntersectionObserver below).
+    // ⚠ AND ONLY WHAT CHANGED IS REDRAWN: a square's blink has four levels
+    // (0.2, 0.4, 0.6, 0.8), so each redraw used to repaint every square and
+    // write each one's colour as a new string; now each square keeps its
+    // level and its four colours, and only the squares whose level moved are
+    // cleared and filled again — the same picture, a fraction of the work.
+    // The whole ground is repainted on a fit, on show, and while the hover's
+    // change of ink runs.
+    let squares: {
+      x: number;
+      y: number;
+      light: Rgba;
+      dark: Rgba;
+      beat: number;
+      lead: number;
+      /** The colour strings by blink level, for the light and the dark ink. */
+      styles: { light: Map<number, string>; dark: Map<number, string> };
+      /** The level last drawn (-1: none yet). */
+      at: number;
+    }[] = [];
     let dpr = 1;
+    let fitted = false;
+    /** What the whole ground was last painted in: the hover mix, or -1. */
+    let paintedH = -1;
     const fit = () => {
+      fitted = true;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.offsetWidth;
       const h = canvas.offsetHeight;
@@ -129,9 +156,12 @@ export function PixelGround({ side, tone = "light" }: { side: PixelSide; tone?: 
             ...inks(side, i, j),
             beat: 1.3 + hash(i + 11, j + 29) * 2.6,
             lead: hash(j + 5, i + 13) * 4,
+            styles: { light: new Map(), dark: new Map() },
+            at: -1,
           });
         }
       }
+      paintedH = -1;
       paint(performance.now());
     };
 
@@ -157,23 +187,42 @@ export function PixelGround({ side, tone = "light" }: { side: PixelSide; tone?: 
     let onScreen = false;
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
-      if (onScreen) paint(performance.now());
+      if (!onScreen) return;
+      if (!fitted) fit();
+      else {
+        paintedH = -1;
+        paint(performance.now());
+      }
     });
     io.observe(canvas);
     const seen = () => onScreen && !canvas.closest("[inert], .invisible");
 
+    const rgba = (c: Rgba | number[], o: number) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${(c[3] * o).toFixed(3)})`;
     function paint(now: number) {
-      if (!ctx || !canvas) return;
+      if (!ctx || !canvas || !fitted) return;
       const h = toneRef.current === "dark" ? 1 : mix(now);
       const s = now / 1000;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
       const size = Math.max(1, Math.round(SQ * dpr));
+      // The same ink as last time, settled (0 or 1): only the squares whose
+      // level moved. Otherwise the whole ground.
+      const steady = (h === 0 || h === 1) && h === paintedH;
+      if (!steady) ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const q of squares) {
         const o = still.matches ? 0.55 : blink((((s + q.lead) % q.beat) + q.beat) % q.beat / q.beat);
-        const c = h === 0 ? q.light : h === 1 ? q.dark : q.light.map((v, k) => v + (q.dark[k] - v) * h);
-        ctx.fillStyle = `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${(c[3] * o).toFixed(3)})`;
-        ctx.fillRect(Math.round(q.x * dpr), Math.round(q.y * dpr), size, size);
+        if (steady && o === q.at) continue;
+        const x = Math.round(q.x * dpr);
+        const y = Math.round(q.y * dpr);
+        if (steady) ctx.clearRect(x, y, size, size);
+        q.at = o;
+        if (h === 0 || h === 1) {
+          const cache = h === 0 ? q.styles.light : q.styles.dark;
+          let style = cache.get(o);
+          if (style === undefined) cache.set(o, (style = rgba(h === 0 ? q.light : q.dark, o)));
+          ctx.fillStyle = style;
+        } else ctx.fillStyle = rgba(q.light.map((v, k) => v + (q.dark[k] - v) * h), o);
+        ctx.fillRect(x, y, size, size);
       }
+      paintedH = h === 0 || h === 1 ? h : -1;
     }
 
     const ground: Ground = {
@@ -181,8 +230,10 @@ export function PixelGround({ side, tone = "light" }: { side: PixelSide; tone?: 
         if (seen() && (!still.matches || now - hover.at < HOVER_MS + DRAW_MS)) paint(now);
       },
     };
-    fit();
-    const ro = new ResizeObserver(fit);
+    // A resize refits — once it has been fitted at all (see `fit`).
+    const ro = new ResizeObserver(() => {
+      if (fitted) fit();
+    });
     ro.observe(canvas);
     grounds.add(ground);
     wake();

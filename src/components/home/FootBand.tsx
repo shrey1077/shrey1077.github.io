@@ -99,12 +99,23 @@ function BandField({ share, reduceMotion }: { share: MotionValue<number>; reduce
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
     };
-    const draw = (now: number) => {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "#0a0a0a";
-      ctx.fillRect(0, 0, w, h);
-      const t = reduceMotion ? 0 : now / 1000;
-      const s = share.get() * w;
+    // ⚠ THE SQUARES ARE WORKED OUT ONCE PER SPLIT, AND ONLY A SQUARE WHOSE
+    // BLINK TURNED IS DRAWN AGAIN (owner, 2026-12-01: "do 5"). Twelve times a
+    // second every square — ~1,850 on a laptop — had three hashes worked out
+    // and its colour written as a new string, though a square's look depends
+    // only on the split and on whether it is lit. Now each square's two
+    // colours are kept for the split they were made for; while the split
+    // stands still, a redraw repaints only the squares that lit up or went
+    // out — over their own cell's ground, so the picture is the very same.
+    // A move of the split (it follows every frame while it moves) repaints
+    // the whole band, as before.
+    type Square = { x: number; y: number; beat: number; phase: number; on: string; off: string; lit: boolean };
+    let squares: Square[] = [];
+    let builtFor = -1;
+    const build = (sh: number) => {
+      builtFor = sh;
+      squares = [];
+      const s = sh * w;
       const span = Math.max(1, w - s);
       const cols = Math.ceil(w / CELL);
       const rows = Math.ceil(h / CELL);
@@ -117,41 +128,69 @@ function BandField({ share, reduceMotion }: { share: MotionValue<number>; reduce
         for (let j = 0; j < rows; j++) {
           const r = hash(i + 3, j + 11);
           const black = d <= -1 ? true : d >= 1 ? false : r > (d + 1) / 2;
-          const beat = 1.3 + hash(j + 5, i + 17) * 2.6;
-          const lit = !reduceMotion && ((t / beat + hash(i + 29, j + 7)) % 1) < LIT;
-          const x = i * CELL + 0.75;
-          const y = oy + j * CELL + 0.75;
-          const e = CELL - 1.5;
+          const sq: Square = {
+            x: i * CELL,
+            y: oy + j * CELL,
+            beat: 1.3 + hash(j + 5, i + 17) * 2.6,
+            phase: hash(i + 29, j + 7),
+            on: "",
+            off: "",
+            lit: false,
+          };
           if (black) {
-            const a = lit ? 0.26 : r < 0.18 ? 0.07 : 0.035;
-            ctx.fillStyle = `rgba(255,255,255,${a})`;
+            sq.on = "rgba(255,255,255,0.26)";
+            sq.off = `rgba(255,255,255,${r < 0.18 ? 0.07 : 0.035})`;
           } else {
-            const a = lit ? 1 : 0.62 + 0.22 * hash(i + 41, j + 2);
-            ctx.fillStyle = `rgba(${paint[0]},${paint[1]},${paint[2]},${a})`;
+            sq.on = `rgba(${paint[0]},${paint[1]},${paint[2]},1)`;
+            sq.off = `rgba(${paint[0]},${paint[1]},${paint[2]},${0.62 + 0.22 * hash(i + 41, j + 2)})`;
           }
-          ctx.fillRect(x, y, e, e);
+          squares.push(sq);
         }
+      }
+    };
+    const e = CELL - 1.5;
+    const draw = (now: number, whole: boolean) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const t = reduceMotion ? 0 : now / 1000;
+      if (whole) {
+        ctx.fillStyle = "#0a0a0a";
+        ctx.fillRect(0, 0, w, h);
+      }
+      for (const q of squares) {
+        const lit = !reduceMotion && ((t / q.beat + q.phase) % 1) < LIT;
+        if (!whole && lit === q.lit) continue;
+        q.lit = lit;
+        if (!whole) {
+          // Its own cell's ground first: the square's soft edges stay inside
+          // the cell, and the cells meet on the ground's own colour.
+          ctx.fillStyle = "#0a0a0a";
+          ctx.fillRect(q.x, q.y, CELL, CELL);
+        }
+        ctx.fillStyle = lit ? q.on : q.off;
+        ctx.fillRect(q.x + 0.75, q.y + 0.75, e, e);
       }
     };
     fit();
     let raf = 0;
     let last = 0;
-    let lastShare = -1;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const sh = share.get();
       // The blink steps about twelve times a second; the split follows every
       // frame while it moves.
-      if (sh !== lastShare || (!reduceMotion && now - last > 80)) {
-        lastShare = sh;
+      if (sh !== builtFor) {
+        build(sh);
         last = now;
-        draw(now);
+        draw(now, true);
+      } else if (!reduceMotion && now - last > 80) {
+        last = now;
+        draw(now, false);
       }
     };
     raf = requestAnimationFrame(tick);
     const ro = new ResizeObserver(() => {
       fit();
-      lastShare = -1;
+      builtFor = -1;
     });
     ro.observe(canvas);
     // Hidden tab: nothing to draw.

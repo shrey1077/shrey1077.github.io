@@ -60,11 +60,19 @@ export const useOnPhone = () => useSyncExternalStore(noSubscribe, onPhone, serve
 /** A transparent pixel: what a waiting picture shows (it is hidden anyway). */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
+/** True where a room's pictures come down in the background round (a laptop,
+ *  the page settled — Flythrough): they load at once, not lazily. ⚠ Since
+ *  2026-12-01 a room more than a step away is not rendered (Flythrough's
+ *  content-visibility), and a lazy picture in a room not rendered waits —
+ *  which would have ended the laptop's background round for them. */
+export const EagerContext = createContext(false);
+
 /** next/image, holding its download until its room is near — and drawing a
  *  PNG's lean WebP where it has one (`leanSrc`). */
 export function RoomImage({ src, alt, ...rest }: ImageProps) {
   const near = useContext(NearContext);
-  return <Image {...rest} alt={alt} src={near ? leanSrc(src) : BLANK} />;
+  const eager = useContext(EagerContext) && !rest.priority && rest.loading === undefined;
+  return <Image {...rest} alt={alt} src={near ? leanSrc(src) : BLANK} {...(eager ? { loading: "eager" as const } : {})} />;
 }
 
 // ── The page's own milestones.
