@@ -58,7 +58,22 @@ export const FLY_EASE = [0.33, 0, 0.22, 1] as const;
  *  the start; the one coming builds "rim-last", its border the last squares
  *  in, as it lands. The rim is the box's own (the nearer of the side and the
  *  top or bottom), so all four edges keep the rule, not only the corners. */
-export type WaveFrom = "centre" | "rim-first" | "rim-last" | "below" | "below-left" | "below-right" | "left" | "right";
+export type WaveFrom = "centre" | "corners" | "rim-first" | "rim-last" | "below" | "below-left" | "below-right" | "left" | "right";
+
+/** THE TWO DISSOLVES, TAKING TURNS (owner, 2026-12-02: "For pixel dissolve
+ *  effect we will have two behaviours that will alternate, 1. corner pixel
+ *  dissolve first and center pixels at the end, 2. vice versa of 1"):
+ *  "corners" — the squares furthest from the middle turn first, the middle
+ *  last; "centre" — the middle first, the corners last. Every dissolve that
+ *  changes what is on screen (the slides from the brain on, Tata's tabs)
+ *  plays the other one from the last it played (`alternator`). */
+export type Turn = "corners" | "centre";
+export const otherTurn = (t: Turn): Turn => (t === "corners" ? "centre" : "corners");
+/** Hands out the two dissolves in turn, the corners first. */
+export function alternator() {
+  let n = 0;
+  return (): Turn => (n++ % 2 === 0 ? "corners" : "centre");
+}
 
 /** A fly-through's two halves, staggered (2026-10-17): the room going is in
  *  front, so were it to keep its middle to the end (rim-first) the room
@@ -72,7 +87,7 @@ const IN_FROM = 0.34;
 export const flyOutTime = (g: number) => Math.min(1, g / OUT_SPAN);
 export const flyInTime = (g: number) => Math.max(0, (g - IN_FROM) / (1 - IN_FROM));
 
-const FROM: Record<Exclude<WaveFrom, "centre" | "rim-first" | "rim-last">, { x: number; y: number }> = {
+const FROM: Record<Exclude<WaveFrom, "centre" | "corners" | "rim-first" | "rim-last">, { x: number; y: number }> = {
   below: { x: 0, y: 1 },
   "below-left": { x: -1, y: 1 },
   "below-right": { x: 1, y: 1 },
@@ -143,14 +158,18 @@ export interface Grid {
   start: (from: WaveFrom) => Float32Array;
 }
 
-const cached = new Map<number, Grid>();
+const cached = new Map<string, Grid>();
+/** Grids kept: the stage's two square sizes, a tab panel's (TataTabs). */
+const CACHE_MAX = 6;
 
-/** The grid for a screen size and square, laid out from the middle so the
- *  squares sit symmetrically. One per square size is cached — there is one
- *  stage. */
+/** The grid for a box and square, laid out from the middle so the squares
+ *  sit symmetrically. Kept per box size and square (since 2026-12-02, when a
+ *  tab panel the size of no stage began dissolving too; one per square size
+ *  until then — there was one stage). */
 export function gridFor(w: number, h: number, cell: number = CELL): Grid {
-  const hit = cached.get(cell);
-  if (hit && hit.w === w && hit.h === h) return hit;
+  const id = `${cell}|${w}x${h}`;
+  const hit = cached.get(id);
+  if (hit) return hit;
   const CELL = cell;
   const cols = Math.ceil(w / CELL) + 1;
   const rows = Math.ceil(h / CELL) + 1;
@@ -181,8 +200,11 @@ export function gridFor(w: number, h: number, cell: number = CELL): Grid {
     for (let k = 0; k < n; k++) {
       const cx = x[k] + CELL / 2 - w / 2;
       const cy = y[k] + CELL / 2 - h / 2;
-      if (from === "centre") {
-        along[k] = Math.min(1, Math.hypot(cx, cy) / half);
+      if (from === "centre" || from === "corners") {
+        // By straight distance from the middle, so the four corners are the
+        // furthest of all — the first to go on "corners", the last on "centre".
+        const r = Math.min(1, Math.hypot(cx, cy) / half);
+        along[k] = from === "centre" ? r : 1 - r;
       } else if (from === "rim-first" || from === "rim-last") {
         // 1 on the border, 0 at the middle: how near the nearer edge is.
         const rim = Math.min(1, Math.max(Math.abs(cx) / (w / 2), Math.abs(cy) / (h / 2)));
@@ -198,7 +220,7 @@ export function gridFor(w: number, h: number, cell: number = CELL): Grid {
     // even rate however the blend is spread.
     // The rim waves keep their order close (less drift), so the border is
     // reliably the first squares out and the last in, still in squares.
-    const mix = from === "centre" ? 0.45 : from === "rim-first" || from === "rim-last" ? 0.18 : 0.32;
+    const mix = from === "centre" || from === "corners" ? 0.4 : from === "rim-first" || from === "rim-last" ? 0.18 : 0.32;
     const key = new Float32Array(n);
     for (let k = 0; k < n; k++) key[k] = (1 - mix) * along[k] + mix * drift[k] + (seed[k] - 0.5) * 0.05;
     const order = Array.from({ length: n }, (_, k) => k).sort((a, b) => key[a] - key[b]);
@@ -211,7 +233,8 @@ export function gridFor(w: number, h: number, cell: number = CELL): Grid {
   };
 
   const grid: Grid = { w, h, cell, cols, rows, n, x, y, seed, start };
-  cached.set(cell, grid);
+  if (cached.size >= CACHE_MAX) cached.delete(cached.keys().next().value as string);
+  cached.set(id, grid);
   return grid;
 }
 

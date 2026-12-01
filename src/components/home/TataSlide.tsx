@@ -80,6 +80,8 @@
 
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import type { MotionValue } from "framer-motion";
+import { TataTabs, type TataSection } from "@/components/home/TataTabs";
 import { RoomImage as Image, NearContext } from "@/components/home/nearness";
 import { PixelButton } from "@/components/home/PixelButton";
 import type { Showcase } from "@/constants/showcase";
@@ -563,13 +565,49 @@ function FilmWrap({
 }
 
 
-export function TataSlide({ item, live, reduceMotion }: { item: Showcase; live: boolean; reduceMotion: boolean }) {
+/**
+ * The slide: since 2026-12-02 a row of tabs (TataTabs) — the Overview, which
+ * is the slide as it was (TataOverview, below), then the Tata page's own
+ * bands, 01 to 08 (`sections`, rendered on the server — app/page.tsx).
+ */
+export function TataSlide({
+  item,
+  live,
+  reduceMotion,
+  moving,
+  sections = [],
+  accent,
+}: {
+  item: Showcase;
+  live: boolean;
+  reduceMotion: boolean;
+  /** 1 while the slides are moving. */
+  moving?: MotionValue<number>;
+  sections?: readonly TataSection[];
+  accent?: string;
+}) {
+  return (
+    <section aria-label={item.name} data-side="logic" className="absolute inset-0 overflow-hidden bg-white">
+      <h2 className="sr-only">{item.name}</h2>
+      <TataTabs
+        live={live}
+        reduceMotion={reduceMotion}
+        moving={moving}
+        sections={sections}
+        accent={accent}
+        overview={(on) => <TataOverview item={item} live={on} reduceMotion={reduceMotion} />}
+      />
+    </section>
+  );
+}
+
+/** The Overview tab — the slide as it stood until 2026-12-02. */
+function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: boolean; reduceMotion: boolean }) {
   const href = item.report.href ?? "/clients/tata-iis";
   const groundRef = useRef<HTMLDivElement>(null);
   const tall = useMediaQuery("(orientation: portrait)");
   return (
-    <section aria-label={item.name} data-side="logic" className="absolute inset-0 overflow-hidden bg-white">
-      <h2 className="sr-only">{item.name}</h2>
+    <>
       {/* The ground. On a wide screen: the student turning to the camera,
           the whole slide, scrubbed by the pointer across its right half
           (TataTurn; owner, 2026-10-16) — it took the place of the grid wash
@@ -662,6 +700,6 @@ export function TataSlide({ item, live, reduceMotion }: { item: Showcase; live: 
           {item.report.label} <span aria-hidden>→</span>
         </PixelButton>
       </div>
-    </section>
+    </>
   );
 }

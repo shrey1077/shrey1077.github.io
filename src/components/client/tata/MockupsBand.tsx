@@ -14,7 +14,8 @@
  * boundary.
  */
 
-import { MockupWall, type ThemedPlate } from "@/components/client/tata/MockupWall";
+import type { ThemedPlate } from "@/components/client/tata/MockupWall";
+import type { TataWalls } from "@/components/client/tata/walls";
 import { readCatalogueCategory } from "@/content/catalogue";
 import { pieceName, tataPlate } from "@/constants/tataPlates";
 import { TATA_MOCKUPS_BAND } from "@/constants/tataStory";
@@ -23,7 +24,8 @@ import { onTataPage } from "@/constants/tataCull";
 
 const SLUG = "tata-iis";
 
-export function MockupsBand() {
+/** `walls`: the wall — the Tata page's own, or on the home page's Tata tab stand-ins fetched when shown (walls.ts). */
+export function MockupsBand({ walls: { Mockups: Wall } }: { walls: TataWalls }) {
   // Less the ones the owner took off the page (constants/tataCull.ts).
   const assets = (readCatalogueCategory(SLUG, "mockups")?.assets ?? []).filter((a) => a.kind === "image" && onTataPage(a.url));
   const plates: ThemedPlate[] = assets.map((a) => ({
@@ -37,7 +39,7 @@ export function MockupsBand() {
   }));
 
   return (
-    <MockupWall
+    <Wall
       band={TATA_MOCKUPS_BAND}
       plates={plates}
       themes={themes}

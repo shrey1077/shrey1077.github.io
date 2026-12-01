@@ -14,8 +14,8 @@
  * boundary.
  */
 
-import { ScreenWall, type ScreenSet } from "@/components/client/tata/ScreenWall";
-import { ToolsWall } from "@/components/client/tata/ToolsWall";
+import type { ScreenSet } from "@/components/client/tata/ScreenWall";
+import type { TataWalls } from "@/components/client/tata/walls";
 import { SideBand } from "@/components/client/tata/SideBand";
 import { readCatalogueCategory } from "@/content/catalogue";
 import { TATA_SECTIONS } from "@/constants/tataSections";
@@ -36,7 +36,8 @@ function setOf(folder: string, label: string): ScreenSet {
   };
 }
 
-export function DigitalBand() {
+/** `walls`: the screens and the tools — the Tata page's own, or on the home page's Tata tab stand-ins fetched when shown (walls.ts). */
+export function DigitalBand({ walls: { Screens, Tools } }: { walls: TataWalls }) {
   const also = ["proposals"]
     .map((id) => TATA_SECTIONS.find((s) => s.id === id))
     .filter((s) => s !== undefined);
@@ -71,13 +72,13 @@ export function DigitalBand() {
 
   return (
     <SideBand band={TATA_DIGITAL_BAND} id="tata-digital-title" anchor="digital" aside={aside}>
-      <ScreenWall
+      <Screens
         socials={setOf("socials-and-screens", "Socials")}
         banners={setOf("website-banners", "Website banners")}
         decks={setOf("presentations", "Presentations")}
       />
       <div className="mt-12">
-        <ToolsWall blurb={ai?.blurb ?? ""} also={aiPending} />
+        <Tools blurb={ai?.blurb ?? ""} also={aiPending} />
       </div>
     </SideBand>
   );

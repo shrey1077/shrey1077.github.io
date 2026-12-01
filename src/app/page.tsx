@@ -42,6 +42,44 @@ import type { ArtThumb } from "@/components/home/ArtSlide";
 import type { Metadata } from "next";
 import { SITE } from "@/constants/site";
 import { SITE_DESCRIPTION, pageMeta } from "@/constants/seo";
+import type { TataTabsData } from "@/components/home/Flythrough";
+import { clientExperienceBySlug } from "@/constants/clientExperiences";
+import { InstituteBand } from "@/components/client/tata/InstituteBand";
+import { SystemBand } from "@/components/client/tata/SystemBand";
+import { HandbookBand } from "@/components/client/tata/HandbookBand";
+import { MockupsBand } from "@/components/client/tata/MockupsBand";
+import { PrintBand } from "@/components/client/tata/PrintBand";
+import { RealityBand } from "@/components/client/tata/RealityBand";
+import { PhotoStoryBand } from "@/components/client/tata/PhotoStoryBand";
+import { DigitalBand } from "@/components/client/tata/DigitalBand";
+import type { TataWalls } from "@/components/client/tata/walls";
+import {
+  LazyBrandDecks,
+  LazyCampusTheme,
+  LazyFilmFlow,
+  LazyHandbookCircle,
+  LazyMockupWall,
+  LazyPhotoStory,
+  LazyPrintWall,
+  LazyRealityWall,
+  LazyScreenWall,
+  LazyToolsWall,
+} from "@/components/client/tata/lazyWalls";
+
+/** The Tata bands' walls on the home page: stand-ins whose code comes only
+ *  when a tab is opened (walls.ts, lazyWalls). */
+const HOME_TATA_WALLS: TataWalls = {
+  Theme: LazyCampusTheme,
+  Decks: LazyBrandDecks,
+  Circle: LazyHandbookCircle,
+  Film: LazyFilmFlow,
+  Mockups: LazyMockupWall,
+  Print: LazyPrintWall,
+  Reality: LazyRealityWall,
+  Story: LazyPhotoStory,
+  Screens: LazyScreenWall,
+  Tools: LazyToolsWall,
+};
 
 /** The site's own title and preview (constants/seo), and its address. */
 export const metadata: Metadata = pageMeta({ path: "/" });
@@ -87,6 +125,24 @@ export default function Home() {
   // page was all it took until 2026-10-16).
   const covers = Object.fromEntries(SIX_WRITINGS.map((slug) => [slug, readPublicationPageSizes(slug)]));
 
+  // The Tata slide's tabs (owner, 2026-12-02: "each section (01-08) of the
+  // full project page will come as a tab"): the Tata page's own bands, as
+  // that page renders them, given walls whose code comes only when a tab is
+  // opened (HOME_TATA_WALLS), and only the open tab is ever built.
+  const tata: TataTabsData = {
+    accent: clientExperienceBySlug("tata-iis")?.brandTheme?.accent ?? "#14279B",
+    sections: [
+      { id: "institute", num: "01", label: "Institute", node: <InstituteBand walls={HOME_TATA_WALLS} /> },
+      { id: "brand", num: "02", label: "Brand", node: <SystemBand walls={HOME_TATA_WALLS} /> },
+      { id: "handbook", num: "03", label: "Handbook", node: <HandbookBand walls={HOME_TATA_WALLS} /> },
+      { id: "mockups", num: "04", label: "Mockups", node: <MockupsBand walls={HOME_TATA_WALLS} /> },
+      { id: "print", num: "05", label: "Print", node: <PrintBand walls={HOME_TATA_WALLS} /> },
+      { id: "reality", num: "06", label: "Reality", node: <RealityBand walls={HOME_TATA_WALLS} /> },
+      { id: "camera", num: "07", label: "Camera", node: <PhotoStoryBand walls={HOME_TATA_WALLS} /> },
+      { id: "digital", num: "08", label: "Digital", node: <DigitalBand walls={HOME_TATA_WALLS} /> },
+    ],
+  };
+
   return (
     <main
       className={`w-full bg-gallery ${HOME_TYPE}`}
@@ -98,7 +154,7 @@ export default function Home() {
       {/* A finger dragged moves the pointer effects as a mouse does. */}
       <TouchFollow />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_LD) }} />
-      <Flythrough artThumbs={artThumbs} covers={covers} wall={wall}>
+      <Flythrough artThumbs={artThumbs} covers={covers} wall={wall} tata={tata}>
         <HeroStage />
       </Flythrough>
       <SiteFooter />

@@ -12,7 +12,8 @@
  * Uses the viewer layer of the z-hierarchy (constants/design.ts).
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ContentAsset } from "@/content/catalogue";
@@ -62,6 +63,12 @@ export function MediaViewer({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
+    // ⚠ The home page's slides keep their hands off the wheel and the keys
+    // while a dialog is open (Flythrough reads `data-modal`) — since
+    // 2026-12-02, when the Tata walls came onto it as tabs.
+    const root = document.documentElement;
+    const ownModal = !root.dataset.modal;
+    if (ownModal) root.dataset.modal = "viewer";
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") nav.current.onClose();
@@ -73,11 +80,18 @@ export function MediaViewer({
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      if (ownModal && root.dataset.modal === "viewer") delete root.dataset.modal;
       opener?.focus?.();
     };
   }, [open]);
 
-  return (
+  // ⚠ Drawn at the foot of the page (a portal), not where it is used: on the
+  // home page a wall sits inside a slide, whose clip and stacking would cut
+  // the viewer down to the slide and put the band along the foot over it.
+  const host = useSyncExternalStore(noSubscribe, bodyOf, noBody);
+  if (!host) return null;
+
+  return createPortal(
     <AnimatePresence>
       {asset && (
         <motion.div
@@ -175,6 +189,11 @@ export function MediaViewer({
           </p>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    host,
   );
 }
+
+const noSubscribe = () => () => {};
+const bodyOf = () => document.body;
+const noBody = () => null;
