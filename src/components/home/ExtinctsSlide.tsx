@@ -94,6 +94,13 @@ const COUNCIL: FilmCut = { dir: "/content/extincts/council", frames: 25, w: 1920
  *  below; set this to true to bring it back. (The owner was asked "the still
  *  art, or the plain sky?" and moved on; the still was the recommendation.) */
 const COUNCIL_FILM = false;
+/** OFF since 2026-12-01 too (owner, of the still that replaced the film: "i
+ *  dont want this pic as well"): the slide stands on its own sky (SKY) with
+ *  no picture, and its title shows on every screen — on a wide one it was for
+ *  screen readers only while the art carried its own. Kept: the art, its
+ *  crop and the wide screen's layout around its title; set this to true to
+ *  bring the still back. */
+const KEY_ART = false;
 /** The EXMANGA key art (owner's upload, 2026-10-17), and a copy for phones —
  *  the one a phone gets (134 KB, as the film's phone frames were 960 wide). */
 const ART = "/content/extincts/key-art.webp";
@@ -306,6 +313,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
             <p className="sr-only">The council of The Extincts Project on a snowy ridge above a city at war</p>
           </>
         ) : (
+          KEY_ART &&
           near && (
             // eslint-disable-next-line @next/next/no-img-element -- the slide's ground, cropped to keep its title (wide) or its cast (tall)
             <img
@@ -324,9 +332,10 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
       {/* Wide: the reports over the buttons, a column on the right, clear of
           the art's title. Tall: the title at the top, the art's cast between,
           the reports and the buttons at the foot. */}
-      <div className="slide-frame absolute inset-0 grid gap-3 [grid-template-areas:'t'_'.'_'r'_'b'] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] landscape:!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+max((100svh-max(2vh,0.75rem)-var(--strip-h,3.75rem))*0.095,5.35vw)+0.75rem)] landscape:[grid-template-areas:'._r'_'._b'] landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,30%)] landscape:grid-rows-[minmax(0,1fr)_auto] landscape:gap-y-4 [@media(max-height:31.25rem)]:landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,46%)] [@media(max-height:31.25rem)]:landscape:gap-y-2">
-        {/* The title — the art carries its own on a wide screen. */}
-        <div className="[grid-area:t] landscape:sr-only">
+      <div className={`slide-frame absolute inset-0 grid gap-3 [grid-template-areas:'t'_'.'_'r'_'b'] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] ${KEY_ART ? "landscape:!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+max((100svh-max(2vh,0.75rem)-var(--strip-h,3.75rem))*0.095,5.35vw)+0.75rem)] landscape:[grid-template-areas:'._r'_'._b']" : "landscape:[grid-template-areas:'t_r'_'._b']"} landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,30%)] landscape:grid-rows-[minmax(0,1fr)_auto] landscape:gap-y-4 [@media(max-height:31.25rem)]:landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,46%)] [@media(max-height:31.25rem)]:landscape:gap-y-2`}>
+        {/* The title — the art carries its own on a wide screen, when it is
+            shown (KEY_ART); without it, the title stands on every screen. */}
+        <div className={`[grid-area:t] ${KEY_ART ? "landscape:sr-only" : ""}`}>
           <p className={`${META} text-white/60 [@media(max-height:31.25rem)]:hidden`}>AI Design · 03 / 04</p>
           <h2 className="font-graff mt-1.5 text-[clamp(1.5rem,3.4vw,3.2rem)] font-bold uppercase leading-[0.92] text-white [@media(max-height:31.25rem)]:mt-0 [@media(max-height:31.25rem)]:text-[1.15rem]">
             The <span style={{ color: RED }}>Extincts</span> Project
