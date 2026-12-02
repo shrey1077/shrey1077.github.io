@@ -39,7 +39,14 @@
  * the page's own scroll is the camera, so an uncancelled wheel would still
  * move it. Outside the box the slides change as anywhere else. ⚠ The box,
  * not the plate: the plate fills nearly the whole screen, so on it nothing
- * would be left to change slides with. Once the robot is drawing, a faint
+ * would be left to change slides with.
+ * ⚠ OFF since 2026-12-02 (owner: "now that we have hard scroll active,
+ * disable the scroll lock in rounded boxes that we did for zabraku, abs and
+ * others"): a light scroll no longer moves the slide anywhere, so the box
+ * keeps neither the wheel nor the drag — a firm one over it moves the slide
+ * as anywhere else (OWN_SCROLL, kept). The box is still `touch-none`, so a
+ * finger still turns the robot; a long drag goes on to the next slide.
+ * Once the robot is drawing, a faint
  * "← Drag here to interact →" runs along the box: over the head on a
  * landscape screen, under the feet on a portrait one (the words stand by the
  * head there, and the "Built with Spline" badge at the foot).
@@ -79,6 +86,10 @@ const INK = "#262626";
  *  Nagar, New Delhi"). */
 const BASED = "Malviya Nagar, New Delhi";
 /** The robot — the template author's scene; see SplineScene. */
+/** The robot's box keeping the wheel and the finger to itself — off since
+ *  2026-12-02 (see the head); true brings it back. */
+const OWN_SCROLL = false;
+
 const SCENE = "https://prod.spline.design/AqtlWJlNbO-ZMkvz/scene.splinecode";
 
 export function ZabrakuSlide({
@@ -98,13 +109,14 @@ export function ZabrakuSlide({
   const [ready, setReady] = useState(false);
   if (!on && ready) setReady(false);
 
-  // The wheel over the robot is the robot's: cancelled, so the page — whose
-  // scroll is the camera — stays put (the Flythrough skips it already, by
-  // `data-own-scroll`). A pinch-zoom (ctrl) is left to the browser.
+  // The wheel over the robot was the robot's: cancelled, so the page — whose
+  // scroll is the camera — stayed put (the Flythrough skipped it already, by
+  // `data-own-scroll`). A pinch-zoom (ctrl) was left to the browser. Off
+  // since 2026-12-02 (OWN_SCROLL).
   const boxRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = boxRef.current;
-    if (!box) return;
+    if (!box || !OWN_SCROLL) return;
     const keep = (e: WheelEvent) => {
       if (!e.ctrlKey) e.preventDefault();
     };
@@ -126,7 +138,7 @@ export function ZabrakuSlide({
           portrait screen the lower part, under the words. */}
       <div
         ref={boxRef}
-        data-own-scroll
+        data-own-scroll={OWN_SCROLL || undefined}
         className={`absolute top-1/2 h-[75svh] w-[min(62vw,75svh)] -translate-y-1/2 touch-none ${PLATE_ART_RIGHT} portrait:bottom-[calc(7svh+3.5rem)] portrait:top-auto portrait:h-[52svh] portrait:w-[80vw] portrait:translate-y-0`}
       >
         {on && (

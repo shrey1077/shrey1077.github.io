@@ -607,7 +607,10 @@ export const PERSONAL_PROJECTS: readonly Showcase[] = [
  *  slide to the right one level with it, then down to the next left. AI Apps
  *  is merged into the agents' slide; Personal Projects' tabs are slides of
  *  their own again (the Extincts Project, Arts & Crafts) — Writings &
- *  Publications, its third, is on no slide now (its page, /writings, stays). */
+ *  Publications, its third, is on no slide now (its page, /writings, stays).
+ *  ⚠ Arts & Crafts before the Extincts Project since 2026-12-02 (owner:
+ *  "AI videos > Ai agents > My art > Extincts project"); the Extincts
+ *  Project was third until then. */
 export const CREATIVE_SHOWCASE: readonly Showcase[] = [
   CREATIVE_UNTIL_NOV[0],
   {
@@ -620,9 +623,20 @@ export const CREATIVE_SHOWCASE: readonly Showcase[] = [
       "Cerci, the certificate maker, and H3LEN, the campus in 3D — both for Tata IIS.",
     ],
   },
-  PERSONAL_PROJECTS[0],
   PERSONAL_PROJECTS[1],
+  PERSONAL_PROJECTS[0],
 ];
+
+/** Where a room stands on its own side, "03 / 04", for the slides that
+ *  print it — so a change of order (2026-12-02) can't leave one wrong. */
+export function placeOnSide(id: string): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  for (const side of [LOGIC_SHOWCASE, CREATIVE_SHOWCASE]) {
+    const i = side.findIndex((s) => s.id === id);
+    if (i >= 0) return `${pad(i + 1)} / ${pad(side.length)}`;
+  }
+  return "";
+}
 
 /** AI Projects, the slide whose three folders became the first three right
  *  slides on 2026-10-26. Kept whole, unused. */

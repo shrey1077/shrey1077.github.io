@@ -81,6 +81,11 @@
  * pointer no longer picks a side on the brain slide (its "Scroll Left" and
  * "Scroll Right" are gone), and All Works is both sides' end — the band
  * splits evenly there, as on the brain slide.
+ * ⚠ IN A LINE since 2026-12-02 (owner: "begin with tata>azoth>zabraku>ABS>
+ * newsmobile>AI videos>Ai agents> My art> Extincts project"; All Works last,
+ * asked): no zigzag — down the left to NewsMobile, across to the right's
+ * first, down the right, then All Works (PATH). The two sides stand as
+ * before; only the walk through them changed.
  *
  * SWITCHING SIDE is sideways: a pan — this room slides off one way, the other
  * side's slides in from the other. The sections menu and the arrow keys ← →
@@ -196,6 +201,16 @@ const ROOMS: Room[] = [
   ...CREATIVE.map((item, level) => ({ item, level, track: "creative" as const, index: FIRST_ROOM + level })),
 ];
 const roomAt = (index: number, t: Track) => ROOMS.find((r) => r.index === index && r.track === t);
+/** THE PATH, IN A LINE (owner, 2026-12-02: "begin with tata>azoth>zabraku>
+ *  ABS>newsmobile>AI videos>Ai agents> My art> Extincts project"; All Works
+ *  last, asked): every room the left has down to NewsMobile, then the right's
+ *  from the top, then All Works — both sides' end, and the last before the
+ *  footer. A scroll walks it one room at a time, back up retraces it. */
+const PATH: { k: number; t: Track }[] = [
+  ...ROOMS.filter((r) => r.track === "logic" && r.item.id !== ALL_PROJECTS_ID),
+  ...ROOMS.filter((r) => r.track === "creative"),
+  ...ROOMS.filter((r) => r.track === "logic" && r.item.id === ALL_PROJECTS_ID),
+].map((r) => ({ k: r.index, t: r.track }));
 
 /** Seconds for one slide's flight on the landing (the orb to the brain); each
  *  further slide adds FLY_EXTRA, up to FLY_MAX_SLIDES' worth. */
@@ -809,8 +824,17 @@ export function Flythrough({
     const into = clamp01(cam.get() - BRAIN);
     const most = narrowRef.current ? BAND_ROOM_NARROW : BAND_ROOM;
     const room = most - (2 * most - 1) * clamp01(trackX.get());
-    // At All Works, both sides' end, the split goes back to half.
-    const common = trackX.get() < 0.5 ? clamp01(cam.get() - (ALL_WORKS_K - 1)) : 0;
+    // At All Works, both sides' end, the split goes back to half — on the
+    // step from NewsMobile, or (the PATH since 2026-12-02) through the switch
+    // between it and the right's last.
+    const w = warpRef.current;
+    const atEnd = (k: number, t: Track) => k === ALL_WORKS_K && t === "logic";
+    const common =
+      w?.pan && (atEnd(w.a, w.ta) || atEnd(w.b, w.tb))
+        ? 1 - clamp01(trackX.get())
+        : trackX.get() < 0.5
+          ? clamp01(cam.get() - (ALL_WORKS_K - 1))
+          : 0;
     bandShare.set(0.5 + (room - 0.5) * into * (1 - pastRef.current) * (1 - common));
   }, [bandShare, cam, trackX]);
   useMotionValueEvent(trackX, "change", updateBand);
@@ -1126,7 +1150,7 @@ export function Flythrough({
     /** The next stop on the ONE PATH from where the page is, `dir` 1 on, −1
      *  back; null to let the page scroll natively. On the landing, or between
      *  two slides, the plain step (from the brain, onto the left); in a room,
-     *  the zigzag. */
+     *  the next on PATH (the zigzag until 2026-12-02). */
     const nextStop = (dir: number): { k: number; t: Track } | null => {
       const pos = position();
       const t = trackRef.current;
@@ -1136,17 +1160,15 @@ export function Flythrough({
         if (k === null) return null;
         return { k, t: k >= FIRST_ROOM && n < FIRST_ROOM ? "logic" : t };
       }
-      const level = n - FIRST_ROOM;
-      if (dir > 0) {
-        if (t === "logic") {
-          if (level < CREATIVE.length) return { k: n, t: "creative" };
-          return n < lastFor("logic") ? { k: n + 1, t: "logic" } : null;
-        }
-        return n + 1 <= lastFor("logic") ? { k: n + 1, t: "logic" } : null;
+      // In a room: the next or the last on the PATH; back from its first, the
+      // brain; on from its last (All Works), the footer, natively.
+      const i = PATH.findIndex((s) => s.k === n && s.t === t);
+      if (i < 0) {
+        const k = stepFrom(pos, dir);
+        return k === null ? null : { k, t };
       }
-      if (t === "creative") return { k: n, t: "logic" };
-      if (level === 0) return { k: BRAIN, t };
-      return level - 1 < CREATIVE.length ? { k: n - 1, t: "creative" } : { k: n - 1, t: "logic" };
+      if (dir > 0) return PATH[i + 1] ?? null;
+      return i === 0 ? { k: BRAIN, t } : PATH[i - 1];
     };
     /** Take a stop: down the side the camera is on, or across (goTo). */
     const take = (s: { k: number; t: Track }) => {

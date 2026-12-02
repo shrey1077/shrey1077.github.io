@@ -76,6 +76,7 @@ import { ExtinctsReader } from "@/components/home/ExtinctsRoom";
 import { EXTINCTS_REPORTS, EXTINCTS_STORIES, type ExtinctsReport } from "@/constants/extincts";
 import { EXTINCTS_REPORT_PAGES } from "@/constants/extinctsReportPages";
 import { typeVoiceClass } from "@/constants/typography";
+import { placeOnSide } from "@/constants/showcase";
 import CHARACTERS from "../../../public/content/extincts/characters/characters.json";
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.24em]`;
@@ -107,6 +108,16 @@ const ART = "/content/extincts/key-art.webp";
 const ART_SMALL = "/content/extincts/key-art-960.webp";
 /** The sky along the art's top edge, left to right (read off its pixels). */
 const SKY = "linear-gradient(90deg, rgb(50,72,114), rgb(10,39,78) 45%, rgb(4,21,46))";
+/** THE POSTER since 2026-12-02 (owner: "Extincts project with this pic" —
+ *  "Snow Leopard Metro Apocalypse", picked from the two posters of the day
+ *  before): the film's poster, WHOLE — on a wide screen standing in the left
+ *  of the slide, the reports and the buttons on the right as before; on a
+ *  tall one between the top and the reports. It carries the title, so the
+ *  slide's own is for screen readers only (as it was under the key art).
+ *  1024 × 1536; a phone gets the 640 copy (111 KB; the laptop's 245 KB). */
+const POSTER = "/content/extincts/poster-metro.webp";
+const POSTER_SMALL = "/content/extincts/poster-metro-640.webp";
+const POSTER_RATIO = 1536 / 1024;
 
 /** Himchhaya's concept sheet, whole — the first of the characters. (The
  *  cutout lifted off it, /content/extincts/himchhaya.webp, and the earlier
@@ -332,11 +343,41 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
       {/* Wide: the reports over the buttons, a column on the right, clear of
           the art's title. Tall: the title at the top, the art's cast between,
           the reports and the buttons at the foot. */}
-      <div className={`slide-frame absolute inset-0 grid gap-3 [grid-template-areas:'t'_'.'_'r'_'b'] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] ${KEY_ART ? "landscape:!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+max((100svh-max(2vh,0.75rem)-var(--strip-h,3.75rem))*0.095,5.35vw)+0.75rem)] landscape:[grid-template-areas:'._r'_'._b']" : "landscape:[grid-template-areas:'t_r'_'._b']"} landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,30%)] landscape:grid-rows-[minmax(0,1fr)_auto] landscape:gap-y-4 [@media(max-height:31.25rem)]:landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,46%)] [@media(max-height:31.25rem)]:landscape:gap-y-2`}>
+      <div
+        className={`slide-frame absolute inset-0 grid gap-3 ${
+          POSTER
+            ? "[grid-template-areas:'p'_'r'_'b'] grid-rows-[minmax(0,1fr)_auto_auto] landscape:[grid-template-areas:'p_r'_'p_b']"
+            : `[grid-template-areas:'t'_'.'_'r'_'b'] grid-rows-[auto_minmax(0,1fr)_auto_auto] ${KEY_ART ? "landscape:!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+max((100svh-max(2vh,0.75rem)-var(--strip-h,3.75rem))*0.095,5.35vw)+0.75rem)] landscape:[grid-template-areas:'._r'_'._b']" : "landscape:[grid-template-areas:'t_r'_'._b']"}`
+        } grid-cols-[minmax(0,1fr)] landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,30%)] landscape:grid-rows-[minmax(0,1fr)_auto] landscape:gap-y-4 [@media(max-height:31.25rem)]:landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,46%)] [@media(max-height:31.25rem)]:landscape:gap-y-2`}
+      >
+        {/* The poster, whole, as large as its cell allows (a container
+            query), in the middle of it. */}
+        {POSTER && (
+          <div className="pointer-events-none grid min-h-0 min-w-0 place-items-center [container-type:size] [grid-area:p]">
+            <div
+              className="relative overflow-hidden rounded-[clamp(0.5rem,1vw,0.9rem)] bg-[rgb(10,39,78)] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/15"
+              style={{ aspectRatio: `1 / ${POSTER_RATIO}`, height: `min(100cqh, ${POSTER_RATIO} * 100cqw)` }}
+            >
+              {near && (
+                // eslint-disable-next-line @next/next/no-img-element -- whole, at its own shape; a phone gets the small copy
+                <img
+                  src={phone ? POSTER_SMALL : POSTER}
+                  srcSet={phone ? undefined : `${POSTER_SMALL} 640w, ${POSTER} 1024w`}
+                  sizes="(orientation: portrait) 70vw, 36vw"
+                  alt="The Extincts — Countdown to Apocalypse, the film's poster: a snow leopard warrior with two bloodied blades crouched on a speeding Delhi Metro train, India Gate behind it at sunset"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+            </div>
+          </div>
+        )}
+
         {/* The title — the art carries its own on a wide screen, when it is
-            shown (KEY_ART); without it, the title stands on every screen. */}
-        <div className={`[grid-area:t] ${KEY_ART ? "landscape:sr-only" : ""}`}>
-          <p className={`${META} text-white/60 [@media(max-height:31.25rem)]:hidden`}>AI Design · 03 / 04</p>
+            shown (KEY_ART), and the poster on every screen (POSTER); without
+            either, the title stands on every screen. */}
+        <div className={`[grid-area:t] ${POSTER ? "sr-only" : KEY_ART ? "landscape:sr-only" : ""}`}>
+          <p className={`${META} text-white/60 [@media(max-height:31.25rem)]:hidden`}>AI Design · {placeOnSide("the-extincts-project")}</p>
           <h2 className="font-graff mt-1.5 text-[clamp(1.5rem,3.4vw,3.2rem)] font-bold uppercase leading-[0.92] text-white [@media(max-height:31.25rem)]:mt-0 [@media(max-height:31.25rem)]:text-[1.15rem]">
             The <span style={{ color: RED }}>Extincts</span> Project
           </h2>

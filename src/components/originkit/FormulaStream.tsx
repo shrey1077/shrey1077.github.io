@@ -26,6 +26,13 @@
 //   4. The eight sprite atlases are built ahead, one per idle moment, rather
 //      than all together in the first frame (a 0.6 s block on a slow phone).
 // The layout, the lanes, the drawing and every constant are untouched.
+// One more on 2026-12-02, for the footer's look (owner: "numbers flowing, i
+// want you to have them change color after they half the screen width,
+// random rainbow like colors"):
+//   5. `split` and `splitColors`: past `split` (a share of the width) each
+//      formula is drawn in one of `splitColors`, picked at random afresh each
+//      time it comes round. Left out, nothing changes. The colours are the
+//      caller's (FooterFormulas), not baked in here.
 
 "use client"
 
@@ -287,6 +294,18 @@ interface Lane {
     items: { f: number; x: number }[]
     cycle: number
     offset: number
+    /** CHANGE 5: how many times the lane has come round. */
+    loops: number
+}
+
+/** CHANGE 5: a colour's index for a lane's item on one of its rounds — the
+ *  same all the way across, a fresh one next time round. */
+function pickIndex(lane: number, item: number, round: number, n: number): number {
+    let h = Math.imul(lane + 0x9e3779b9, 0x85ebca6b) ^ Math.imul(item + 0x7f4a7c15, 0xc2b2ae35) ^ Math.imul(round + 0x165667b1, 0x27d4eb2f)
+    h ^= h >>> 15
+    h = Math.imul(h, 0x2c1b3c6d)
+    h ^= h >>> 12
+    return (h >>> 0) % n
 }
 
 function buildLanes(W: number, H: number, density: number, gap: number, bow: number, atlases: Atlas[]): Lane[] {
@@ -322,6 +341,7 @@ function buildLanes(W: number, H: number, density: number, gap: number, bow: num
             items,
             cycle: x,
             offset: rnd() * x,
+            loops: 0,
         })
     }
     return lanes
@@ -341,6 +361,10 @@ interface FormulaStreamProps {
     style?: React.CSSProperties
     /** CHANGE 3: stop drawing (and advancing) while true. */
     paused?: boolean
+    /** CHANGE 5: past this share of the width (0 … 1), the formulas are drawn
+     *  in `splitColors` instead — one each, picked at random every round. */
+    split?: number
+    splitColors?: string[]
 }
 
 const DEFAULTS = {
@@ -383,6 +407,13 @@ export default function FormulaStream(props: FormulaStreamProps) {
         let atlasAccent: Atlas[] = []
         let lanes: Lane[] = []
         let fontEpoch = 0
+        // CHANGE 5: the colours past the split, and a scratch canvas each
+        // formula there is coloured on before it is laid onto the stream.
+        let splitKey = ""
+        let splitCols: RGBA[] = []
+        const scratch = document.createElement("canvas")
+        const sctx = scratch.getContext("2d")
+        const strips: number[] = []
         const pointer = { tx: 0, ty: 0, x: 0, y: 0, active: false, presence: 0 }
 
         const resize = () => {
@@ -521,9 +552,30 @@ export default function FormulaStream(props: FormulaStreamProps) {
             ctx.setTransform(1, 0, 0, 1, 0, 0)
             ctx.clearRect(0, 0, canvas.width, canvas.height)
 
+            // CHANGE 5: where the colours begin; the stream as it was is drawn
+            // only up to there (clipped), the colour pass below does the rest.
+            const sk = (p.splitColors ?? []).join("|")
+            if (sk !== splitKey) {
+                splitKey = sk
+                splitCols = (p.splitColors ?? []).map((c) => parseColor(c, [0, 0, 0, 1]))
+            }
+            const splitX = splitCols.length && sctx ? W * Math.max(0, Math.min(1, p.split ?? 1)) : W
+            const splitting = splitX < W
+            const cutD = Math.round(splitX * dpr)
+            if (splitting) {
+                ctx.save()
+                ctx.beginPath()
+                ctx.rect(0, 0, cutD, canvas.height)
+                ctx.clip()
+            }
+
             for (const lane of lanes) {
                 const tier = TIERS[lane.tier]
-                lane.offset = (((lane.offset + dt * rate * tier.rate) % lane.cycle) + lane.cycle) % lane.cycle
+                // CHANGE 5: count the rounds as the offset wraps.
+                const moved = lane.offset + dt * rate * tier.rate
+                if (moved >= lane.cycle) lane.loops++
+                else if (moved < 0) lane.loops--
+                lane.offset = ((moved % lane.cycle) + lane.cycle) % lane.cycle
                 const bSprites = atlasBase[lane.tier]
                 const aSprites = atlasAccent[lane.tier]
                 const alphaBase = base[3] * tier.alpha
@@ -532,7 +584,8 @@ export default function FormulaStream(props: FormulaStreamProps) {
                     const s = bSprites.sprites[it.f]
                     for (const copy of [0, -lane.cycle]) {
                         const x0 = it.x + lane.offset + copy
-                        if (x0 > W || x0 + s.w < 0) continue
+                        // CHANGE 5: splitX (W when not splitting).
+                        if (x0 > splitX || x0 + s.w < 0) continue
                         const nStrips = Math.max(1, Math.ceil(s.w / STRIP_PX))
                         const stripW = s.w / nStrips
                         const srcStrip = s.sw / nStrips
@@ -541,7 +594,8 @@ export default function FormulaStream(props: FormulaStreamProps) {
                             const xl = x0 + k * stripW
                             const xr = xl + stripW
                             const yR = laneY(lane.y, xr, bow, strength, reach)
-                            if (xr < 0 || xl > W) {
+                            // CHANGE 5: splitX (W when not splitting).
+                            if (xr < 0 || xl > splitX) {
                                 yL = yR
                                 continue
                             }
@@ -568,6 +622,83 @@ export default function FormulaStream(props: FormulaStreamProps) {
                     }
                 }
             }
+            // CHANGE 5: the colour pass — each formula past the split drawn
+            // on the scratch canvas, made its colour there (source-in), and
+            // laid onto the stream from the split on.
+            if (splitting && sctx) {
+                ctx.restore()
+                for (let li = 0; li < lanes.length; li++) {
+                    const lane = lanes[li]
+                    const tier = TIERS[lane.tier]
+                    const bSprites = atlasBase[lane.tier]
+                    for (let ii = 0; ii < lane.items.length; ii++) {
+                        const it = lane.items[ii]
+                        const s = bSprites.sprites[it.f]
+                        for (const copy of [0, -lane.cycle]) {
+                            const x0 = it.x + lane.offset + copy
+                            if (x0 > W || x0 + s.w <= splitX) continue
+                            const nStrips = Math.max(1, Math.ceil(s.w / STRIP_PX))
+                            const stripW = s.w / nStrips
+                            const srcStrip = s.sw / nStrips
+                            strips.length = 0
+                            let bx0 = Infinity
+                            let bx1 = -Infinity
+                            let by0 = Infinity
+                            let by1 = -Infinity
+                            let yL = laneY(lane.y, x0, bow, strength, reach)
+                            for (let k = 0; k < nStrips; k++) {
+                                const xl = x0 + k * stripW
+                                const xr = xl + stripW
+                                const yR = laneY(lane.y, xr, bow, strength, reach)
+                                if (xr >= splitX && xl <= W) {
+                                    strips.push(k, xl, yL, yR)
+                                    bx0 = Math.min(bx0, xl)
+                                    bx1 = Math.max(bx1, xr + 0.5 / dpr)
+                                    by0 = Math.min(by0, Math.min(yL, yR) - s.baseline)
+                                    by1 = Math.max(by1, Math.max(yL, yR) - s.baseline + s.h)
+                                }
+                                yL = yR
+                            }
+                            if (!strips.length) continue
+                            const dx0 = Math.floor(bx0 * dpr) - 1
+                            const dy0 = Math.floor(by0 * dpr) - 1
+                            const dw = Math.ceil(bx1 * dpr) + 1 - dx0
+                            const dh = Math.ceil(by1 * dpr) + 1 - dy0
+                            if (dw <= 0 || dh <= 0) continue
+                            if (scratch.width < dw || scratch.height < dh) {
+                                scratch.width = Math.max(scratch.width, dw)
+                                scratch.height = Math.max(scratch.height, dh)
+                            }
+                            sctx.setTransform(1, 0, 0, 1, 0, 0)
+                            sctx.globalCompositeOperation = "source-over"
+                            sctx.globalAlpha = 1
+                            sctx.clearRect(0, 0, dw, dh)
+                            for (let j = 0; j < strips.length; j += 4) {
+                                const k = strips[j]
+                                const xl = strips[j + 1]
+                                const yA = strips[j + 2]
+                                const yB = strips[j + 3]
+                                const slope = (yB - yA) / stripW
+                                sctx.setTransform(dpr, slope * dpr, 0, dpr, xl * dpr - dx0, (yA - s.baseline) * dpr - dy0)
+                                sctx.drawImage(bSprites.canvas, s.sx + k * srcStrip, s.sy, srcStrip + 0.5, s.sh, 0, 0, stripW + 0.5 / dpr, s.h)
+                            }
+                            const col = splitCols[pickIndex(li, ii, lane.loops + (copy < 0 ? 1 : 0), splitCols.length)]
+                            sctx.setTransform(1, 0, 0, 1, 0, 0)
+                            sctx.globalCompositeOperation = "source-in"
+                            sctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`
+                            sctx.fillRect(0, 0, dw, dh)
+                            sctx.globalCompositeOperation = "source-over"
+                            const from = Math.max(dx0, cutD)
+                            const w = dx0 + dw - from
+                            if (w <= 0) continue
+                            ctx.setTransform(1, 0, 0, 1, 0, 0)
+                            ctx.globalAlpha = col[3] * tier.alpha
+                            ctx.drawImage(scratch, from - dx0, 0, w, dh, from, dy0, w, dh)
+                        }
+                    }
+                }
+            }
+
             ctx.globalAlpha = 1
             root.style.backgroundColor = background
 

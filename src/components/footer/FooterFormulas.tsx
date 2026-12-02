@@ -25,6 +25,14 @@
  *     footer is actually on screen (speed fix 7, 2026-10-13 — it mounted
  *     300px out and drew every frame from then, unseen); reduced motion:
  *     still, and the pointer leaves it alone.
+ *
+ * ⚠ ACROSS THE WHOLE FOOTER since 2026-12-02 (owner: "In the footer there are
+ * numbers flowing, i want you to have them change color after they half the
+ * screen width, random rainbow like colors"): the stream runs the full width
+ * on every screen — on a wide one it stood behind the left half only, fading
+ * out at the middle — and from the middle on each formula takes a colour of
+ * the creative side's paint (MoodField's RAINBOW), picked at random afresh
+ * every time it comes round (FormulaStream, CHANGE 5).
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -33,6 +41,9 @@ import FormulaStream from "@/components/originkit/FormulaStream";
 
 /** One lane per this many px of the band's height. */
 const LANE_PX = 46;
+/** The creative side's paint — MoodField's RAINBOW, written out here so the
+ *  footer, on every page, doesn't bring the home page's ground with it. */
+const PAINT = ["#ff2e8b", "#ff5a3c", "#ff8a00", "#f5c518", "#7fbf2e", "#00a6a6", "#3f6ad8", "#7a3fb0"];
 
 export function FooterFormulas() {
   const ref = useRef<HTMLDivElement>(null);
@@ -61,7 +72,7 @@ export function FooterFormulas() {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none absolute inset-y-0 left-0 w-full opacity-50 lg:w-1/2 lg:[-webkit-mask-image:linear-gradient(to_right,#000_70%,transparent)] lg:[mask-image:linear-gradient(to_right,#000_70%,transparent)]"
+      className="pointer-events-none absolute inset-0 opacity-50"
     >
       {near && (
         <FormulaStream
@@ -71,6 +82,8 @@ export function FooterFormulas() {
           speed={reduceMotion ? 0 : 69}
           hover={reduceMotion ? 0 : 139}
           paused={!seen}
+          split={0.5}
+          splitColors={PAINT}
         />
       )}
     </div>

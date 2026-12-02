@@ -314,9 +314,9 @@ export function AgentsSlide({
           {/* ── The tree. */}
           {/* The rows keep a least height (more on a phone, where a post
               takes two lines), and the tree scrolls in its own window only
-              where they need more than there is — a short screen; elsewhere
-              the wheel still turns the slides. */}
-          <div ref={treeRef} data-own-scroll={treeScrolls || undefined} className="relative min-h-0 overflow-y-auto overscroll-contain pr-px">
+              where they need more than there is — a short screen — and the
+              wheel goes on to the slides at its end (OWN_SCROLL). */}
+          <div ref={treeRef} data-own-scroll={(OWN_SCROLL && treeScrolls) || undefined} className="relative min-h-0 overflow-y-auto overscroll-contain pr-px">
           <div role="group" aria-label="The agent system, as a tree" className="relative h-full" style={{ minHeight: `${rows * (narrow ? 2 : 1.6)}rem` }}>
             <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
               {all.filter((n) => n.parent).map((n) => {
@@ -386,7 +386,7 @@ export function AgentsSlide({
           {/* ── The agent picked. */}
           <article
             ref={cardRef}
-            data-own-scroll={scrolls || undefined}
+            data-own-scroll={(OWN_SCROLL && scrolls) || undefined}
             aria-live="polite"
             className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain border-t border-neutral-900/10 pt-3 landscape:border-l landscape:border-t-0 landscape:pl-6 landscape:pt-0 [@media(max-height:42rem)]:gap-1"
           >
@@ -492,6 +492,13 @@ function ViewSwitch({ view, onView }: { view: "list" | "tree"; onView: (v: "list
   );
 }
 
+/** A list or card that outruns its window kept the wheel and the finger to
+ *  itself (`data-own-scroll`) until 2026-12-02 (owner: "now that we have hard
+ *  scroll active, disable the scroll lock in rounded boxes that we did for
+ *  zabraku, abs and others"). Now it scrolls to its end and the page goes on
+ *  from there (Flythrough, canScrollInside). True brings the lock back. */
+const OWN_SCROLL = false;
+
 /** Every built agent: its icon, name, post, who it reports to, and the idea
  *  behind it — one under another on a phone, two across where there is room.
  *  The list scrolls in its own window (data-own-scroll) when it outruns it. */
@@ -512,7 +519,7 @@ function AgentList({ agents, nameOf, onTree }: { agents: readonly Placed[]; name
       ref={ref}
       role="tabpanel"
       aria-label="All agents"
-      data-own-scroll={scrolls || undefined}
+      data-own-scroll={(OWN_SCROLL && scrolls) || undefined}
       className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-2.5 overflow-y-auto overscroll-contain pr-0.5 md:grid-cols-2 [@media(min-aspect-ratio:19/10)]:grid-cols-2"
     >
       {agents.map((a) => (
