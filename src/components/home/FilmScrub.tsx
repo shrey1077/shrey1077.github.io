@@ -58,9 +58,11 @@ export function FilmScrub({
   live: boolean;
   reduceMotion: boolean;
   fit: "cover" | "right";
-  /** Where across the slide the pointer scrubs: all of it, or its right half
-   *  (left of that, the first frame). */
-  span?: "full" | "right-half";
+  /** Where across the slide the pointer scrubs: all of it; its right half
+   *  (left of that, the first frame); or out and back — the left edge the
+   *  first frame, the middle the last, the right edge the first again
+   *  (TataTurn, 2026-12-02). */
+  span?: "full" | "right-half" | "out-and-back";
   focus?: { x: number; y: number };
   rightFrom?: number;
   className?: string;
@@ -181,6 +183,10 @@ export function FilmScrub({
     const frameAt = (x: number) => {
       // The slide is the canvas's section.
       const box = (c.closest("section") ?? c).getBoundingClientRect();
+      if (span === "out-and-back") {
+        const u = Math.max(0, Math.min(1, (x - box.left) / box.width));
+        return (1 - Math.abs(2 * u - 1)) * (FRAMES - 1);
+      }
       const from = span === "right-half" ? box.left + box.width / 2 : box.left;
       const f = (x - from) / (box.right - from);
       return Math.max(0, Math.min(1, f)) * (FRAMES - 1);

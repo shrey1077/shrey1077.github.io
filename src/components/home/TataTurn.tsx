@@ -9,11 +9,16 @@
  * the slide) and final to right most").
  *
  * The cut's frames are stills (scripts/prepare-tata-turn.mjs), scrubbed by
- * FilmScrub across the RIGHT HALF of the slide — its left edge the first
- * frame, the slide's right edge the last; anywhere left of it, the first. On a
- * touch screen the turn plays by itself, there and back, and a finger dragged
- * across the right half turns it as the mouse does. (The scrubbing lived here
- * until 2026-10-18, when the Extincts slide took a cut of its own.)
+ * FilmScrub across the WHOLE slide, out and back (owner, 2026-12-02: "when we
+ * hover from leftmost part of the slide to center, the boy will be in its
+ * final position when we hover over center, and then moves back to original
+ * position if we reach the rightmost side"): the slide's left edge the first
+ * frame, its middle the last, its right edge the first again. Until then it
+ * was the right half only, its left edge the first frame and the slide's
+ * right edge the last. On a touch screen the turn plays by itself, there and
+ * back, and a finger dragged across the slide turns it as the mouse does.
+ * (The scrubbing lived here until 2026-10-18, when the Extincts slide took a
+ * cut of its own.)
  *
  * `fit`: "cover" fills the box with the whole frame (the slide's ground on a
  * wide screen); "student" shows the frame's right part — the student — whole
@@ -34,7 +39,7 @@ export function TataTurn({ live, reduceMotion, fit, className = "" }: { live: bo
       live={live}
       reduceMotion={reduceMotion}
       fit={fit === "cover" ? "cover" : "right"}
-      span="right-half"
+      span="out-and-back"
       rightFrom={STUDENT_FROM}
       className={className}
     />
