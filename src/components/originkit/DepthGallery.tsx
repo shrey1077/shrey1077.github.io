@@ -21,7 +21,14 @@
  *     between main page slides") — the frame is `data-own-scroll`, so the
  *     page's Flythrough leaves them to it. Down (or a swipe up) flies in, as
  *     Originkit's wheel did; let go, it comes to rest on the next picture the
- *     way it was going, never half-way between two;
+ *     way it was going, never half-way between two.
+ *     ⚠ THE WHEEL AND THE SWIPE ARE THE PAGE'S AGAIN since 2026-12-02 (owner:
+ *     "now that we have hard scroll active, disable the scroll lock in
+ *     rounded boxes that we did for zabraku, abs and others"): the frame is
+ *     no longer `data-own-scroll` and leaves the wheel alone, so a firm
+ *     scroll over it moves the slide as anywhere else (KEEP_WHEEL, kept). A
+ *     mouse drag still flies it; so does a finger, until a drag long enough
+ *     for the page moves the slide;
  *   · the pictures are fetched a few ahead of the camera, not all at once;
  *   · it draws only while `active` (its slide on screen, the tab seen), and
  *     sets its first frame even when not, so it is there as the camera lands;
@@ -90,6 +97,9 @@ const GAP_RANGE = 0.9;
 const SPREAD_RANGE = 0.6;
 /** Pixels to cross one plate at a gain of 1 (Originkit's wheel, which a drag
  *  outran by DRAG_GAIN). */
+/** The frame keeping the wheel and a swipe for itself — off since
+ *  2026-12-02 (see the head); true brings it back. */
+const KEEP_WHEEL = false;
 const WHEEL_SPAN = 650;
 const WHEEL_MIN = 0.4;
 const WHEEL_RANGE = 1.6;
@@ -488,7 +498,7 @@ export function DepthGallery({
       pointerTarget.current.y = 0;
     };
 
-    node.addEventListener("wheel", onWheel, { passive: false });
+    if (KEEP_WHEEL) node.addEventListener("wheel", onWheel, { passive: false });
     node.addEventListener("pointerdown", onDown);
     node.addEventListener("pointermove", onMove);
     node.addEventListener("pointerup", onUp);
@@ -508,9 +518,10 @@ export function DepthGallery({
   return (
     <div
       ref={containerRef}
-      // Its own scroll: the page's Flythrough leaves the wheel and a swipe
-      // that begin in here to it, and the browser doesn't pan the page.
-      data-own-scroll
+      // Its own scroll until 2026-12-02 (KEEP_WHEEL): the page's Flythrough
+      // left the wheel and a swipe that began in here to it. `touch-none`
+      // stays, so a finger drags the pictures rather than panning the page.
+      data-own-scroll={KEEP_WHEEL || undefined}
       className={`relative h-full w-full cursor-grab touch-none select-none overflow-hidden ${className}`}
       style={style}
     >

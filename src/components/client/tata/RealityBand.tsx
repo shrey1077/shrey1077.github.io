@@ -12,7 +12,8 @@
  * client boundary.
  */
 
-import { RealityWall, type RealityTile } from "@/components/client/tata/RealityWall";
+import type { RealityTile } from "@/components/client/tata/RealityWall";
+import type { TataWalls } from "@/components/client/tata/walls";
 import { SideBand } from "@/components/client/tata/SideBand";
 import { TATA_REALITY, type TataImage } from "@/constants/tataPhotos";
 import { tataPlate } from "@/constants/tataPlates";
@@ -21,7 +22,8 @@ import { onTataPage } from "@/constants/tataCull";
 
 const plateOf = (img: TataImage, name: string) => tataPlate(img.src, name, img);
 
-export function RealityBand() {
+/** `walls`: the wall — the Tata page's own, or on the home page's Tata tab stand-ins fetched when shown (walls.ts). */
+export function RealityBand({ walls: { Reality: Wall } }: { walls: TataWalls }) {
   const tiles: RealityTile[] = TATA_REALITY.map((p) => ({
     slug: p.slug,
     caption: p.caption,
@@ -46,7 +48,7 @@ export function RealityBand() {
         </p>
       }
     >
-      <RealityWall tiles={tiles} />
+      <Wall tiles={tiles} />
     </SideBand>
   );
 }

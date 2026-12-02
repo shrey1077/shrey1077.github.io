@@ -12,7 +12,8 @@
  * boundary.
  */
 
-import { PrintWall, type PrintTile } from "@/components/client/tata/PrintWall";
+import type { PrintTile } from "@/components/client/tata/PrintWall";
+import type { TataWalls } from "@/components/client/tata/walls";
 import { readCatalogueCategory } from "@/content/catalogue";
 import { TATA_SECTIONS } from "@/constants/tataSections";
 import { pieceName, tataPlate } from "@/constants/tataPlates";
@@ -31,7 +32,8 @@ const PREVIEW: Record<string, RegExp> = {
   "ID Cards": /back|mockup/,
 };
 
-export function PrintBand() {
+/** `walls`: the wall — the Tata page's own, or on the home page's Tata tab stand-ins fetched when shown (walls.ts). */
+export function PrintBand({ walls: { Print: Wall } }: { walls: TataWalls }) {
   const print = TATA_SECTIONS.find((s) => s.id === "print");
   const items = print?.items ?? [];
   // Each set's pictures as the page shows them (owner's cull, 2026-10-17 —
@@ -68,5 +70,5 @@ export function PrintBand() {
     })
     .filter((t) => t.plates.length > 0);
 
-  return <PrintWall band={TATA_PRINT_BAND} tiles={tiles} />;
+  return <Wall band={TATA_PRINT_BAND} tiles={tiles} />;
 }

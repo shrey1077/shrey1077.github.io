@@ -42,7 +42,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { clientExperienceBySlug } from "@/constants/clientExperiences";
 import {
-  CAMPUS_INK_AREA,
   inkBox,
   POWERED_INK_AREA,
   TATA_DESCRIPTION,
@@ -53,16 +52,9 @@ import {
 } from "@/constants/tataExperience";
 import { TATA_WORK_INTRO } from "@/constants/tataSections";
 import { onTataPage } from "@/constants/tataCull";
-import {
-  TATA_HERO,
-  TATA_CAMPUS_PROFILES,
-  TATA_INDEX,
-  TATA_WHO,
-  TATA_WHO_ART,
-  TATA_CLOSING_ART,
-  TATA_WORK_BAND,
-} from "@/constants/tataStory";
-import { CampusTheme } from "@/components/client/tata/CampusTheme";
+import { TATA_HERO, TATA_INDEX, TATA_CLOSING_ART, TATA_WORK_BAND } from "@/constants/tataStory";
+import { TATA_WALLS } from "@/components/client/tata/walls";
+import { InstituteBand } from "@/components/client/tata/InstituteBand";
 import { SystemBand } from "@/components/client/tata/SystemBand";
 import { HandbookBand } from "@/components/client/tata/HandbookBand";
 import { MockupsBand } from "@/components/client/tata/MockupsBand";
@@ -86,18 +78,8 @@ const SLUG = "tata-iis";
 const SHELL = "mx-auto w-full max-w-7xl px-6 sm:px-10";
 /** The small letterspaced caps the comp sets every label in. */
 const KICKER = "tata-body text-[0.6rem] uppercase tracking-[0.2em] text-neutral-500";
-
-/** The words set small down the right edge of a band. Desktop only: they are
- *  atmosphere, and on a phone they would be four more lines to scroll past. */
-const Rail = ({ words }: { words: readonly string[] }) => (
-  <p aria-hidden className={`${KICKER} hidden self-start leading-[2.2] xl:block`}>
-    {words.map((w) => (
-      <span key={w} className="block">
-        {w}
-      </span>
-    ))}
-  </p>
-);
+/* (Rail — the words down a band's right edge — went with band 01 into
+ * InstituteBand, its one user, on 2026-12-02.) */
 
 export function TataExperience() {
   const theme = clientExperienceBySlug(SLUG)?.brandTheme;
@@ -324,116 +306,28 @@ export function TataExperience() {
           </header>
 
           {/* ── 01 — who we are: the two campuses, each with its building ──
-              ⚠ NOT a <Band>. Every other band is a head beside one piece of
-              evidence; this one is a head ABOVE two equal columns, because the
-              owner asked on 2026-09-26 for both campuses to introduce
-              themselves side by side and neither is the other's subordinate.
-              The photographs are the client's own buildings, supplied by the
-              owner — Lab 1 at Ahmedabad, the Chunabhatti frontage at Mumbai. */}
-          <section className="border-t border-neutral-200/70 bg-white/55">
-            <div
-              className={`${SHELL} grid grid-cols-1 items-start gap-y-8 pt-14 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-10 lg:pt-20`}
-            >
-              <p aria-hidden className="tata-display text-[clamp(2.6rem,5.5vw,4.5rem)] leading-[0.85] text-neutral-300">
-                {TATA_WHO.number}
-              </p>
-              <div className="max-w-2xl">
-                <span className={KICKER}>{TATA_WHO.kicker}</span>
-                <h2 className="tata-display mt-4 text-[clamp(1.55rem,2.7vw,2.25rem)] leading-[1.12] text-neutral-900">
-                  {TATA_WHO.headline.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </h2>
-                <p className="tata-body mt-5 max-w-xl text-[0.9rem] leading-relaxed text-neutral-700">
-                  {TATA_WHO.body}
-                </p>
-              </div>
-              {TATA_WHO.rail ? <Rail words={TATA_WHO.rail} /> : <span aria-hidden />}
-            </div>
-
-            <div className={`${SHELL} grid grid-cols-1 gap-10 pb-4 md:grid-cols-2 md:gap-10 lg:pb-6 lg:pt-6`}>
-              {TATA_CAMPUS_PROFILES.map((campus) => (
-                <article key={campus.label}>
-                  {/* Each column runs its own film, then its own photographs.
-                      Ahmedabad has three, Mumbai one — see
-                      TATA_CAMPUS_PROFILES. CampusTheme handles both, and the
-                      box is the same either way. */}
-                  <CampusTheme
-                    film={campus.film}
-                    photos={campus.photos}
-                    sizes="(max-width: 768px) 92vw, 45vw"
-                  />
-
-                  {/* The campus mark, sized so the two cover the same ink —
-                      see `inkBox`. The outer box is a fixed height for both;
-                      Mumbai's inner box overflows it with transparent padding,
-                      which is what makes the two marks weigh the same without a
-                      second copy of the file on disk. */}
-                  <span className="mt-6 flex h-14 w-full items-center justify-start">
-                    <span
-                      className="relative block"
-                      style={{
-                        height: `${inkBox(campus.ink, CAMPUS_INK_AREA).height}px`,
-                        width: `${inkBox(campus.ink, CAMPUS_INK_AREA).width}px`,
-                      }}
-                    >
-                      <Image
-                        src={campus.logo}
-                        alt={`${campus.label} logo`}
-                        fill
-                        sizes="180px"
-                        className="object-contain object-left"
-                      />
-                    </span>
-                  </span>
-
-                  <p className="tata-body mt-4 text-[0.88rem] leading-relaxed text-neutral-700">
-                    {campus.text}
-                  </p>
-                </article>
-              ))}
-            </div>
-
-            {/* The band's close: the owner's industrial artwork, edge to
-                edge (2026-10-03). Decorative. Its foot fades out, so it
-                dissolves into band 02 rather than ending on a hard edge.
-                Off the page since the owner's cull (2026-10-17,
-                constants/tataCull.ts) — kept here, shown if it comes back. */}
-            {onTataPage(TATA_WHO_ART.src) && (
-            <div
-              aria-hidden
-              className="pointer-events-none relative w-full"
-              style={{
-                aspectRatio: `${TATA_WHO_ART.w} / ${TATA_WHO_ART.h}`,
-                maskImage: "linear-gradient(to bottom, #000 78%, transparent 100%)",
-                WebkitMaskImage: "linear-gradient(to bottom, #000 78%, transparent 100%)",
-              }}
-            >
-              <Image src={TATA_WHO_ART.src} alt="" fill sizes="100vw" className="object-cover" />
-            </div>
-            )}
-          </section>
+              InstituteBand (it stood inline here until 2026-12-02, when the
+              home page began showing the bands as the Tata slide's tabs). ── */}
+          <InstituteBand walls={TATA_WALLS} />
 
           {/* ── 02 — the mark's change of voice: before and after, what the
               rulebook fixes, the three identities. One section, three
               movements; re-set 2026-10-03 — see SystemBand. ── */}
-          <SystemBand />
+          <SystemBand walls={TATA_WALLS} />
 
           {/* ── 03 — the trainee handbook: its points, and its pages in both
               editions (owner, 2026-10-04). See HandbookBand. ── */}
-          <HandbookBand />
+          <HandbookBand walls={TATA_WALLS} />
 
           {/* ── 04–08 — the work, medium by medium (owner, 2026-10-04): the
               mockups in their three themes, Print, the work as installed,
               the camera and the screens — each laid open in about a screen
               since 2026-10-05. ── */}
-          <MockupsBand />
-          <PrintBand />
-          <RealityBand />
-          <PhotoStoryBand />
-          <DigitalBand />
+          <MockupsBand walls={TATA_WALLS} />
+          <PrintBand walls={TATA_WALLS} />
+          <RealityBand walls={TATA_WALLS} />
+          <PhotoStoryBand walls={TATA_WALLS} />
+          <DigitalBand walls={TATA_WALLS} />
 
           {/* ── 09 — My Role: the owner's own account of the job, closing the
               page. (The way to get in touch stood beside it until 2026-10-22 —

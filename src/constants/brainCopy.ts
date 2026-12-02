@@ -10,15 +10,24 @@
  * LAST WORD of every line is set bold (LeftRightBrain's `BoldLast`), so write
  * each line to land on the word that should carry it. Trailing punctuation
  * stays regular weight.
+ *
+ * ⚠ KEPT, NOT SHOWN since 2026-12-02 (owner: "remove (but remember) the left
+ * and right text in brain artwork slide. only keep the bold headings saying
+ * Think and Imagine, instead of Left and Right"): the slide shows only each
+ * side's `heading` now; the words "Left" / "Right", their "brain" and the five
+ * lines stay here, word for word, for LeftRightBrain's VOICES switch.
  */
 
 export interface BrainVoice {
-  /** The big word: "Left" / "Right". */
+  /** The bold heading the slide shows since 2026-12-02: "Think" / "Imagine". */
+  heading: string;
+  /** The big word until then: "Left" / "Right" (with "brain" under it). */
   word: string;
   lines: string[];
 }
 
 export const LEFT_BRAIN: BrainVoice = {
+  heading: "Think",
   word: "Left",
   lines: [
     "I am the left brain. I am logic.",
@@ -30,6 +39,7 @@ export const LEFT_BRAIN: BrainVoice = {
 };
 
 export const RIGHT_BRAIN: BrainVoice = {
+  heading: "Imagine",
   word: "Right",
   lines: [
     "I am the right brain. I am colour.",

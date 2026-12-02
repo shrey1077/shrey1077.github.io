@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * ArtsCraftsSlide — Arts & Crafts, the right side's fourth slide since
- * 2026-11-17 (owner: "right to Arts and Crafts section (new) copy the ABS
- * slider for showing the my art and crafts section pics"). The ABS slide's
+ * ArtsCraftsSlide — Arts & Crafts, the right side's third slide since
+ * 2026-12-02 (its fourth from 2026-11-17 (owner: "right to Arts and Crafts section (new) copy the ABS
+ * slider for showing the my art and crafts section pics")). The ABS slide's
  * slider (Originkit's Depth Gallery) with the art in it — the slide-size
  * copies the Arts & Crafts slider played (content/art/_slides.json), the
  * collections dealt in turn so they mix — in the right side's own frame: a
@@ -11,8 +11,9 @@
  * it, the collections and the way to the whole of it.
  *
  * Like ABS's, the slider is built a step ahead (`soon`), moves only while the
- * slide is the camera's (`live`), and takes the wheel and a swipe inside its
- * frame; outside it they turn the slides.
+ * slide is the camera's (`live`). Its frame took the wheel and a swipe for
+ * itself until 2026-12-02; since the firm scroll they turn the slides there
+ * too, and a mouse drag still moves the pictures (DepthGallery).
  */
 
 import { useContext } from "react";
@@ -20,7 +21,7 @@ import { NearContext } from "@/components/home/nearness";
 import { DepthGallery, type GalleryImage } from "@/components/originkit/DepthGallery";
 import { PixelButton } from "@/components/home/PixelButton";
 import type { ArtThumb } from "@/components/home/ArtSlide";
-import type { Showcase } from "@/constants/showcase";
+import { placeOnSide, type Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
@@ -43,11 +44,11 @@ export function ArtsCraftsSlide({ item, thumbs, live, soon, reduceMotion }: { it
   const counts = [...thumbs.reduce((m, t) => m.set(t.collection, (m.get(t.collection) ?? 0) + 1), new Map<string, number>())];
   return (
     <section aria-label={item.name} data-side="creative" className="absolute inset-0 overflow-hidden">
-      <div className="slide-frame absolute inset-0 flex items-stretch gap-[clamp(0.75rem,2.6vw,2.75rem)] !pb-[calc(7svh+0.75rem)] portrait:flex-col">
+      <div className="slide-frame phone-top absolute inset-0 flex items-stretch gap-[clamp(0.75rem,2.6vw,2.75rem)] !pb-[calc(7svh+0.75rem)] portrait:flex-col">
         {/* The words, left; held upright, along the top. */}
         <div className="flex w-[clamp(9rem,21vw,17rem)] shrink-0 flex-col justify-between gap-4 portrait:w-full portrait:gap-2">
-          <div>
-            <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>AI Design · 04 / 04</p>
+          <div className="menu-clear">
+            <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>AI Design · {placeOnSide(item.id)}</p>
             <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">Arts &amp; Crafts</h2>
             <p className="font-helv mt-3 text-[clamp(0.72rem,0.86vw,0.84rem)] leading-snug text-neutral-600 portrait:mt-1.5">{item.sector}.</p>
           </div>

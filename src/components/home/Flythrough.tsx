@@ -81,6 +81,11 @@
  * pointer no longer picks a side on the brain slide (its "Scroll Left" and
  * "Scroll Right" are gone), and All Works is both sides' end — the band
  * splits evenly there, as on the brain slide.
+ * ⚠ IN A LINE since 2026-12-02 (owner: "begin with tata>azoth>zabraku>ABS>
+ * newsmobile>AI videos>Ai agents> My art> Extincts project"; All Works last,
+ * asked): no zigzag — down the left to NewsMobile, across to the right's
+ * first, down the right, then All Works (PATH). The two sides stand as
+ * before; only the walk through them changed.
  *
  * SWITCHING SIDE is sideways: a pan — this room slides off one way, the other
  * side's slides in from the other. The sections menu and the arrow keys ← →
@@ -98,6 +103,33 @@
  *
  * Reduced motion: no take-over, no movement, no depth, no squares — slides
  * crossfade with the scroll, and a switch of side cuts rather than pans.
+ *
+ * ⚠ NOTHING MOVES NOW — EVERY STEP DISSOLVES IN PLACE (owner, 2026-12-02:
+ * "the navigation of the whole website, instead of moving up and down it
+ * should dissolve in over the second slide of brain artwork. animation
+ * between first two slides(my pic and brain artwork) will remain
+ * untouched"). From the brain slide on, a move — a step, a jump, the switch
+ * between the sides — no longer travels: the slide coming turns in over the
+ * one going, square by square where it stands (the two clipped to the same
+ * squares, the veil's tile over each as it turns), and the two grounds trade
+ * the same way. THE MOVES, THE PAN and the depth described above are how it
+ * was until then: the path, the warp and the one-scroll-one-slide rules all
+ * hold; only the travelling is gone. The orb to the brain is untouched.
+ * The squares go in one of two orders, in turn, move after move — the
+ * corners first and the middle last, then the middle first and the corners
+ * last (pixelDissolve, `alternator`).
+ *
+ * ⚠ A FIRM SCROLL (owner, the same day: "it should be 3x less sensitive, so
+ * on mouse you have to scroll harder ie 3times more to go to the next slide
+ * … until the threshold for scrolling is reached it should have the pixels
+ * in corners but only after a hard scroll will it dissolve into the next
+ * side, if threshold is not reached, pixels will disappear slowly and slide
+ * will stay"; then "for mobile as well drag should be larger for switching
+ * between 2nd slide onwards"). From the brain slide on, a wheel builds a
+ * CHARGE — three notches' worth (WHEEL_FIRM_PX) — and a finger has to drag
+ * three times as far as before (FIRM). While it builds, tiles light in the
+ * four corners (PixelVeil); short of it, they fade slowly away and the slide
+ * stays. Between the orb and the brain a scroll still moves at once.
  */
 
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -112,8 +144,8 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { FlightContext, HERO_SLIDES, PERSPECTIVE } from "@/components/home/flight";
-import { PixelVeil } from "@/components/home/PixelVeil";
-import { FLY_EASE, PAN_CELL, clipFor, easeTime, flyInTime, flyOutTime, gridFor } from "@/components/home/pixelDissolve";
+import { PixelVeil, type Waves } from "@/components/home/PixelVeil";
+import { FLY_EASE, PAN_CELL, alternator, clipFor, easeTime, gridFor, otherTurn, type Turn } from "@/components/home/pixelDissolve";
 import { FootBand, RIGHTS_H, type BandPart } from "@/components/home/FootBand";
 import { PIN_OPEN_EVENT } from "@/components/home/BrainPins";
 import { SectionParticles } from "@/components/home/SectionParticles";
@@ -122,6 +154,7 @@ import { MOOD_BG, MoodField } from "@/components/home/MoodField";
 import { Corner3DGrid } from "@/components/home/Corner3DGrid";
 import { ProjectSlide } from "@/components/home/ProjectSlide";
 import { TataSlide } from "@/components/home/TataSlide";
+import type { TataSection } from "@/components/home/TataTabs";
 import { AllProjectsSlide, type Wall } from "@/components/home/AllProjectsSlide";
 import { AzothSlide } from "@/components/home/AzothSlide";
 import { AbsSlide } from "@/components/home/AbsSlide";
@@ -168,6 +201,16 @@ const ROOMS: Room[] = [
   ...CREATIVE.map((item, level) => ({ item, level, track: "creative" as const, index: FIRST_ROOM + level })),
 ];
 const roomAt = (index: number, t: Track) => ROOMS.find((r) => r.index === index && r.track === t);
+/** THE PATH, IN A LINE (owner, 2026-12-02: "begin with tata>azoth>zabraku>
+ *  ABS>newsmobile>AI videos>Ai agents> My art> Extincts project"; All Works
+ *  last, asked): every room the left has down to NewsMobile, then the right's
+ *  from the top, then All Works — both sides' end, and the last before the
+ *  footer. A scroll walks it one room at a time, back up retraces it. */
+const PATH: { k: number; t: Track }[] = [
+  ...ROOMS.filter((r) => r.track === "logic" && r.item.id !== ALL_PROJECTS_ID),
+  ...ROOMS.filter((r) => r.track === "creative"),
+  ...ROOMS.filter((r) => r.track === "logic" && r.item.id === ALL_PROJECTS_ID),
+].map((r) => ({ k: r.index, t: r.track }));
 
 /** Seconds for one slide's flight on the landing (the orb to the brain); each
  *  further slide adds FLY_EXTRA, up to FLY_MAX_SLIDES' worth. */
@@ -178,17 +221,24 @@ const FLY_BASE = 0.95;
 const FLY_ROOMS = 1.6;
 const FLY_EXTRA = 0.3;
 const FLY_MAX_SLIDES = 6;
-/** Seconds for the sideways pan between the two tracks. */
+/** Seconds for the switch between the two tracks (a pan until 2026-12-02; a
+ *  dissolve in place since). */
 const PAN = 1.4;
-/** How far the camera lifts through a move across the plane (from the brain
- *  into a column, and the pan): the view is this much smaller mid-way and
- *  settles back as it lands. The fly-throughs need none — they are depth. */
-const CAMERA_DIP = 0.06;
-/** px of depth per slide still to come — the next room waits ~0.4× — and px
- *  toward the camera per slide gone by, so a passed room swells as it goes
- *  (with PERSPECTIVE, flight.ts). */
-const AHEAD_Z = 1700;
-const PASS_Z = 800;
+/** (CAMERA_DIP, AHEAD_Z and PASS_Z — the camera's lift across the plane and
+ *  the depth the rooms flew through — went on 2026-12-02: nothing travels.) */
+/** THE FIRM SCROLL (2026-12-02): from the brain slide on, it takes this many
+ *  times what it took before to move — a wheel's three notches, a finger's
+ *  three times the drag. */
+const FIRM = 3;
+/** One wheel notch, px (Chrome and Edge give 100; a line-mode wheel's notch,
+ *  three lines, is made the same), and what a firm scroll adds up to. */
+const WHEEL_NOTCH_PX = 100;
+const WHEEL_LINE_PX = WHEEL_NOTCH_PX / 3;
+const WHEEL_FIRM_PX = FIRM * WHEEL_NOTCH_PX;
+/** After the last of a scroll that stopped short, ms before its corner
+ *  tiles start to go, and seconds a full charge takes to go — slowly. */
+const CHARGE_HOLD_MS = 160;
+const CHARGE_FADE_S = 1.1;
 /** A wheel event this soon after the last belongs to the same gesture. */
 const GESTURE_GAP_MS = 220;
 /** ⚠ THE LOCK HAS A CAP (speed fix 6, 2026-10-13, with the owner's OK). One
@@ -260,17 +310,6 @@ function slotOf(w: Warp | null, index: number, track: Track | null): number | nu
   return null;
 }
 
-/** The camera's scale at camera `v` and pan `tx`: it lifts through a move
- *  across the plane — from the brain into a column, and the pan — and
- *  settles as it lands. Shared by the stage and the rooms' squares, which
- *  have to undo it to stay put on the screen. */
-function cameraLift(v: number, tx: number, reduceMotion: boolean) {
-  if (reduceMotion) return 1;
-  const into = v > BRAIN && v < FIRST_ROOM ? Math.sin(Math.PI * (v - BRAIN)) : 0;
-  const across = Math.sin(Math.PI * clamp01(tx));
-  return 1 - CAMERA_DIP * Math.max(into, across);
-}
-
 /** True when the wheel should scroll something inside the slide first. */
 function canScrollInside(target: EventTarget | null, root: HTMLElement, dir: number): boolean {
   let el = target instanceof Element ? target : null;
@@ -289,21 +328,20 @@ function canScrollInside(target: EventTarget | null, root: HTMLElement, dir: num
 }
 
 /**
- * One slide, posed by the camera (`cam`, in slides) and the pan between the
- * columns (trackX, 0 logic … 1 creative):
- *   · the LANDING stands still to the brain slide, then rides up and away
- *     across the plane — right when the camera heads for the logic column,
- *     left for the creative;
- *   · a ROOM: the first of each column comes in across the plane from its
- *     lower corner (the step from the brain); every room after it waits back
- *     in the depth and flies forward; and every room, once the camera passes
- *     it, rushes past. On those fly-through steps both rooms are CLIPPED to
- *     the squares (pixelDissolve). The pan between columns rides on top.
- * Where it stands is its SLOT — its index, or its stand-in during a warp.
- * Two layers: the outer one moves across the plane and carries the clip and
- * the perspective; the inner one flies in depth. A slide wholly gone is
- * hidden. Reduced motion: no movement, no squares — a crossfade, and the pan
- * cuts.
+ * One slide, shown by the camera (`cam`, in slides) and the switch between
+ * the columns (trackX, 0 logic … 1 creative). Since 2026-12-02 NONE OF IT
+ * MOVES (see the file's head): every slide stands full-screen where it is,
+ * and a move CLIPS the two it joins to the same squares (pixelDissolve) —
+ * the one going shrinks away square by square while the one coming grows in,
+ * in the order the move was given (`waves`):
+ *   · the LANDING (the orb and the brain, one slide) dissolves away as the
+ *     first room comes in over it;
+ *   · a ROOM goes as the camera leaves it and comes as the camera arrives,
+ *     a step at a time — or, on a switch of side, against the room level with
+ *     it across, in the smaller squares.
+ * Where it stands is its SLOT — its index, or its stand-in during a warp. A
+ * slide wholly gone is hidden. Reduced motion: no squares — a crossfade, and
+ * the switch of side cuts.
  */
 function Slide({
   kind,
@@ -316,7 +354,7 @@ function Slide({
   side = 0,
   pan,
   heading = "logic",
-  diag,
+  waves,
   reduceMotion,
   current,
   className = "",
@@ -333,14 +371,14 @@ function Slide({
   trackX: MotionValue<number>;
   /** A room's column: −1 the logic one (left), 1 the creative one (right). */
   side?: -1 | 0 | 1;
-  /** Sideways offset in screen widths (−1 off left … 1 off right) — the
-   *  track pan. The landing has none. */
+  /** How far this room's side is from the one in view, in switches (−1 …
+   *  1) — read for reduced motion's crossfade. The landing has none. */
   pan?: MotionValue<number>;
-  /** The track a pan is heading for — so a room knows, mid-pan, whether it
-   *  is the column going or the one arriving. */
+  /** The track a switch is heading for — so a room knows, mid-switch,
+   *  whether it is the column going or the one arriving. */
   heading?: Track;
-  /** On a pan that also moves a level (ONE PATH): 1 down, −1 up, 0 none. */
-  diag?: MotionValue<number>;
+  /** The orders the moves under way play their squares in. */
+  waves: React.RefObject<Waves>;
   reduceMotion: boolean;
   /** The slide the camera is on — the only one that takes the pointer. */
   current: boolean;
@@ -352,7 +390,6 @@ function Slide({
   const lastClip = useRef("none");
   const still = useMotionValue(0);
   const offset = pan ?? still;
-  const drop = diag ?? still;
   const room = kind === "room";
   const slot = () => slotOf(warpRef.current, index, track);
   const headingRef = useRef(heading);
@@ -360,35 +397,8 @@ function Slide({
     headingRef.current = heading;
   }, [heading]);
 
-  // Across the plane, in screen sizes. A slide the warp passes over is sent
-  // well off (and hidden below).
-  const posX = useTransform([cam, trackX, offset, warpTick], ([v, tx, o]: number[]) => {
-    const k = slot();
-    if (k === null) return 2;
-    if (!room) return reduceMotion ? 0 : (tx > 0.5 ? -1 : 1) * clamp01(v - k);
-    return reduceMotion ? o : o + side * clamp01(FIRST_ROOM - v);
-  });
-  const posY = useTransform([cam, offset, drop, warpTick], ([v, o, dg]: number[]) => {
-    const k = slot();
-    if (reduceMotion || k === null) return 0;
-    if (!room) return -clamp01(v - k);
-    // Down and across (ONE PATH): the side arriving rises in from below as it
-    // slides in, the side going rises away above — the other way going up.
-    const arriving = (side === 1) === (headingRef.current === "creative");
-    return clamp01(FIRST_ROOM - v) + (dg ? (arriving ? 1 : -1) * dg * Math.abs(o) : 0);
-  });
-  const x = useTransform(posX, (q) => `${q * 100}%`);
-  const y = useTransform(posY, (q) => `${q * 100}%`);
-  // In depth: waiting ahead, or rushing past. The first room of a column
-  // comes in across the plane, not out of the depth.
-  const z = useTransform([cam, warpTick], ([v]: number[]) => {
-    const k = slot();
-    if (reduceMotion || !room || k === null) return 0;
-    const d = k - v;
-    if (d >= 0) return k === FIRST_ROOM ? 0 : -Math.min(1, d) * AHEAD_Z;
-    return -Math.max(-1, d) * PASS_Z;
-  });
-  // The one passing is stacked over the one arriving behind it.
+  // The one going over the one coming: they share the squares, so this only
+  // matters to the whisker either side of a turn.
   const zIndex = useTransform([cam, warpTick], ([v]: number[]) => {
     const k = slot();
     return room ? (k === null ? 0 : 100 - Math.round((k - v) * 10)) : 20;
@@ -399,14 +409,16 @@ function Slide({
     if (!room) return clamp01(k + 1 - v);
     return Math.abs(o) > 0.5 ? 0 : clamp01(1 - Math.abs(k - v));
   });
-  const visibility = useTransform([cam, posX, posY, opacity, warpTick], ([v, qx, qy, op]: number[]) => {
+  const visibility = useTransform([cam, trackX, opacity, warpTick], ([v, tx, op]: number[]) => {
     const k = slot();
-    if (k === null || op < 0.01 || Math.abs(qx) > 0.999 || Math.abs(qy) > 0.999) return "hidden";
-    if (room && !reduceMotion) {
-      const d = k - v;
-      // Flown past, or not yet begun — the next room's turn to come forward.
-      if (d <= -1 + 1e-3 || (k !== FIRST_ROOM && d >= 1 - 1e-3)) return "hidden";
-    }
+    if (k === null || op < 0.01) return "hidden";
+    if (reduceMotion) return "visible";
+    // A room's side out of view (both are, while they switch).
+    if (room && (side === -1 ? tx >= 0.999 : tx <= 0.001)) return "hidden";
+    const d = k - v;
+    // Gone by, or not yet begun.
+    if (d <= -1 + 1e-3) return "hidden";
+    if (room && d >= 1 - 1e-3) return "hidden";
     return "visible";
   });
 
@@ -450,74 +462,38 @@ function Slide({
   const applyClip = () => {
     const el = outerRef.current;
     if (!el) return;
-    if (!room) {
-      // ⚠ THE LANDING GOES IN SQUARES TOO (owner, 2026-10-15: "between 2nd
-      // and 3rd transition, the outgoing slide 2 bottom corners are a bit of
-      // hindrance, make them dissolve in pixel effect as well"): as it rides
-      // off across the plane into a column it shrinks away square by square,
-      // the wave from the corner the new room comes in from — the veil's own
-      // — the squares held still on the screen while it slides beneath them.
-      const k = slot();
-      const f = k === null ? 0 : cam.get() - k;
-      const { w, h } = box.current;
-      let clip = "none";
-      if (!reduceMotion && f > 0.004 && f < 0.999 && w && h) {
-        const tx = trackX.get();
-        const across = tx > 0.5 ? -1 : 1; // which way it rides off
-        clip =
-          clipFor(
-            gridFor(w, h),
-            easeTime(f),
-            "out",
-            tx > 0.5 ? "below-right" : "below-left",
-            -across * f * w,
-            f * h,
-            cameraLift(cam.get(), tx, reduceMotion),
-          ) || "inset(50%)";
-      }
-      if (clip !== lastClip.current) {
-        lastClip.current = clip;
-        el.style.clipPath = clip;
-      }
-      return;
-    }
-    const v = cam.get();
-    const o = offset.get();
     const k = slot();
-    let clip = "none";
+    const v = cam.get();
+    const tx = trackX.get();
     const { w, h } = box.current;
-    const a = Math.abs(o);
-    if (k !== null) {
+    let clip = "none";
+    if (k !== null && !reduceMotion && w && h) {
       const d = k - v;
-      // A slide within a whisker of its place counts as there: no squares.
-      const role = d < -0.004 && d > -1 ? "out" : d > 0.004 && d < 1 && k !== FIRST_ROOM ? "in" : null;
-      if (role && !reduceMotion && a < 0.999 && w && h) {
-        // The slide going loses its border first; the one coming gains its
-        // border last (pixelDissolve, "rim-first" / "rim-last"), the two
-        // halves staggered so the new middle is there as the old one goes.
-        const g = easeTime(role === "out" ? -d : 1 - d);
-        clip =
-          clipFor(gridFor(w, h), role === "out" ? flyOutTime(g) : flyInTime(g), role, role === "out" ? "rim-first" : "rim-last") || "inset(50%)";
-      } else if (!role && !reduceMotion && Math.abs(d) < 0.5 && a > 0.001 && a < 0.999 && w && h) {
-        // A PAN across between the tracks (owner, 2026-10-14: "the left to
-        // right transition in our pixel transition effect, smaller pixels"):
-        // the column going dissolves out and the one arriving grows in, in
-        // the smaller squares (PAN_CELL = CELL ÷ φ), the wave from the side
-        // it arrives on. The squares are held on the SCREEN — under the
-        // veil's tiles — while the room slides and the camera lifts beneath
-        // them. The slide across itself is untouched.
+      if (!room) {
+        // The landing — the brain, by now — goes in squares as the first
+        // room comes in over it. (Until 2026-12-02 it rode off across the
+        // plane, its squares held on the screen as it slid; since 2026-10-15,
+        // owner: "the outgoing slide 2 bottom corners are a bit of
+        // hindrance, make them dissolve in pixel effect as well".)
+        const f = -d;
+        if (f > 0.004 && f < 0.999) clip = clipFor(gridFor(w, h), easeTime(f), "out", waves.current.step) || "inset(50%)";
+      } else if (tx > 0.001 && tx < 0.999 && Math.abs(d) < 0.5) {
+        // A SWITCH OF SIDE: the column going dissolves out and the one
+        // arriving grows in, where they stand, in the smaller squares
+        // (PAN_CELL = CELL ÷ φ; owner, 2026-10-14: "the left to right
+        // transition in our pixel transition effect, smaller pixels"). It
+        // was a pan across the plane until 2026-12-02.
         const toCreative = headingRef.current === "creative";
         const arriving = (side === 1) === toCreative;
         clip =
-          clipFor(
-            gridFor(w, h, PAN_CELL),
-            easeTime(arriving ? 1 - a : a),
-            arriving ? "in" : "out",
-            toCreative ? "right" : "left",
-            -o * w,
-            -posY.get() * h,
-            cameraLift(v, trackX.get(), reduceMotion),
-          ) || "inset(50%)";
+          clipFor(gridFor(w, h, PAN_CELL), easeTime(toCreative ? tx : 1 - tx), arriving ? "in" : "out", waves.current.pan) ||
+          "inset(50%)";
+      } else {
+        // A STEP: the room going, and the room coming — the first room too,
+        // over the brain. A slide within a whisker of its place counts as
+        // there: no squares.
+        const role = d < -0.004 && d > -1 ? "out" : d > 0.004 && d < 1 ? "in" : null;
+        if (role) clip = clipFor(gridFor(w, h), easeTime(role === "out" ? -d : 1 - d), role, waves.current.step) || "inset(50%)";
       }
     }
     if (clip === lastClip.current) return;
@@ -525,7 +501,7 @@ function Slide({
     el.style.clipPath = clip;
   };
   useMotionValueEvent(cam, "change", applyClip);
-  useMotionValueEvent(offset, "change", applyClip);
+  useMotionValueEvent(trackX, "change", applyClip);
   useMotionValueEvent(warpTick, "change", applyClip);
 
   return (
@@ -535,19 +511,18 @@ function Slide({
       inert={!current}
       className="absolute inset-0"
       style={{
-        x,
-        y,
         zIndex,
         visibility,
         contentVisibility,
         opacity: shown,
-        // ⚠ Here, not on the stage: a perspective only reaches an element's
-        // direct children, and the inner layer is the one that flies.
+        // ⚠ Kept though nothing flies now: a perspective makes this box the
+        // one a `position: fixed` inside a room is fixed to (the Extincts
+        // reader, ExtinctsRoom) — the slide, as it always was.
         perspective: PERSPECTIVE,
         pointerEvents: current ? "auto" : "none",
       }}
     >
-      <motion.div className={`absolute inset-0 ${className}`} style={{ z, opacity }}>
+      <motion.div className={`absolute inset-0 ${className}`} style={{ opacity }}>
         {children}
       </motion.div>
     </motion.div>
@@ -576,6 +551,7 @@ const RoomBody = memo(function RoomBody({
   artThumbs,
   covers,
   wall,
+  tata,
 }: {
   item: Showcase;
   logic: boolean;
@@ -590,6 +566,7 @@ const RoomBody = memo(function RoomBody({
   artThumbs: ArtThumb[];
   covers: Record<string, WritingPage[]>;
   wall: Wall;
+  tata?: TataTabsData;
 }) {
   // A slide with a rights strip over the band ends at the strip's top, so
   // everything on it — its foot, its buttons, the boy on the band — stands
@@ -602,7 +579,7 @@ const RoomBody = memo(function RoomBody({
         item.id === ALL_PROJECTS_ID ? (
           <AllProjectsSlide item={item} wall={wall} />
         ) : item.id === "tata-iis" ? (
-          <TataSlide item={item} live={live} reduceMotion={reduceMotion} />
+          <TataSlide item={item} live={live} reduceMotion={reduceMotion} moving={moving} sections={tata?.sections} accent={tata?.accent} />
         ) : item.id === "azoth-biotech" ? (
           <AzothSlide item={item} live={live} />
         ) : item.id === "abs" ? (
@@ -658,11 +635,19 @@ const RoomBody = memo(function RoomBody({
 });
 const VIVID_SITE = { label: "Visit vividprotech.com", href: "https://vividprotech.com" };
 
+/** The Tata slide's tabs: the Tata page's bands, rendered on the server
+ *  (app/page.tsx), and its accent (TataTabs). */
+export interface TataTabsData {
+  sections: TataSection[];
+  accent: string;
+}
+
 export function Flythrough({
   children,
   artThumbs,
   covers,
   wall,
+  tata,
 }: {
   /** The landing — slides 0 and 1. */
   children: React.ReactNode;
@@ -672,6 +657,8 @@ export function Flythrough({
   covers: Record<string, WritingPage[]>;
   /** The All Projects wall's commissions and marks (app/page.tsx). */
   wall: Wall;
+  /** The Tata slide's tabs (app/page.tsx). */
+  tata?: TataTabsData;
 }) {
   const reduceMotion = useReducedMotion() ?? false;
   const runRef = useRef<HTMLDivElement>(null);
@@ -686,6 +673,19 @@ export function Flythrough({
   const panAnim = useRef<{ stop: () => void } | null>(null);
   const [panning, setPanning] = useState(false);
   useMotionValueEvent(trackX, "change", (v) => setPanning(v > 0.001 && v < 0.999));
+
+  // ── The order each move plays its squares in — the corners first, then
+  //    the middle first, in turn, move after move (owner, 2026-12-02). A
+  //    step's is kept in the CAMERA's direction: going back plays a move
+  //    backwards, which turns its order round, so a move back is given the
+  //    other one and still looks as it should. A switch of side always plays
+  //    forwards. The veil reads the same.
+  const [nextTurn] = useState(alternator);
+  const wavesRef = useRef<Waves>({ step: "corners", pan: "corners" });
+  const setStepTurn = useCallback((t: Turn, forward: boolean) => {
+    wavesRef.current.step = forward ? t : otherTurn(t);
+  }, []);
+
   const switchTrack = useCallback(
     (t: Track, instant = false, onDone?: () => void) => {
       if (trackRef.current === t) {
@@ -699,16 +699,41 @@ export function Flythrough({
       if (instant || reduceMotion) {
         trackX.set(to);
         onDone?.();
-      } else panAnim.current = animate(trackX, to, { duration: PAN, ease: FLY_EASE, onComplete: onDone });
+      } else {
+        wavesRef.current.pan = nextTurn();
+        panAnim.current = animate(trackX, to, { duration: PAN, ease: FLY_EASE, onComplete: onDone });
+      }
     },
-    [reduceMotion, trackX],
+    [reduceMotion, trackX, nextTurn],
   );
-  // The level a pan also moves (ONE PATH): set for its length, then 0.
-  const diag = useMotionValue(0);
   const logicPan = useTransform(trackX, (v) => -v);
   const creativePan = useTransform(trackX, (v) => 1 - v);
-  const logicGroundX = useTransform(trackX, (v) => `${-v * 100}%`);
-  const creativeGroundX = useTransform(trackX, (v) => `${(1 - v) * 100}%`);
+
+  // How far a scroll has built towards the next slide (A FIRM SCROLL): the
+  // veil lights the corners by it.
+  const charge = useMotionValue(0);
+
+  // ── The creative ground over the logic one, traded in the switch's own
+  //    squares (2026-12-02; the two panned side by side until then).
+  const creativeGroundRef = useRef<HTMLDivElement>(null);
+  const groundClip = useRef("");
+  const applyGround = useCallback(() => {
+    const el = creativeGroundRef.current;
+    if (!el) return;
+    const tx = trackX.get();
+    let clip = "none";
+    if (tx <= 0.001) clip = "hidden";
+    else if (tx < 0.999 && !reduceMotion) {
+      const toCreative = trackRef.current === "creative";
+      clip = clipFor(gridFor(el.offsetWidth, el.offsetHeight, PAN_CELL), easeTime(toCreative ? tx : 1 - tx), toCreative ? "in" : "out", wavesRef.current.pan) || "hidden";
+    }
+    if (clip === groundClip.current) return;
+    groundClip.current = clip;
+    el.style.visibility = clip === "hidden" ? "hidden" : "visible";
+    el.style.clipPath = clip === "hidden" ? "" : clip;
+  }, [reduceMotion, trackX]);
+  useMotionValueEvent(trackX, "change", applyGround);
+  useLayoutEffect(applyGround, [applyGround]);
 
   // ── The run's length: the side the camera is on, or — while a jump
   //    crosses between sides — long enough for both ends (`hold`).
@@ -799,8 +824,17 @@ export function Flythrough({
     const into = clamp01(cam.get() - BRAIN);
     const most = narrowRef.current ? BAND_ROOM_NARROW : BAND_ROOM;
     const room = most - (2 * most - 1) * clamp01(trackX.get());
-    // At All Works, both sides' end, the split goes back to half.
-    const common = trackX.get() < 0.5 ? clamp01(cam.get() - (ALL_WORKS_K - 1)) : 0;
+    // At All Works, both sides' end, the split goes back to half — on the
+    // step from NewsMobile, or (the PATH since 2026-12-02) through the switch
+    // between it and the right's last.
+    const w = warpRef.current;
+    const atEnd = (k: number, t: Track) => k === ALL_WORKS_K && t === "logic";
+    const common =
+      w?.pan && (atEnd(w.a, w.ta) || atEnd(w.b, w.tb))
+        ? 1 - clamp01(trackX.get())
+        : trackX.get() < 0.5
+          ? clamp01(cam.get() - (ALL_WORKS_K - 1))
+          : 0;
     bandShare.set(0.5 + (room - 0.5) * into * (1 - pastRef.current) * (1 - common));
   }, [bandShare, cam, trackX]);
   useMotionValueEvent(trackX, "change", updateBand);
@@ -911,10 +945,6 @@ export function Flythrough({
   const zone = current < FIRST_ROOM ? "landing" : track;
   const here = arriving ?? (current >= FIRST_ROOM ? roomAt(current, track) : undefined);
 
-  // The camera lifts through a move across the plane — from the brain into a
-  // column, and the pan — and settles as it lands.
-  const cameraScale = useTransform([cam, trackX], ([v, tx]: number[]) => cameraLift(v, tx, reduceMotion));
-
   useEffect(() => {
     const run = runRef.current;
     if (!run) return;
@@ -929,6 +959,52 @@ export function Flythrough({
     let touching = false;
     let settle: ReturnType<typeof setTimeout> | undefined;
 
+    // ── THE CHARGE (A FIRM SCROLL): how much wheel has built towards the next
+    //    slide (px, one way), and the corner tiles' motion value that shows it.
+    let built = 0;
+    let builtDir = 0;
+    let fadeTimer: ReturnType<typeof setTimeout> | undefined;
+    let chargeAnim: { stop: () => void } | null = null;
+    /** Holds the charge where it is (the scroll is still coming). */
+    const holdCharge = () => {
+      clearTimeout(fadeTimer);
+      chargeAnim?.stop();
+      chargeAnim = null;
+    };
+    /** Short of the mark: after a moment, the tiles go out — slowly — and
+     *  what was built goes with them. */
+    const fadeCharge = (after = CHARGE_HOLD_MS) => {
+      holdCharge();
+      fadeTimer = setTimeout(() => {
+        const from = charge.get();
+        if (from <= 0.002) {
+          built = 0;
+          return;
+        }
+        chargeAnim = animate(charge, 0, {
+          duration: CHARGE_FADE_S * from,
+          ease: "easeInOut",
+          onUpdate: (v) => {
+            built = v * WHEEL_FIRM_PX;
+          },
+          onComplete: () => {
+            built = 0;
+            builtDir = 0;
+          },
+        });
+      }, after);
+    };
+    /** The mark is reached: the move takes over from the corner tiles. */
+    const spendCharge = () => {
+      holdCharge();
+      built = 0;
+      builtDir = 0;
+      if (charge.get() > 0.002) chargeAnim = animate(charge, 0, { duration: 0.45, ease: "easeOut" });
+    };
+    /** A move that needs the firm scroll: any from the brain slide on —
+     *  between the orb and the brain a scroll still moves at once. */
+    const firm = (k: number) => k >= FIRST_ROOM || position() > BRAIN + EPS;
+
     const onLanding = () => position() < FIRST_ROOM - 0.5;
 
     // (On the brain slide the half the pointer was over picked the column
@@ -938,7 +1014,7 @@ export function Flythrough({
 
     /** Fly the page to slide `k`. `single` times it as one slide's step
      *  however far it goes (a warp); `onLanded` runs as it lands. */
-    const flyTo = (k: number, opts: { single?: boolean; onLanded?: () => void } = {}) => {
+    const flyTo = (k: number, opts: { single?: boolean; keepWave?: boolean; onLanded?: () => void } = {}) => {
       measure();
       const to = Math.max(0, Math.min(runLastRef.current, k));
       const target = scrollTop(to);
@@ -954,7 +1030,11 @@ export function Flythrough({
       if (to >= BRAIN) extendReach(to);
       const slides = opts.single ? 1 : Math.abs(target - from) / (geomRef.current.step || 1);
       // Into or between the rooms the squares need the longer flight.
-      const base = Math.max(to, position()) > BRAIN + EPS ? FLY_ROOMS : FLY_BASE;
+      const rooms = Math.max(to, position()) > BRAIN + EPS;
+      const base = rooms ? FLY_ROOMS : FLY_BASE;
+      // A new move among the rooms takes the other order of squares; one
+      // finishing a move already part-way (a settle) keeps its own.
+      if (rooms && !opts.keepWave && Math.abs(target - from) > 0.5) setStepTurn(nextTurn(), target > from);
       anim = animate(from, target, {
         duration: base + FLY_EXTRA * Math.max(0, Math.min(FLY_MAX_SLIDES, slides) - 1),
         ease: FLY_EASE,
@@ -1055,12 +1135,10 @@ export function Flythrough({
       start(() => {
         setFlying(true);
         if (b !== a) setWarp({ a, b, ta, tb, pan: true, A: a, B: a });
-        diag.set(Math.sign(b - a));
         setArriving(roomAt(b, tb) ?? null);
         switchTrack(tb, false, () => {
           measure();
           window.scrollTo({ top: scrollTop(b), behavior: "instant" });
-          diag.set(0);
           setWarp(null);
           setFlying(false);
           landedAt = performance.now();
@@ -1072,7 +1150,7 @@ export function Flythrough({
     /** The next stop on the ONE PATH from where the page is, `dir` 1 on, −1
      *  back; null to let the page scroll natively. On the landing, or between
      *  two slides, the plain step (from the brain, onto the left); in a room,
-     *  the zigzag. */
+     *  the next on PATH (the zigzag until 2026-12-02). */
     const nextStop = (dir: number): { k: number; t: Track } | null => {
       const pos = position();
       const t = trackRef.current;
@@ -1082,17 +1160,15 @@ export function Flythrough({
         if (k === null) return null;
         return { k, t: k >= FIRST_ROOM && n < FIRST_ROOM ? "logic" : t };
       }
-      const level = n - FIRST_ROOM;
-      if (dir > 0) {
-        if (t === "logic") {
-          if (level < CREATIVE.length) return { k: n, t: "creative" };
-          return n < lastFor("logic") ? { k: n + 1, t: "logic" } : null;
-        }
-        return n + 1 <= lastFor("logic") ? { k: n + 1, t: "logic" } : null;
+      // In a room: the next or the last on the PATH; back from its first, the
+      // brain; on from its last (All Works), the footer, natively.
+      const i = PATH.findIndex((s) => s.k === n && s.t === t);
+      if (i < 0) {
+        const k = stepFrom(pos, dir);
+        return k === null ? null : { k, t };
       }
-      if (t === "creative") return { k: n, t: "logic" };
-      if (level === 0) return { k: BRAIN, t };
-      return level - 1 < CREATIVE.length ? { k: n - 1, t: "creative" } : { k: n - 1, t: "logic" };
+      if (dir > 0) return PATH[i + 1] ?? null;
+      return i === 0 ? { k: BRAIN, t } : PATH[i - 1];
     };
     /** Take a stop: down the side the camera is on, or across (goTo). */
     const take = (s: { k: number; t: Track }) => {
@@ -1150,8 +1226,29 @@ export function Flythrough({
       if (canScrollInside(e.target, run, dir)) return;
       e.preventDefault();
       if (flyingRef.current || gestureSpent) return;
-      gestureSpent = true;
-      take(stop);
+      // Between the orb and the brain: at once, as ever.
+      if (!firm(stop.k)) {
+        gestureSpent = true;
+        take(stop);
+        return;
+      }
+      // From the brain on: build the charge — a line-mode wheel's lines and
+      // a page-mode's pages made px — and move only once it is full.
+      const px = delta * (e.deltaMode === 1 ? WHEEL_LINE_PX : e.deltaMode === 2 ? window.innerHeight : 1);
+      if (dir !== builtDir) {
+        built = 0;
+        builtDir = dir;
+      }
+      built += px;
+      if (built >= WHEEL_FIRM_PX) {
+        gestureSpent = true;
+        spendCharge();
+        take(stop);
+        return;
+      }
+      holdCharge();
+      charge.set(built / WHEEL_FIRM_PX);
+      fadeCharge();
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -1193,7 +1290,7 @@ export function Flythrough({
         if (flyingRef.current || touching || warpRef.current) return;
         const pos = position();
         if (pos <= EPS || pos >= runLastRef.current - EPS) return;
-        if (Math.abs(pos - Math.round(pos)) > EPS) flyTo(Math.round(pos));
+        if (Math.abs(pos - Math.round(pos)) > EPS) flyTo(Math.round(pos), { keepWave: true });
         // A hair off (rounding, a zoom): set it exactly on the slide, or its
         // squares stay a hair from whole.
         else if (Math.abs(pos - Math.round(pos)) > 0.0005) window.scrollTo({ top: scrollTop(Math.round(pos)), behavior: "instant" });
@@ -1208,11 +1305,18 @@ export function Flythrough({
     // alone, as is everything past either end of the run (the footer) and
     // anything a dialog has (data-modal). A flight under way is never
     // stopped by a finger now: it lands.
+    // ⚠ From the brain slide on, the drag is FIRM times as long (owner,
+    // 2026-12-02: "for mobile as well drag should be larger for switching
+    // between 2nd slide onwards"), and the corner tiles show it building, as
+    // for a wheel. Something inside the slide that scrolls on its own (a Tata
+    // tab's section) takes the finger first, until it reaches its end; the
+    // drag counts from there.
     let swipe: { x: number; y: number; spent: boolean } | null = null;
     const onTouchStart = (e: TouchEvent) => {
       touching = true;
       const t = e.touches[0];
       swipe = t && e.touches.length === 1 ? { x: t.clientX, y: t.clientY, spent: false } : null;
+      if (swipe) holdCharge();
     };
     const onTouchMove = (e: TouchEvent) => {
       if (!swipe || reduceMotion || modal() || ownScroll(e.target) || e.touches.length !== 1) return;
@@ -1223,13 +1327,26 @@ export function Flythrough({
       if (!dir || (!swipe.spent && Math.abs(dx) > Math.abs(dy))) return;
       const stop = nextStop(dir);
       if (stop === null) return;
+      if (!swipe.spent && canScrollInside(e.target, run, dir)) {
+        swipe.x = t.clientX;
+        swipe.y = t.clientY;
+        return;
+      }
       if (e.cancelable) e.preventDefault();
-      if (swipe.spent || flyingRef.current || Math.abs(dy) < swipePx()) return;
+      if (swipe.spent || flyingRef.current) return;
+      const isFirm = firm(stop.k);
+      const need = isFirm ? FIRM * swipePx() : swipePx();
+      if (Math.abs(dy) < need) {
+        if (isFirm) charge.set(Math.abs(dy) / need);
+        return;
+      }
       swipe.spent = true;
+      if (isFirm) spendCharge();
       take(stop);
     };
     const onTouchEnd = () => {
       touching = false;
+      if (swipe && !swipe.spent && charge.get() > 0.002) fadeCharge(0);
       swipe = null;
       onScroll();
     };
@@ -1263,6 +1380,7 @@ export function Flythrough({
     return () => {
       anim?.stop();
       clearTimeout(settle);
+      holdCharge();
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
@@ -1272,7 +1390,7 @@ export function Flythrough({
       window.removeEventListener(PIN_OPEN_EVENT, onPin);
       window.removeEventListener(GO_EVENT, onGo);
     };
-  }, [reduceMotion, switchTrack, extendReach, measure, position, sync, trackX, warpTick, setFlying, diag]);
+  }, [reduceMotion, switchTrack, extendReach, measure, position, sync, trackX, warpTick, setFlying, charge, nextTurn, setStepTurn]);
 
   const goId = (id: string) => window.dispatchEvent(new CustomEvent<GoDetail>(GO_EVENT, { detail: { id } }));
   const goHome = () => window.dispatchEvent(new CustomEvent<GoDetail>(GO_EVENT, { detail: { k: BRAIN } }));
@@ -1336,15 +1454,17 @@ export function Flythrough({
         // before).
         className="sticky top-0 h-[100svh] w-full overflow-hidden bg-white [--strip-h:3.75rem]"
       >
-        {/* The two grounds, one per track, side by side, each panning with
-            its track; behind the landing both are covered entirely.
+        {/* The two grounds, one per track, one over the other; behind the
+            landing both are covered entirely. A switch of side trades them
+            in its squares (applyGround; they panned side by side until
+            2026-12-02).
             · LOGIC: the landing's own — white, the faint circuit film, a
               lattice in each corner, with its drifting field of falling
               nodes in dark grey (SectionParticles; half as many since
               2026-10-15).
             · CREATIVE: the Mood Field — rainbow veins drifting over white,
               stirred by the pointer (MoodField). */}
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-white" style={{ x: logicGroundX }}>
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-white">
           {groundsReady && <CircuitBackdrop active={circuitLive} />}
           <div className="absolute inset-0 hidden lg:block">
             <Corner3DGrid corner="tl" />
@@ -1353,24 +1473,26 @@ export function Flythrough({
             <Corner3DGrid corner="br" />
           </div>
           {groundsReady && <SectionParticles active={circuitLive} />}
-        </motion.div>
-        <motion.div
+        </div>
+        <div
+          ref={creativeGroundRef}
           aria-hidden
           className="pointer-events-none absolute inset-0"
-          style={{ x: creativeGroundX, backgroundColor: MOOD_BG }}
+          style={{ backgroundColor: MOOD_BG, visibility: "hidden" }}
         >
           {groundsReady && <MoodField active={creativeLive} />}
-        </motion.div>
+        </div>
 
         {/* (The blinking direction squares stood here, 2026-10-14 → 15 —
             CornerPixels, unlinked: "a bit too much".) */}
 
-        {/* Everything that travels, under one camera — its lift (cameraScale)
-            applies to all of it at once. */}
-        <motion.div className="absolute inset-0" style={{ scale: cameraScale }}>
+        {/* Every slide. (Under one camera that lifted through a move across
+            the plane until 2026-12-02 — nothing travels now.) */}
+        <div className="absolute inset-0">
         {/* The landing — slides 0 and 1 in one: it stands still while its
             own two layers (the orb, then the brain) trade places inside it,
-            and leaves across the plane on the step after. See HeroStage. */}
+            and dissolves away in place as the first room comes. See
+            HeroStage. */}
         <Slide
           kind="landing"
           index={BRAIN}
@@ -1378,6 +1500,7 @@ export function Flythrough({
           warpTick={warpTick}
           cam={cam}
           trackX={trackX}
+          waves={wavesRef}
           reduceMotion={reduceMotion}
           current={current < FIRST_ROOM}
           className="bg-gallery"
@@ -1401,7 +1524,7 @@ export function Flythrough({
               side={logic ? -1 : 1}
               pan={logic ? logicPan : creativePan}
               heading={track}
-              diag={diag}
+              waves={wavesRef}
               reduceMotion={reduceMotion}
               current={live}
             >
@@ -1417,6 +1540,7 @@ export function Flythrough({
                 artThumbs={artThumbs}
                 wall={wall}
                 covers={covers}
+                tata={tata}
               />
             </Slide>
           );
@@ -1425,11 +1549,12 @@ export function Flythrough({
         {/* (The strips of the rooms' marks stood along the top here until
             2026-10-18; they are in the band along the foot now — FootBand,
             ShowcaseStrip.) */}
-        </motion.div>
+        </div>
 
         {/* The glass tiles that light over the squares as every move turns
-            them, across the whole screen. */}
-        <PixelVeil p={cam} trackX={trackX} track={track} firstRoom={FIRST_ROOM} reduceMotion={reduceMotion} />
+            them, across the whole screen — and in the corners while a scroll
+            builds (the charge). */}
+        <PixelVeil p={cam} trackX={trackX} track={track} firstRoom={FIRST_ROOM} waves={wavesRef} charge={charge} reduceMotion={reduceMotion} />
 
         {/* (My Tools stood in the bottom-right of the right side, KitButton,
             until 2026-10-15 — owner: "Remove My tools button on right side

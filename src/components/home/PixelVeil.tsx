@@ -6,26 +6,29 @@
  * flythrough, very smooth and high tech"; then, the same day: "very quick,
  * and i need it across the width of the screen").
  *
- * One canvas over the whole stage, drawn only while a move is under way. Each
- * square of the grid (pixelDissolve) lights as a glass tile at its own moment
- * and goes out again — brightest at the half of its turn, which on a step
- * between rooms is exactly when the room flying past has gone from that
- * square and the next has not yet arrived in it, so the tile covers the
- * hand-over. The wave covers the WHOLE screen, ground included:
- *   · between two rooms — the fly-through — from the middle outward;
+ * One canvas over the whole stage, drawn only while a move is under way (or
+ * the charge is up, below). Each square of the grid (pixelDissolve) lights as
+ * a glass tile at its own moment and goes out again — brightest at the half
+ * of its turn, which is exactly when the slide going has left that square and
+ * the next has not yet arrived in it, so the tile covers the hand-over. The
+ * wave covers the WHOLE screen, ground included:
  *   · from the orb to the brain (since 2026-10-14, owner: "need the pixel
  *     transition effect in between slide 1 and 2"), from below, where the
- *     brain rises from;
- *   · from the brain into a column, from the lower corner the room comes in
- *     from; on a pan across, from the side the new column comes in from —
- *     in SMALLER squares, CELL ÷ φ (PAN_CELL; owner, 2026-10-14).
- * The tiles: a pale glass face with a graphite hairline, a few with a dark
- * "data" core and a few lit solid — the site's own greys. On the creative
- * side those few dark ones are PAINT instead (owner, 2026-10-10: "the very
- * few random pixels that are black in color should be in rainbow colors"):
- * the rainbow of the creative ground (MoodField's RAINBOW), each square
- * taking the colour of its place in a sweep across the screen.
+ *     brain rises from — unchanged since;
+ *   · every move from the brain on — a step, a jump, the switch between the
+ *     sides — IN PLACE since 2026-12-02 (owner: "instead of moving up and
+ *     down it should dissolve in over the second slide"), its squares in the
+ *     order the Flythrough chose for that move: the corners first or the
+ *     middle first, in turn (`waves`). The switch between the sides keeps its
+ *     smaller squares, CELL ÷ φ (PAN_CELL; owner, 2026-10-14). Until then the
+ *     slides flew — through the depth from the middle out, across the plane
+ *     from the side or corner the new view came in from.
  *
+ * THE CHARGE (2026-12-02): while a scroll is building towards the next slide
+ * and has not yet reached it, tiles light in the corners (`charge`, 0 … 1),
+ * and go out slowly if it stops short (Flythrough).
+ *
+ * The tiles themselves are drawn by veilTiles (shared with Tata's tabs).
  * Driven straight from the camera's motion values — it scrubs with the
  * scroll, backward as well as forward, and never re-renders React. Reduced
  * motion: nothing.
@@ -33,25 +36,14 @@
 
 import { useEffect, useRef } from "react";
 import { useMotionValueEvent, type MotionValue } from "framer-motion";
-import { CELL, PAN_CELL, easeTime, flyInTime, flyOutTime, gridFor, turned, type WaveFrom } from "@/components/home/pixelDissolve";
-import { RAINBOW } from "@/components/home/MoodField";
+import { CELL, PAN_CELL, easeTime, gridFor, type WaveFrom } from "@/components/home/pixelDissolve";
+import { chargeLight, paintCharge, paintTurn } from "@/components/home/veilTiles";
 
-/** Shares of the squares that carry a dark core, and that light solid. */
-const CORE_SHARE = 0.09;
-const SOLID_SHARE = 0.035;
-
-/** The rainbow as 0–255 RGB, and the colour at `u` turns round it. */
-const PAINT = RAINBOW.map((hex) => {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
-});
-function paintAt(u: number): string {
-  const t = (((u % 1) + 1) % 1) * PAINT.length;
-  const i = Math.floor(t);
-  const f = t - i;
-  const a = PAINT[i];
-  const b = PAINT[(i + 1) % PAINT.length];
-  return `${Math.round(a[0] + (b[0] - a[0]) * f)}, ${Math.round(a[1] + (b[1] - a[1]) * f)}, ${Math.round(a[2] + (b[2] - a[2]) * f)}`;
+/** The orders the current moves play their squares in: a step's (in the
+ *  camera's own direction — see Flythrough) and a switch of side's. */
+export interface Waves {
+  step: WaveFrom;
+  pan: WaveFrom;
 }
 
 export function PixelVeil({
@@ -59,17 +51,22 @@ export function PixelVeil({
   trackX,
   track,
   firstRoom,
+  waves,
+  charge,
   reduceMotion,
 }: {
   /** The camera, in slides. */
   p: MotionValue<number>;
   /** The pan between the tracks, 0 (logic) … 1 (creative). */
   trackX: MotionValue<number>;
-  /** The track the pan is heading for — which side the new view comes from. */
+  /** The track the pan is heading for. */
   track: "logic" | "creative";
-  /** The first room's slide: the step INTO it is the one across the plane;
-   *  every step after it is a fly-through. */
+  /** The first room's slide: every move from the slide before it (the brain)
+   *  on dissolves in place. */
   firstRoom: number;
+  waves: React.RefObject<Waves>;
+  /** How far a scroll has built towards the next slide, 0 … 1. */
+  charge: MotionValue<number>;
   reduceMotion: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -90,8 +87,8 @@ export function PixelVeil({
     ctx.clearRect(0, 0, w, h);
     if (reduceMotion || !w || !h) return;
 
-    // Which move is under way, how far through it (in time), and where its
-    // wave comes from.
+    // Which move is under way, how far through it (in time), and the order
+    // its squares turn in.
     const tx = trackX.get();
     const v = p.get();
     let f = 0;
@@ -100,17 +97,18 @@ export function PixelVeil({
     if (tx > 0.002 && tx < 0.998) {
       const toCreative = trackRef.current === "creative";
       f = toCreative ? tx : 1 - tx;
-      from = toCreative ? "right" : "left";
+      from = waves.current.pan;
       cell = PAN_CELL;
     } else {
       const base = Math.floor(v);
       f = v - base;
-      if (base === firstRoom - 1) from = tx > 0.5 ? "below-right" : "below-left";
-      else if (base >= firstRoom) from = "centre";
+      if (base >= firstRoom - 1) from = waves.current.step;
       // The orb to the brain: the brain rises from below.
       else if (base === firstRoom - 2) from = "below";
     }
-    if (!from || f <= 0.002 || f >= 0.998) {
+    const moving = !!from && f > 0.002 && f < 0.998;
+    const c = charge.get();
+    if (!moving && c <= 0.002) {
       canvas.style.visibility = "hidden";
       return;
     }
@@ -120,53 +118,16 @@ export function PixelVeil({
     // a pan by where it is heading, a step by the track it is on.
     const creative = tx > 0.002 && tx < 0.998 ? trackRef.current === "creative" : tx > 0.5;
 
-    const grid = gridFor(w, h, cell);
-    const side = grid.cell;
-    // A fly-through turns each square twice — the room going rim-first, the
-    // one coming rim-last (2026-10-17) — and a tile lights at either turn.
-    const fly = from === "centre";
-    const start = grid.start(fly ? "rim-first" : from);
-    const startIn = fly ? grid.start("rim-last") : null;
-    const g = easeTime(f);
-    // Each turn on its own half of the move (staggered, as the rooms' are).
-    const gOut = fly ? flyOutTime(g) : g;
-    const gIn = flyInTime(g);
-    for (let k = 0; k < grid.n; k++) {
-      const t = turned(start, k, gOut);
-      const t2 = startIn ? turned(startIn, k, gIn) : 0;
-      const live = t > 0 && t < 1;
-      const live2 = t2 > 0 && t2 < 1;
-      if (!live && !live2) continue;
-      // 0 → 1 → 0, smooth at both ends; the brighter of the two turns.
-      const a = Math.max(live ? Math.sin(Math.PI * t) : 0, live2 ? Math.sin(Math.PI * t2) : 0);
-      // The tile swells a little as it lights.
-      const e = side * (0.72 + 0.28 * a) - 2;
-      const x = grid.x[k] + (side - e) / 2;
-      const y = grid.y[k] + (side - e) / 2;
-      const r = grid.seed[k];
-      // The accent's colour: graphite, or the paint of this square's place.
-      const ink =
-        r < SOLID_SHARE + CORE_SHARE
-          ? creative
-            ? paintAt((grid.x[k] + side / 2) / w * 0.9 + (grid.y[k] + side / 2) / h * 0.3)
-            : "24, 24, 27"
-          : "";
-      if (r < SOLID_SHARE) {
-        ctx.fillStyle = `rgba(${ink}, ${(creative ? 0.88 : 0.78) * a})`;
-        ctx.fillRect(x, y, e, e);
-        continue;
-      }
-      ctx.fillStyle = `rgba(244, 244, 245, ${0.86 * a})`;
-      ctx.fillRect(x, y, e, e);
-      ctx.strokeStyle = `rgba(24, 24, 27, ${0.32 * a})`;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, e - 1, e - 1);
-      if (r < SOLID_SHARE + CORE_SHARE) {
-        const c = e * 0.26;
-        ctx.fillStyle = `rgba(${ink}, ${(creative ? 0.9 : 0.7) * a})`;
-        ctx.fillRect(x + (e - c) / 2, y + (e - c) / 2, c, c);
-      }
-    }
+    // The charge, in the stage's own squares, from the corners in.
+    const base = gridFor(w, h, CELL);
+    const light = chargeLight(base, base.start("corners"), c);
+    if (moving && from) {
+      const grid = gridFor(w, h, cell);
+      // A move under way, and the charge fading out over it as the move
+      // takes over from it.
+      paintTurn(ctx, grid, grid.start(from), easeTime(f), creative);
+      if (light) paintCharge(ctx, base, light, creative);
+    } else if (light) paintCharge(ctx, base, light, creative);
   };
 
   const schedule = () => {
@@ -174,6 +135,7 @@ export function PixelVeil({
   };
   useMotionValueEvent(p, "change", schedule);
   useMotionValueEvent(trackX, "change", schedule);
+  useMotionValueEvent(charge, "change", schedule);
 
   useEffect(() => {
     const canvas = canvasRef.current;

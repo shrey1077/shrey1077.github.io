@@ -279,7 +279,7 @@ function FactsRow() {
   );
 }
 
-export function BrainFooter({ active }: { active: boolean }) {
+export function BrainFooter({ active, onHeight }: { active: boolean; /** Its height, px, as it changes (HeroStage places the brain by it). */ onHeight?: (h: number) => void }) {
   const reduceMotion = useReducedMotion() ?? false;
   // Which face is up under the glance: the stack first, then life & learning.
   // It turns only while the brain slide is on screen, and holds while the
@@ -292,13 +292,21 @@ export function BrainFooter({ active }: { active: boolean }) {
     return () => window.clearInterval(id);
   }, [active, certificate]);
   // Its whole height, published as --brain-foot on the page, so what stands
-  // above it on a phone (LeftRightBrain's hint) clears it at any size.
+  // above it on a phone (LeftRightBrain's hint) clears it at any size — and,
+  // since 2026-12-02, handed to HeroStage, which places the brain by it.
   const footRef = useRef<HTMLDivElement>(null);
+  const onHeightRef = useRef(onHeight);
+  useEffect(() => {
+    onHeightRef.current = onHeight;
+  }, [onHeight]);
   useEffect(() => {
     const el = footRef.current;
     if (!el) return;
     const root = document.documentElement;
-    const ro = new ResizeObserver(() => root.style.setProperty("--brain-foot", `${el.offsetHeight}px`));
+    const ro = new ResizeObserver(() => {
+      root.style.setProperty("--brain-foot", `${el.offsetHeight}px`);
+      onHeightRef.current?.(el.offsetHeight);
+    });
     ro.observe(el);
     return () => {
       ro.disconnect();
@@ -314,8 +322,9 @@ export function BrainFooter({ active }: { active: boolean }) {
       {/* The line under the glance stands as far from the rows below as
           from the glance above (owner, 2026-10-26: "keep the current
           distance between line and text above it, equal to its distance
-          from lower elements"). */}
-      <div className="mb-[clamp(0.5rem,1.6vh,0.9rem)] border-b border-neutral-900/10 pb-[clamp(0.5rem,1.6vh,0.9rem)] [@media(max-height:31.25rem)]:mb-1 [@media(max-height:31.25rem)]:pb-1 short-phone:mb-1.5 short-phone:pb-1.5">
+          from lower elements"). Roomier since 2026-12-02, when the brain
+          went up to give the facts more space (HeroStage). */}
+      <div className="mb-[clamp(0.6rem,2.4vh,1.4rem)] border-b border-neutral-900/10 pb-[clamp(0.6rem,2.4vh,1.4rem)] [@media(max-height:31.25rem)]:mb-1 [@media(max-height:31.25rem)]:pb-1 short-phone:mb-1.5 short-phone:pb-1.5">
         <GlanceRow onCertificate={() => setCertificate(true)} />
       </div>
       {/* The two faces in one grid cell: the cell is as tall as the taller

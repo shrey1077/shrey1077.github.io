@@ -32,7 +32,8 @@
  */
 
 import Image from "next/image";
-import { BrandDecks, type BrandDeck } from "@/components/client/tata/BrandDecks";
+import type { BrandDeck } from "@/components/client/tata/BrandDecks";
+import type { TataWalls } from "@/components/client/tata/walls";
 import { tataPlate } from "@/constants/tataPlates";
 import { TATA_IDENTITIES, TATA_LOGO_STORY, TATA_RULEBOOKS, TATA_SYSTEM } from "@/constants/tataStory";
 
@@ -57,7 +58,8 @@ function MovementHead({ index, title }: { index: string; title: string }) {
   );
 }
 
-export function SystemBand() {
+/** `walls`: the rulebooks — the Tata page's own, or on the home page's Tata tab stand-ins fetched when shown (walls.ts). */
+export function SystemBand({ walls: { Decks } }: { walls: TataWalls }) {
   const story = TATA_LOGO_STORY;
   const states = [story.before, story.after];
   const decks: BrandDeck[] = TATA_RULEBOOKS.map((book) => ({
@@ -166,7 +168,7 @@ export function SystemBand() {
             <MovementHead index="02.2" title={TATA_IDENTITIES.kicker} />
             <p className={`${TEXT} mt-6 max-w-[60ch]`}>{TATA_IDENTITIES.body}</p>
             <div className="mt-10">
-              <BrandDecks decks={decks} />
+              <Decks decks={decks} />
             </div>
           </div>
         </div>

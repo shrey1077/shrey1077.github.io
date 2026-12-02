@@ -743,6 +743,28 @@ html[data-guard] :is(img, video, svg) {
   }
 }
 
+/* ⚠ A PHONE HELD UPRIGHT (owner, 2026-12-02: "For mobile view i can see empty
+ * top space in many slides, spread out the content evenly, make the
+ * composition of each slide perfect for mobile viewing, no overlaps"). A
+ * phone has no strip along the top — only the sections button, in the top
+ * right corner (3rem, 1rem in) — so the frame of a slide marked `phone-top`
+ * starts level with that button rather than under it, and the slide's first
+ * row, marked `menu-clear`, keeps clear of it: off to its left, and at least
+ * as tall, so whatever comes next starts below it. Tablets keep the strip's
+ * room (640px and up). */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .slide-frame.phone-top {
+    padding-top: calc(max(2vh, 0.75rem) + 0.25rem);
+  }
+  .slide-frame .menu-clear {
+    padding-right: 3.5rem;
+    min-height: 3.25rem;
+  }
+  .slide-frame.is-logic .menu-clear {
+    padding-right: 1.75rem;
+  }
+}
+
 /* The Tata slide's words round the film (TataSlide, 2026-10-16; owner:
  * "very small text font, with min line height, so that the text wrap effect
  * is easily visible" — then, the same day, "increase text for better

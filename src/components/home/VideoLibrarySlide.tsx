@@ -49,8 +49,8 @@ export function VideoLibrarySlide() {
   const film = FILMS[i];
   return (
     <section aria-label="AI Video Library" data-side="creative" className="absolute inset-0 overflow-hidden">
-      <div className="slide-frame absolute inset-0 flex flex-col">
-        <div className="mb-3 shrink-0 [@media(max-height:31.25rem)]:sr-only">
+      <div className="slide-frame phone-top absolute inset-0 flex flex-col">
+        <div className="menu-clear mb-3 shrink-0 [@media(max-height:31.25rem)]:sr-only">
           <p className={META}>AI Design · 01 / 04</p>
           <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">AI Video Library</h2>
         </div>

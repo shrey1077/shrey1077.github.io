@@ -57,6 +57,11 @@ const APPS = [
 ] as const;
 /** How long each screenshot holds. */
 const SHOT_MS = 3600;
+/** The app's column, where it outruns its window, kept the wheel and the
+ *  finger to itself (`data-own-scroll`) until 2026-12-02 (owner: "now that we
+ *  have hard scroll active, disable the scroll lock in rounded boxes …"). Now
+ *  it scrolls to its end and the page goes on from there. True brings it back. */
+const OWN_SCROLL = false;
 
 type Folder = "agents" | "apps" | "videos";
 
@@ -251,7 +256,8 @@ export function Apps({ inView, turning, reduceMotion }: { inView: boolean; turni
   const tool = TATA_TOOLS.find((t) => t.id === app.id)!;
   const href = "href" in tool ? tool.href : null;
   // A small phone has less room than the app needs: there the column
-  // scrolls by itself (and takes the finger while it can).
+  // scrolls by itself (and kept the finger while it could, until
+  // 2026-12-02 — OWN_SCROLL).
   const artRef = useRef<HTMLElement>(null);
   const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
@@ -288,7 +294,7 @@ export function Apps({ inView, turning, reduceMotion }: { inView: boolean; turni
       {/* The chosen app: on a landscape screen its name and what it does in
           a column, its window the full height beside them; on a portrait
           one, name, window and words one under another. */}
-      <article ref={artRef} data-own-scroll={scrolls || undefined} className="grid min-h-0 content-start gap-2 overflow-y-auto overscroll-contain [grid-template-areas:'h'_'w'_'t'] landscape:grid-cols-[minmax(10rem,34%)_minmax(0,1fr)] landscape:grid-rows-[auto_minmax(0,1fr)] landscape:content-stretch landscape:gap-x-5 landscape:[grid-template-areas:'h_w'_'t_w'] sm:gap-y-3 [@media(max-height:31.25rem)]:gap-y-1">
+      <article ref={artRef} data-own-scroll={(OWN_SCROLL && scrolls) || undefined} className="grid min-h-0 content-start gap-2 overflow-y-auto overscroll-contain [grid-template-areas:'h'_'w'_'t'] landscape:grid-cols-[minmax(10rem,34%)_minmax(0,1fr)] landscape:grid-rows-[auto_minmax(0,1fr)] landscape:content-stretch landscape:gap-x-5 landscape:[grid-template-areas:'h_w'_'t_w'] sm:gap-y-3 [@media(max-height:31.25rem)]:gap-y-1">
         <header className="[grid-area:h]">
           <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>{app.kind}</p>
           <h4 className="face-creative mt-1 text-[clamp(1.5rem,3.6vw,3rem)] font-bold leading-none text-neutral-900 [@media(max-height:42rem)]:text-[1.3rem] [@media(max-height:31.25rem)]:mt-0.5 [@media(max-height:31.25rem)]:text-[1.15rem]">{app.name}</h4>

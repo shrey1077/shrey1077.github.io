@@ -15,24 +15,24 @@
  * Server Component; HandbookCircle brings its own client boundary.
  */
 
-import { FilmFlow } from "@/components/client/tata/FilmFlow";
-import { HandbookCircle } from "@/components/client/tata/HandbookCircle";
 import { TataBandHead } from "@/components/client/tata/TataBandHead";
+import type { TataWalls } from "@/components/client/tata/walls";
 import { TATA_HANDBOOK } from "@/constants/tataStory";
 
 const SHELL = "mx-auto w-full max-w-7xl px-6 sm:px-10";
 
-export function HandbookBand() {
+/** `walls`: the circle and the flipbook film — the Tata page's own, or on the home page's Tata tab stand-ins fetched when shown (walls.ts). */
+export function HandbookBand({ walls: { Circle, Film } }: { walls: TataWalls }) {
   return (
     <section id="handbook" aria-labelledby="tata-handbook-title" className="scroll-mt-4 border-t border-neutral-200/70 bg-white/45">
       <div className={`${SHELL} pt-14 lg:pt-20`}>
         <TataBandHead band={TATA_HANDBOOK} id="tata-handbook-title" />
         <div className="mt-12 lg:mt-16">
-          <HandbookCircle />
+          <Circle />
         </div>
         {/* The flipbook's story, told round the film of it. */}
         <div className="mt-20 pb-16 lg:mt-24 lg:pb-24">
-          <FilmFlow />
+          <Film />
         </div>
       </div>
     </section>

@@ -10,12 +10,13 @@
  * column (2026-10-05), so it lays the band out itself.
  */
 
-import { PhotoStory } from "@/components/client/tata/PhotoStory";
+import type { TataWalls } from "@/components/client/tata/walls";
 import { TATA_PHOTO_STORY } from "@/constants/tataPhotos";
 import { TATA_FILMS, TATA_PHOTO_ASPECTS, TATA_PHOTO_BAND } from "@/constants/tataStory";
 import { onTataPage } from "@/constants/tataCull";
 
-export function PhotoStoryBand() {
+/** `walls`: the story — the Tata page's own, or on the home page's Tata tab stand-ins fetched when shown (walls.ts). */
+export function PhotoStoryBand({ walls: { Story } }: { walls: TataWalls }) {
   const aspects = TATA_PHOTO_ASPECTS.map((a) => ({
     id: a.id,
     title: a.title,
@@ -25,5 +26,5 @@ export function PhotoStoryBand() {
     photos: "photos" in a ? (TATA_PHOTO_STORY[a.photos] ?? []).filter((p) => onTataPage(p.src)) : undefined,
   }));
   const films = TATA_FILMS.filter((f) => onTataPage(f.poster));
-  return <PhotoStory band={TATA_PHOTO_BAND} aspects={aspects} films={films} />;
+  return <Story band={TATA_PHOTO_BAND} aspects={aspects} films={films} />;
 }

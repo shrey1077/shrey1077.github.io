@@ -2,15 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "brain-folio-dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "dev"
-      ],
-      "autoPort": true
-    },
-    {
       "name": "static-out",
       "runtimeExecutable": "node",
       "runtimeArgs": [
