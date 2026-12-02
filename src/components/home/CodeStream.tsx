@@ -16,7 +16,12 @@
  * ideas — about art, the Extincts project, movies and music — and every line
  * comes in colour, in the deep paint hues the right brain's own lines use.
  *
- * Reduced motion renders a static block of the first lines.
+ * Reduced motion renders a static block of the first lines — but only after
+ * the page has hydrated (2026-12-02). The server cannot know the setting and
+ * renders the window empty; framer-motion's useReducedMotion answers `true`
+ * on the very first client render, so those lines were text the server never
+ * sent — React threw a hydration error (#418) and rebuilt the whole page on
+ * the client. useMediaQuery answers `false` while hydrating, then the truth.
  *
  * It types only while it can be seen (speed fix 9, 2026-10-13): on the landing,
  * and on a screen wide enough to show it (below `lg` it is not displayed). It
@@ -25,8 +30,8 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { useInViewport } from "@/hooks/useInViewport";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useFlight } from "@/components/home/flight";
 
 /** ~50 lines of the site's own source (the hero name split), looped. */
@@ -113,7 +118,7 @@ function inkOf(line: string, index: number) {
 
 export function CodeStream({ variant = "code" }: { variant?: Variant }) {
   const { lines, title, right, colour } = VARIANTS[variant];
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   /** Finished lines, each with its index in the source (for its colour). */
   const [done, setDone] = useState<{ text: string; at: number }[]>([]);
   /** The line being typed, and its index in the source. */

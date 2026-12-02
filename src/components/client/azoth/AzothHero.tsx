@@ -54,6 +54,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { COMPANY_ABOUT } from "@/constants/companyAbout";
 import { AZOTH_HERO, AZOTH_SPECIES, type AzothSpecies } from "@/constants/azothHero";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useHydrated } from "@/hooks/useHydrated";
 
 /** The white horizontal lockup, for the slide's top-left (482 × 123 — the
  *  largest on disk; a bigger export would be sharper on high-density
@@ -206,6 +207,10 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
   const smooth = useRef({ x: -9999, y: -9999 });
   const raf = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
+  // An inline style the server sent is left as it was when hydrating, so what
+  // reduced motion changes in the markup waits until the page has hydrated
+  // (useHydrated, 2026-12-02) — the effects below read reduceMotion itself.
+  const hydrated = useHydrated();
   const isTouch = useMediaQuery("(hover: none)");
   /** A finger has touched the hero: the spotlight follows it from then on. */
   const [fingered, setFingered] = useState(false);
@@ -237,10 +242,13 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
     // No cursor to follow: park the spotlight centre-stage so the second
     // exposure is still discoverable, and let the CSS drift do the rest —
     // until a finger touches the hero (below).
+    // Measured by layout, not by its screen box: on the home page the hero may
+    // still be far back in the flight's depth, scaled down, when this runs —
+    // the spot then parked off-centre (seen only with reduced motion; the
+    // touch drift sets its own).
     if (reduceMotion || (isTouch && !fingered)) {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--spot-x", `${r.width / 2}px`);
-      el.style.setProperty("--spot-y", `${r.height * 0.55}px`);
+      el.style.setProperty("--spot-x", `${el.offsetWidth / 2}px`);
+      el.style.setProperty("--spot-y", `${el.offsetHeight * 0.55}px`);
       if (reduceMotion) return;
       // A FINGER FINDS THEM TOO (owner, 2026-10-17: "allow user to drag on
       // the screens"): the first touch on the hero hands the spotlight to
@@ -400,7 +408,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
               className="absolute aspect-square"
               style={{
                 ...footStyle(s, portrait),
-                opacity: (isTouch && !fingered) || reduceMotion ? 1 : 0,
+                opacity: (isTouch && !fingered) || (reduceMotion && hydrated) ? 1 : 0,
                 ...(s.fade && {
                   maskImage: `linear-gradient(to bottom, #000 ${s.fade.from}%, transparent ${s.fade.to}%)`,
                   WebkitMaskImage: `linear-gradient(to bottom, #000 ${s.fade.from}%, transparent ${s.fade.to}%)`,

@@ -71,6 +71,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, u
 import { toStage } from "@/components/home/BrainTraces";
 import { LEFT_BRAIN, RIGHT_BRAIN } from "@/constants/brainCopy";
 import { EASE_OUT } from "@/constants/motion";
+import { useHydrated } from "@/hooks/useHydrated";
 
 /** Half-width of the centre zone, as a fraction of HALF the screen: 0.4 here is
  *  20% of the full width either side of centre — the owner's "after the mouse
@@ -270,6 +271,12 @@ export function LeftRightBrain({
 
   const leftShown = reduceMotion || leftOn;
   const rightShown = reduceMotion || rightOn;
+  // The rule's paint is a class, not a motion value: React leaves a class the
+  // server sent as it was when hydrating (it never changes after, for reduced
+  // motion), so under reduced motion it is painted only once hydrated
+  // (useHydrated, 2026-12-02). Everything else here framer-motion draws.
+  const hydrated = useHydrated();
+  const rightPainted = rightOn || (reduceMotion && hydrated);
 
   useEffect(() => {
     leftTarget.set(leftShown ? 1 : 0);
@@ -604,7 +611,7 @@ export function LeftRightBrain({
         {/* The rule between the lines and the word — in paint once struck. */}
         <motion.span
           aria-hidden
-          className={`block w-px shrink-0 origin-top ${rightShown ? "brain-paint" : "bg-neutral-900"}`}
+          className={`block w-px shrink-0 origin-top ${rightPainted ? "brain-paint" : "bg-neutral-900"}`}
           initial={false}
           animate={{ scaleY: rightShown ? 1 : 0.35, opacity: rightShown ? 1 : 0.25 }}
           transition={{ duration: 0.45, ease: EASE_OUT, delay: rightShown ? after : 0 }}

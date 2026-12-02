@@ -84,6 +84,7 @@ import { RoomImage as Image, NearContext } from "@/components/home/nearness";
 import { PixelButton } from "@/components/home/PixelButton";
 import type { Showcase } from "@/constants/showcase";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useHydrated } from "@/hooks/useHydrated";
 import { TataTurn } from "@/components/home/TataTurn";
 import { typeVoiceClass } from "@/constants/typography";
 import { leanSrc } from "@/constants/leanPngs";
@@ -450,6 +451,12 @@ function FilmWrap({
 
   // Reduced motion: the last frame, still, and the words round it.
   const shown = reduceMotion ? (wrap ? wrap.frames.length - 1 : 0) : frame;
+  // …the still in the film's place only once the page has hydrated: the
+  // server always sends the <video>, and a different element on the first
+  // client render broke hydration (useHydrated). The film never plays in that
+  // moment — its effect is held by `reduceMotion` itself.
+  const hydrated = useHydrated();
+  const still = reduceMotion && hydrated;
 
   // This frame's letters, and the birds' wake through them.
   const flow = useMemo(() => {
@@ -518,7 +525,7 @@ function FilmWrap({
         className="absolute left-0"
         style={{ top: ready ? box.ground - ready.reach : 0, width, height: ready?.height ?? 0, visibility: ready ? "visible" : "hidden" }}
       >
-        {reduceMotion ? (
+        {still ? (
           near && (
             // eslint-disable-next-line @next/next/no-img-element -- a still in the film's own box
             <img src={LAST_FRAME} alt="" className="absolute mix-blend-multiply" style={{ left: filmX, top: ready?.filmY ?? 0, width: filmW, height: filmH, ...FILM_FOOT_FADE }} />
