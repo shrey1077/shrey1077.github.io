@@ -12,6 +12,7 @@
 
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
+import { useHydrated } from "@/hooks/useHydrated";
 
 interface PartnerMarqueeProps {
   /** Public logo URLs. */
@@ -30,6 +31,12 @@ function partnerName(src: string) {
 
 export function PartnerMarquee({ logos, durationSec = 42 }: PartnerMarqueeProps) {
   const reducedMotion = useReducedMotion();
+  // The server sends the moving track, and React leaves an inline style the
+  // server sent as it was when hydrating — so the track is stopped once the
+  // page has hydrated, when React does write the change (useHydrated,
+  // 2026-12-02). Stopped any earlier, it went on moving.
+  const hydrated = useHydrated();
+  const still = !!reducedMotion && hydrated;
   const loop = [...logos, ...logos];
 
   return (
@@ -46,7 +53,7 @@ export function PartnerMarquee({ logos, durationSec = 42 }: PartnerMarqueeProps)
       <ul
         className="flex w-max items-center gap-10 sm:gap-12"
         style={
-          reducedMotion
+          still
             ? undefined
             : {
                 animation: `tata-marquee ${durationSec}s linear infinite`,

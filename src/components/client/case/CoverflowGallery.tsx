@@ -41,6 +41,7 @@ import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import { CaseGallery } from "@/components/client/case/CaseGallery";
 import type { CasePlate } from "@/types/caseStudy";
+import { useHydrated } from "@/hooks/useHydrated";
 
 /** Fixed internals, carried over from the supplied component. */
 const PERSPECTIVE = 1600;
@@ -62,6 +63,9 @@ export function CoverflowGallery({
   accent: string;
 }) {
   const reduceMotion = useReducedMotion();
+  // The server always sends the coverflow; the grid takes its place only once
+  // the page has hydrated, or hydration breaks (useHydrated, 2026-12-02).
+  const hydrated = useHydrated();
   const hostRef = useRef<HTMLDivElement>(null);
   const [card, setCard] = useState({ w: 340, h: 340 });
   const [active, setActive] = useState(0);
@@ -112,7 +116,7 @@ export function CoverflowGallery({
 
   // ⚠ Not "the coverflow with transitions off" — the grid the rest of the page
   // already uses. See the note at the top.
-  if (reduceMotion) return <CaseGallery plates={plates} accent={accent} />;
+  if (reduceMotion && hydrated) return <CaseGallery plates={plates} accent={accent} />;
   if (n === 0) return null;
 
   return (

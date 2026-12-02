@@ -29,6 +29,7 @@ import { useReducedMotion } from "framer-motion";
 import { SideBand, SIDE_LINK } from "@/components/client/tata/SideBand";
 import { TataViewer, type TataPlate, type ViewerState } from "@/components/client/tata/TataViewer";
 import type { TataBand } from "@/constants/tataStory";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export interface WallTheme {
   id: string;
@@ -71,6 +72,12 @@ export function MockupWall({
   href: string;
 }) {
   const reduceMotion = useReducedMotion();
+  // Reduced motion's wall — no second run, rows that scroll by hand — only
+  // once the page has hydrated: the server sends the moving wall, and a
+  // missing element broke hydration, while a class the server sent is never
+  // corrected (useHydrated, 2026-12-02).
+  const hydrated = useHydrated();
+  const still = !!reduceMotion && hydrated;
   const run = useMemo(() => interleave(plates), [plates]);
   const rows = useMemo(
     () => Array.from({ length: ROWS }, (_, r) => run.filter((_, i) => i % ROWS === r)),
@@ -167,7 +174,7 @@ export function MockupWall({
           {rows.map((row, r) => (
             <div
               key={r}
-              className={`h-[clamp(6rem,10.5vw,9.5rem)] ${reduceMotion ? "overflow-x-auto" : "overflow-hidden"}`}
+              className={`h-[clamp(6rem,10.5vw,9.5rem)] ${still ? "overflow-x-auto" : "overflow-hidden"}`}
             >
               <div
                 className="tata-drift flex h-full w-max"
@@ -177,7 +184,7 @@ export function MockupWall({
                 {/* Two identical runs, each closing on one gap, so sliding the
                     track by half lands the second exactly where the first was. */}
                 <ul className="flex h-full gap-2.5 pr-2.5">{row.map((p) => tile(p, false))}</ul>
-                {!reduceMotion && (
+                {!still && (
                   <ul aria-hidden className="flex h-full gap-2.5 pr-2.5">
                     {row.map((p) => tile(p, true))}
                   </ul>

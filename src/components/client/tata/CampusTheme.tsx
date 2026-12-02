@@ -39,6 +39,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import { useInViewport } from "@/hooks/useInViewport";
+import { useHydrated } from "@/hooks/useHydrated";
 
 /** ms each photograph holds. The owner's three seconds. (It was a single
  *  five-second hold when a column had only one photograph.) */
@@ -73,6 +74,11 @@ export function CampusTheme({
   sizes: string;
 }) {
   const reduceMotion = useReducedMotion();
+  // The server always sends the film; it is dropped for reduced motion only
+  // once the page has hydrated, or hydration breaks (useHydrated, 2026-12-02).
+  // It never plays in that moment — both effects below are held by reduceMotion.
+  const hydrated = useHydrated();
+  const still = !!reduceMotion && hydrated;
   const { ref, inView } = useInViewport<HTMLDivElement>({ rootMargin: "200px" });
   const videoRef = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<"film" | "photo">(film ? "film" : "photo");
@@ -145,7 +151,7 @@ export function CampusTheme({
         />
       ))}
 
-      {film && !reduceMotion && (
+      {film && !still && (
         <video
           ref={videoRef}
           src={film}

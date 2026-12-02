@@ -17,21 +17,27 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { usePageLoaded } from "@/components/home/nearness";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export function CaseBackdrop({ src, poster }: { src: string; poster: string }) {
   const reduceMotion = useReducedMotion();
+  // The server always sends the <video>; the poster takes its place only once
+  // the page has hydrated, or hydration breaks (useHydrated, 2026-12-02). The
+  // film is never started under reduced motion, even in that moment.
+  const hydrated = useHydrated();
+  const still = !!reduceMotion && hydrated;
   const videoRef = useRef<HTMLVideoElement>(null);
   const pageLoaded = usePageLoaded();
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || !pageLoaded) return;
+    if (!v || !pageLoaded || reduceMotion) return;
     v.preload = "auto";
     v.play().catch(() => {});
   }, [pageLoaded, reduceMotion]);
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      {reduceMotion ? (
+      {still ? (
         // eslint-disable-next-line @next/next/no-img-element -- decorative wash, not content
         <img src={poster} alt="" className="h-full w-full object-cover opacity-[0.10]" />
       ) : (

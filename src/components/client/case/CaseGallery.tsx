@@ -19,6 +19,7 @@ import type { ContentAsset } from "@/content/catalogue";
 import type { CasePlate } from "@/types/caseStudy";
 import { MediaViewer } from "@/components/experience/MediaViewer";
 import { EASE_OUT } from "@/constants/motion";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export function CaseGallery({
   plates,
@@ -28,6 +29,12 @@ export function CaseGallery({
   accent: string;
 }) {
   const reduced = useReducedMotion();
+  // Reduced motion: every plate simply stands. The server cannot know, so it
+  // sends them hidden for the rise; once hydrated they are set straight to
+  // their place, with no transition (2026-12-02) — `initial` alone does not
+  // undo what the server sent, and whileInView would fade them in.
+  const hydrated = useHydrated();
+  const still = !!reduced && hydrated;
   const [viewing, setViewing] = useState<ContentAsset | null>(null);
 
   if (plates.length === 0) return null;
@@ -51,13 +58,18 @@ export function CaseGallery({
               setViewing({ name: p.name, url: p.url, kind: "image" })
             }
             initial={reduced ? false : { opacity: 0, y: 16 }}
+            animate={still ? { opacity: 1, y: 0 } : undefined}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
-            transition={{
-              duration: 0.5,
-              ease: EASE_OUT,
-              delay: (i % 2) * 0.06,
-            }}
+            transition={
+              reduced
+                ? { duration: 0 }
+                : {
+                    duration: 0.5,
+                    ease: EASE_OUT,
+                    delay: (i % 2) * 0.06,
+                  }
+            }
             className="group mb-4 block w-full break-inside-avoid overflow-hidden border border-neutral-200 bg-white outline-none transition-colors duration-300 hover:border-neutral-400 focus-visible:ring-2 focus-visible:ring-offset-2"
             style={{ ["--tw-ring-color" as string]: `${accent}66` }}
           >

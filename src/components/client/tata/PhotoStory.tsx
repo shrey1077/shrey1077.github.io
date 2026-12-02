@@ -28,6 +28,7 @@ import { MediaViewer } from "@/components/experience/MediaViewer";
 import { SideBand } from "@/components/client/tata/SideBand";
 import type { TataImage } from "@/constants/tataPhotos";
 import type { TataBand } from "@/constants/tataStory";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export interface PhotoAspect {
   id: string;
@@ -67,6 +68,11 @@ export function PhotoStory({
   films: readonly Film[];
 }) {
   const reduceMotion = useReducedMotion();
+  // The turn's timeline is left out for reduced motion only once the page has
+  // hydrated: the server sends it, and a missing element broke hydration
+  // (useHydrated, 2026-12-02).
+  const hydrated = useHydrated();
+  const still = !!reduceMotion && hydrated;
   const uid = useId();
   const [active, setActive] = useState(aspects[0]?.id);
   const [viewing, setViewing] = useState<{ aspect: string; i: number } | null>(null);
@@ -128,7 +134,7 @@ export function PhotoStory({
           return (
             <li key={a.id} className="relative border-b border-neutral-300/80">
               {/* The turn's time, filling under the aspect on show. */}
-              {on && !reduceMotion && (
+              {on && !still && (
                 <motion.span
                   key={`${a.id}-${held}`}
                   aria-hidden
