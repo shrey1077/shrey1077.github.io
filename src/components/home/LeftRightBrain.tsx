@@ -64,6 +64,18 @@
  * in under the word with the lines. It hangs above the headline rather than
  * in it, and "brain" keeps its room while hidden, so the lines beside keep
  * the height of "Left brain" / "Right brain".
+ *
+ * ⚠ THINK / IMAGINE, AND NOTHING ELSE, since 2026-12-02 (owner: "remove (but
+ * remember) the left and right text in brain artwork slide. only keep the
+ * bold headings saying Think and Imagine, instead of Left and Right"): each
+ * side shows its bold heading (brainCopy's `heading`) and only that — no
+ * "brain" under it, no rule, no five lines, no white band behind them, and
+ * on a phone no "Tap left or right". The depth, the circuit trace and the
+ * spark are as they were; they land on the heading's inner edge. All of the
+ * rest is KEPT behind VOICES (false): true brings "Left brain" / "Right
+ * brain" and their lines back as they stood.
+ * The headings stand level with the BRAIN now, not the screen's middle — it
+ * was lifted the same day (HeroStage, `brain.rise`), and they go with it.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -87,6 +99,16 @@ const LINE_DRAW = 0.75;
 /** Stagger between body lines once the line has landed. */
 const LINE_STAGGER = 0.07;
 
+/** The voices — "Left brain" / "Right brain", the rule and the five lines
+ *  beside each, the white band behind them, and on a phone the hint and the
+ *  lines under the headings. Off since 2026-12-02 (see the head): the slide
+ *  shows only the headings, Think and Imagine. True brings them all back,
+ *  with the words "Left" and "Right". */
+const VOICES = false;
+/** What each side's heading reads. */
+const LEFT_WORD = VOICES ? LEFT_BRAIN.word : LEFT_BRAIN.heading;
+const RIGHT_WORD = VOICES ? RIGHT_BRAIN.word : RIGHT_BRAIN.heading;
+
 /** Brain centre, frame pixels — the resting grey/colour seam (x 594) on the
  *  hemispheres' circle-fit row (y 396). Lines start here. */
 const BRAIN_CENTRE = { x: 594, y: 396 };
@@ -101,6 +123,9 @@ const INK = ["#c2185b", "#d84315", "#c77800", "#558b2f", "#00796b", "#2e50b8", "
  *  pins share — in the gap BrainPins' ARC leaves between them. */
 const LEFT_SLOT: React.CSSProperties = { left: "3vw" };
 const RIGHT_SLOT: React.CSSProperties = { right: "3vw" };
+/** A slot's top and foot, so the block centred in it stands level with the
+ *  brain — the screen's middle moved by the brain's rise (2026-12-02). */
+const slotY = (rise: number): React.CSSProperties => (rise < 0 ? { top: 2 * rise, bottom: 0 } : { top: 0, bottom: -2 * rise });
 /** The body's line height; the lines' size is derived from it (see above). */
 const BODY_LEADING = 1.3;
 /** Until the headline is measured: the size the lines were set at before. */
@@ -496,10 +521,10 @@ export function LeftRightBrain({
     >
       {/* An h2 since 2026-10-13: the page's h1 is the name on the orb slide
           (HeroStage). */}
-      <h2 className="sr-only">Left brain, right brain — Shrey Singh</h2>
+      <h2 className="sr-only">{VOICES ? "Left brain, right brain" : "Think, imagine"} — Shrey Singh</h2>
 
       {/* LEFT — grotesque, black once reached. */}
-      <div className="absolute inset-y-0 hidden flex-col justify-center lg:flex" style={LEFT_SLOT}>
+      <div className="absolute hidden flex-col justify-center lg:flex" style={{ ...LEFT_SLOT, ...slotY(brain.rise) }}>
       <motion.div
         ref={leftBlockRef}
         className="relative flex items-stretch gap-4 text-left xl:gap-5"
@@ -508,13 +533,15 @@ export function LeftRightBrain({
         {/* A 50% white band behind the voice, from the screen's edge to just
             past its lines, so they read over the brain's tracery — there only
             while the lines are (owner, 2026-10-04). */}
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute -inset-y-4 -z-10 block bg-white/50 -left-[3vw] -right-6"
-          initial={false}
-          animate={{ opacity: leftShown ? 1 : 0 }}
-          transition={{ duration: 0.45, ease: EASE_OUT, delay: leftShown ? after : 0 }}
-        />
+        {VOICES && (
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute -inset-y-4 -z-10 block bg-white/50 -left-[3vw] -right-6"
+            initial={false}
+            animate={{ opacity: leftShown ? 1 : 0 }}
+            transition={{ duration: 0.45, ease: EASE_OUT, delay: leftShown ? after : 0 }}
+          />
+        )}
         <motion.p ref={leftHeadRef} style={{ opacity: leftFade }} className="relative shrink-0 self-center leading-none">
           <motion.span
             ref={leftWordRef}
@@ -523,25 +550,30 @@ export function LeftRightBrain({
             animate={{ color: leftShown ? "#0a0a0a" : "#9ca3af" }}
             transition={{ duration: 0.4, delay: leftShown ? after : 0 }}
           >
-            {LEFT_BRAIN.word}
+            {LEFT_WORD}
           </motion.span>
-          <motion.span
-            className="font-lr-grotesk mt-1 block text-[clamp(0.75rem,1.25vw,1.35rem)] font-light leading-none text-[#262626]"
-            initial={false}
-            animate={{ opacity: leftShown ? 1 : 0 }}
-            transition={{ duration: 0.4, delay: leftShown ? after : 0 }}
-          >
-            brain
-          </motion.span>
+          {VOICES && (
+            <motion.span
+              className="font-lr-grotesk mt-1 block text-[clamp(0.75rem,1.25vw,1.35rem)] font-light leading-none text-[#262626]"
+              initial={false}
+              animate={{ opacity: leftShown ? 1 : 0 }}
+              transition={{ duration: 0.4, delay: leftShown ? after : 0 }}
+            >
+              brain
+            </motion.span>
+          )}
         </motion.p>
         {/* The rule between the word and its lines. */}
-        <motion.span
-          aria-hidden
-          className="block w-px shrink-0 origin-top bg-neutral-900"
-          initial={false}
-          animate={{ scaleY: leftShown ? 1 : 0.35, opacity: leftShown ? 1 : 0.25 }}
-          transition={{ duration: 0.45, ease: EASE_OUT, delay: leftShown ? after : 0 }}
-        />
+        {VOICES && (
+          <motion.span
+            aria-hidden
+            className="block w-px shrink-0 origin-top bg-neutral-900"
+            initial={false}
+            animate={{ scaleY: leftShown ? 1 : 0.35, opacity: leftShown ? 1 : 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT, delay: leftShown ? after : 0 }}
+          />
+        )}
+        {VOICES && (
         <div
           className={`font-lr-serif self-center whitespace-nowrap text-neutral-800 ${HALO}`}
           style={{ fontSize: bodySize(headH.left, LEFT_BRAIN.lines.length), lineHeight: BODY_LEADING }}
@@ -561,11 +593,12 @@ export function LeftRightBrain({
             </motion.p>
           ))}
         </div>
+        )}
       </motion.div>
       </div>
 
       {/* RIGHT — script, to paint once struck; the lines come in colour. */}
-      <div className="absolute inset-y-0 hidden flex-col justify-center lg:flex" style={RIGHT_SLOT}>
+      <div className="absolute hidden flex-col justify-center lg:flex" style={{ ...RIGHT_SLOT, ...slotY(brain.rise) }}>
       <motion.div
         ref={rightBlockRef}
         className="relative flex items-stretch gap-4 text-right xl:gap-5"
@@ -574,13 +607,16 @@ export function LeftRightBrain({
         {/* A 50% white band behind the voice, from the screen's edge to just
             past its lines, so they read over the brain's tracery — there only
             while the lines are (owner, 2026-10-04). */}
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute -inset-y-4 -z-10 block bg-white/50 -right-[3vw] -left-6"
-          initial={false}
-          animate={{ opacity: rightShown ? 1 : 0 }}
-          transition={{ duration: 0.45, ease: EASE_OUT, delay: rightShown ? after : 0 }}
-        />
+        {VOICES && (
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute -inset-y-4 -z-10 block bg-white/50 -right-[3vw] -left-6"
+            initial={false}
+            animate={{ opacity: rightShown ? 1 : 0 }}
+            transition={{ duration: 0.45, ease: EASE_OUT, delay: rightShown ? after : 0 }}
+          />
+        )}
+        {VOICES && (
         <div
           className={`font-lr-serif self-center whitespace-nowrap ${HALO}`}
           style={{ fontSize: bodySize(headH.right, RIGHT_BRAIN.lines.length), lineHeight: BODY_LEADING }}
@@ -601,18 +637,21 @@ export function LeftRightBrain({
             </motion.p>
           ))}
         </div>
+        )}
         {/* The rule between the lines and the word — in paint once struck. */}
-        <motion.span
-          aria-hidden
-          className={`block w-px shrink-0 origin-top ${rightShown ? "brain-paint" : "bg-neutral-900"}`}
-          initial={false}
-          animate={{ scaleY: rightShown ? 1 : 0.35, opacity: rightShown ? 1 : 0.25 }}
-          transition={{ duration: 0.45, ease: EASE_OUT, delay: rightShown ? after : 0 }}
-        />
+        {VOICES && (
+          <motion.span
+            aria-hidden
+            className={`block w-px shrink-0 origin-top ${rightShown ? "brain-paint" : "bg-neutral-900"}`}
+            initial={false}
+            animate={{ scaleY: rightShown ? 1 : 0.35, opacity: rightShown ? 1 : 0.25 }}
+            transition={{ duration: 0.45, ease: EASE_OUT, delay: rightShown ? after : 0 }}
+          />
+        )}
         <motion.p ref={rightHeadRef} style={{ opacity: rightFade }} className="relative shrink-0 self-center leading-none">
           <span ref={rightWordRef} className="relative inline-block">
             <span className="face-creative block text-[clamp(1.85rem,3.8vw,4.2rem)] font-bold leading-[0.9] tracking-[-0.03em] text-neutral-400">
-              {RIGHT_BRAIN.word}
+              {RIGHT_WORD}
             </span>
             {/* The painted word, crossfaded over the grey one. ⚠ Opacity on
                 this layer, never an alpha on its text colour — `bg-clip-text`
@@ -624,17 +663,19 @@ export function LeftRightBrain({
               animate={{ opacity: rightShown ? 1 : 0 }}
               transition={{ duration: 0.45, delay: rightShown ? after : 0 }}
             >
-              {RIGHT_BRAIN.word}
+              {RIGHT_WORD}
             </motion.span>
           </span>
-          <motion.span
-            className="font-lr-grotesk mt-1 block text-[clamp(0.75rem,1.25vw,1.35rem)] font-light leading-none text-[#3f6ad8]"
-            initial={false}
-            animate={{ opacity: rightShown ? 1 : 0 }}
-            transition={{ duration: 0.4, delay: rightShown ? after : 0 }}
-          >
-            brain
-          </motion.span>
+          {VOICES && (
+            <motion.span
+              className="font-lr-grotesk mt-1 block text-[clamp(0.75rem,1.25vw,1.35rem)] font-light leading-none text-[#3f6ad8]"
+              initial={false}
+              animate={{ opacity: rightShown ? 1 : 0 }}
+              transition={{ duration: 0.4, delay: rightShown ? after : 0 }}
+            >
+              brain
+            </motion.span>
+          )}
         </motion.p>
       </motion.div>
       </div>
@@ -663,11 +704,13 @@ export function LeftRightBrain({
           transition={{ duration: 0.4, ease: EASE_OUT }}
         >
           <span className="block text-[1.3rem] font-extrabold tracking-[-0.03em] sm:text-[2rem]">
-            {LEFT_BRAIN.word}
+            {LEFT_WORD}
           </span>
-          <motion.span className="block text-[0.62rem] font-light sm:text-sm" initial={false} animate={{ opacity: leftOn ? 1 : 0 }} transition={{ duration: 0.3 }}>
-            brain
-          </motion.span>
+          {VOICES && (
+            <motion.span className="block text-[0.62rem] font-light sm:text-sm" initial={false} animate={{ opacity: leftOn ? 1 : 0 }} transition={{ duration: 0.3 }}>
+              brain
+            </motion.span>
+          )}
         </motion.p>
         <motion.p
           className="origin-right text-center leading-none"
@@ -677,16 +720,19 @@ export function LeftRightBrain({
         >
           {/* ⚠ Opacity on the painted words' layers, never an alpha: `bg-clip-text`. */}
           <span className="brain-paint face-creative block bg-clip-text text-[1.3rem] font-bold leading-none tracking-[-0.03em] text-transparent sm:text-[2rem]">
-            {RIGHT_BRAIN.word}
+            {RIGHT_WORD}
           </span>
-          <motion.span className="font-lr-grotesk block text-[0.62rem] font-light text-neutral-600 sm:text-sm" initial={false} animate={{ opacity: rightOn ? 1 : 0 }} transition={{ duration: 0.3 }}>
-            brain
-          </motion.span>
+          {VOICES && (
+            <motion.span className="font-lr-grotesk block text-[0.62rem] font-light text-neutral-600 sm:text-sm" initial={false} animate={{ opacity: rightOn ? 1 : 0 }} transition={{ duration: 0.3 }}>
+              brain
+            </motion.span>
+          )}
         </motion.p>
       </div>
       {/* (Until 2026-11-17 the lines stood clear of the row along the slide's
           foot — BrainFooter, published as --brain-foot — and so over the
           brain. They are under the headlines now; see above.) */}
+      {VOICES && (
       <div className="font-lr-serif mt-1.5 text-[0.74rem] leading-[1.3] sm:mt-3 sm:text-[1rem]">
         <AnimatePresence mode="wait" initial={false}>
           {leftOn || rightOn ? (
@@ -724,6 +770,7 @@ export function LeftRightBrain({
           )}
         </AnimatePresence>
       </div>
+      )}
       </div>
     </div>
     </>

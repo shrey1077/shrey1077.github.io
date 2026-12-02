@@ -27,6 +27,12 @@
  * on white and near white over the robot's dark body. That blending needs the
  * slide's own white under it, so on a portrait screen this one slide is plain
  * white, without the drifting field behind.
+ * ⚠ NO LONGER OVER THE ROBOT since 2026-12-02 (owner: "make the composition
+ * of each slide perfect for mobile viewing, no overlaps"): held upright, the
+ * robot stands in the room UNDER the words (their foot measured, as
+ * --zb-words-end), and the clients stand beside the way in rather than
+ * under it, so the robot keeps a good size. The light-over-dark blending is
+ * kept, with nothing left to cross.
  *
  * THE ROBOT'S BOX KEEPS THE WHEEL AND THE FINGER (owner, 2026-11-17: "when
  * we move or scroll inside the bounded box it shud not scroll up or down to
@@ -114,6 +120,33 @@ export function ZabrakuSlide({
   // `data-own-scroll`). A pinch-zoom (ctrl) was left to the browser. Off
   // since 2026-12-02 (OWN_SCROLL).
   const boxRef = useRef<HTMLDivElement>(null);
+
+  // Held upright, the robot stands under the words: their foot, on the
+  // slide, as --zb-words-end (as NewsMobile places its globe).
+  const sectionRef = useRef<HTMLElement>(null);
+  const wordsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sec = sectionRef.current;
+    const words = wordsRef.current;
+    if (!sec || !words) return;
+    const place = () => {
+      // The last of the words' own boxes — the column itself is the slide's
+      // full height.
+      const last = words.lastElementChild as HTMLElement | null;
+      const top = sec.getBoundingClientRect().top;
+      const end = last ? last.getBoundingClientRect().bottom - top : words.offsetHeight;
+      sec.style.setProperty("--zb-words-end", `${Math.round(end)}px`);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(sec);
+    ro.observe(words);
+    // Each of the words' boxes too: the column keeps its size as a logo or a
+    // font comes in and the words grow.
+    for (const c of Array.from(words.children)) ro.observe(c);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     const box = boxRef.current;
     if (!box || !OWN_SCROLL) return;
@@ -129,7 +162,7 @@ export function ZabrakuSlide({
     // its own, so the words' `difference` blending (below) can only meet what
     // is IN the slide — without this it met nothing, and white words on the
     // page's white came out invisible.
-    <section aria-label={item.name} data-side="logic" className="absolute inset-0 overflow-hidden portrait:bg-white">
+    <section ref={sectionRef} aria-label={item.name} data-side="logic" className="absolute inset-0 overflow-hidden portrait:bg-white">
       <h2 className="sr-only">{item.name}</h2>
       {/* The plate under it all, clear of the sections button above and the
           band below: the logo's yellow within its black. */}
@@ -139,7 +172,7 @@ export function ZabrakuSlide({
       <div
         ref={boxRef}
         data-own-scroll={OWN_SCROLL || undefined}
-        className={`absolute top-1/2 h-[75svh] w-[min(62vw,75svh)] -translate-y-1/2 touch-none ${PLATE_ART_RIGHT} portrait:bottom-[calc(7svh+3.5rem)] portrait:top-auto portrait:h-[52svh] portrait:w-[80vw] portrait:translate-y-0`}
+        className={`absolute top-1/2 h-[75svh] w-[min(62vw,75svh)] -translate-y-1/2 touch-none ${PLATE_ART_RIGHT} portrait:bottom-[calc(7svh+3.5rem)] portrait:top-[calc(var(--zb-words-end,48svh)+0.75rem)] portrait:h-auto portrait:w-[80vw] portrait:translate-y-0`}
       >
         {on && (
           <SplineScene
@@ -179,7 +212,7 @@ export function ZabrakuSlide({
           On a desktop screen (xl) an inch further in from the plate's edge
           (owner, 2026-10-26: "move all this a bit more like an inch for the
           desktop 16:9 22 inch screen" — ~96px at 1920). */}
-      <div className={`pointer-events-none absolute inset-y-0 ${PLATE_INSET} flex flex-col xl:left-[10vw] items-start justify-center gap-4 landscape:pb-[min(6svh,3rem)] portrait:justify-start portrait:pt-[calc(max(2vh,0.75rem)+var(--strip-h)+1.85rem)] [@media(max-height:45rem)]:gap-3`}>
+      <div ref={wordsRef} className={`pointer-events-none absolute inset-y-0 ${PLATE_INSET} flex flex-col xl:left-[10vw] items-start justify-center gap-4 landscape:pb-[min(6svh,3rem)] portrait:justify-start portrait:gap-3 portrait:pt-[calc(max(2vh,0.75rem)+var(--strip-h)+1.4rem)] [@media(max-height:45rem)]:gap-3`}>
         <p className={`${META} text-neutral-500 portrait:text-white/70 portrait:mix-blend-difference`}>{item.sector}</p>
         <span className="relative block aspect-[4/1] w-[min(36vw,26rem,55svh)] portrait:w-[58vw]">
           <Image src={item.mark ?? ""} alt="Zabraku" fill sizes="(orientation: portrait) 58vw, 36vw" className="object-contain object-left" />
@@ -198,6 +231,9 @@ export function ZabrakuSlide({
         <p className="font-helv max-w-[min(30rem,34vw)] text-[0.86rem] xl:max-w-[min(36rem,40vw)] leading-snug text-neutral-600 portrait:max-w-[calc(100vw-4.5rem)] portrait:text-white/[0.66] portrait:mix-blend-difference">
           {COMPANY_ABOUT.zabraku}
         </p>
+        {/* The way in, and the clients — under it on a wide screen, beside it
+            held upright (2026-12-02), so the robot under them keeps its size. */}
+        <div className="flex flex-col items-start gap-4 portrait:flex-row portrait:items-end portrait:gap-5 [@media(max-height:45rem)]:gap-3">
         <span className="pointer-events-auto">
           <PixelButton side="logic" href={item.report.href}>
             {item.report.label} <span aria-hidden>→</span>
@@ -208,7 +244,7 @@ export function ZabrakuSlide({
             one dark grey (scripts/prepare-zabraku-clients.mjs), each a way to
             its section on the Zabraku page. On a portrait screen they sit
             over the robot, so they go light with the words. */}
-        <div className="pointer-events-auto mt-[clamp(0.25rem,2vh,1.25rem)] flex flex-col gap-2 [@media(max-height:31.25rem)]:mt-0 [@media(max-height:31.25rem)]:gap-1">
+        <div className="pointer-events-auto mt-[clamp(0.25rem,2vh,1.25rem)] flex flex-col gap-2 portrait:mt-0 portrait:gap-1.5 [@media(max-height:31.25rem)]:mt-0 [@media(max-height:31.25rem)]:gap-1">
           <p className={`${META} text-neutral-500 portrait:text-white/70 portrait:mix-blend-difference`}>Clients</p>
           <ul className="flex items-center gap-[clamp(1rem,2.5vw,1.75rem)]">
             {CLIENTS.map((c) => (
@@ -220,7 +256,7 @@ export function ZabrakuSlide({
                   className="block rounded-md opacity-90 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-neutral-900/40 portrait:invert portrait:mix-blend-difference"
                 >
                   <span
-                    className="relative block h-[clamp(2.75rem,8vh,4.5rem)] [@media(max-height:31.25rem)]:h-9"
+                    className="relative block h-[clamp(2.75rem,8vh,4.5rem)] portrait:h-[clamp(2.25rem,5svh,3.25rem)] [@media(max-height:31.25rem)]:h-9"
                     style={{ aspectRatio: String(c.aspect) }}
                   >
                     <Image src={c.logo} alt="" fill sizes="10rem" className="object-contain" />
@@ -229,6 +265,7 @@ export function ZabrakuSlide({
               </li>
             ))}
           </ul>
+        </div>
         </div>
       </div>
     </section>

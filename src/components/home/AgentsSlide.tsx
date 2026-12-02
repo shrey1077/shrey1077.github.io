@@ -277,13 +277,16 @@ export function AgentsSlide({
 
   return (
     <section aria-label={title} data-side="creative" className="absolute inset-0 overflow-hidden">
-      <div className="slide-frame absolute inset-0 flex flex-col">
-        <div className="mb-3 flex shrink-0 items-end justify-between gap-4 [@media(max-height:31.25rem)]:sr-only">
-          <div>
+      <div className="slide-frame phone-top absolute inset-0 flex flex-col">
+        {/* Held upright on a phone (2026-12-02), the title by the sections
+            button and the tabs on a row of their own under it — beside it,
+            they broke the title in three. */}
+        <div className="mb-3 flex shrink-0 items-end justify-between gap-4 max-sm:portrait:flex-col max-sm:portrait:items-stretch max-sm:portrait:gap-2 [@media(max-height:31.25rem)]:sr-only">
+          <div className="menu-clear">
             <p className={META}>{meta}</p>
             <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">{title}</h2>
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex flex-col items-end gap-2 max-sm:portrait:items-start">
           {tabs}
           {/* The key — once open, and on the agents. */}
           <ul className={`flex flex-wrap items-center justify-end gap-x-4 gap-y-1 max-sm:hidden ${unlocked && !swap ? "" : "invisible"}`}>

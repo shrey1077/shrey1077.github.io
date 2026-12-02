@@ -35,7 +35,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
-import { BrainSequence } from "@/components/home/BrainSequence";
+import { BRAIN_FRAME_H, BRAIN_FRAME_W, BrainSequence } from "@/components/home/BrainSequence";
 import { LeftRightBrain } from "@/components/home/LeftRightBrain";
 import { CodeStream } from "@/components/home/CodeStream";
 import { Corner3DGrid } from "@/components/home/Corner3DGrid";
@@ -66,13 +66,39 @@ import { SITE } from "@/constants/site";
  *  a portrait tablet has exactly the phone's problem (the brain fitted to the
  *  width, a thumbnail in a tall screen). Landscape keeps the desktop scale. */
 const CENTER_SCALE = 0.70875; // 0.675 × 1.05
-const CENTER_SCALE_PHONE = 1.37025; // 1.305 × 1.05
+/** ⚠ 1.5 since 2026-12-02 (owner: "make the composition of each slide perfect
+ *  for mobile viewing"): 1.37 left the brain small in a tall screen, white
+ *  above and below it; only more of the splash at the sides crops. */
+const CENTER_SCALE_PHONE = 1.5; // 1.37025 (1.305 × 1.05) until 2026-12-02
 
 /** The brain sits a little high of dead centre (2026-08-17).
  *  ⚠ NOT free to change: LeftRightBrain, BrainTraces and the orb's placement
  *  all map frame points onto the stage through this, BRAIN_SHIFT_X and the
  *  centre scale. */
 const BRAIN_RISE = -34; // px
+
+/** ⚠ LIFTED since 2026-12-02 (owner: "move the brain up, so we have more space
+ *  on bottom for our info"). BRAIN_RISE is where it stood; on top of it:
+ *    · a WIDE screen lifts it towards the PORTFOLIO mark — as far as LIFT_GAP
+ *      under the mark, by LIFT_MAX of the height at most, never down. On a
+ *      16:10 laptop that is some 40px; on a 16:9 one the brain already stood
+ *      close under the mark, and stays;
+ *    · a screen held UPRIGHT (tallCompact) centres it between the headings
+ *      under the mark (Think / Imagine, LeftRightBrain — PHONE_WORDS below
+ *      the mark's foot) and the facts along the foot (BrainFooter, its height
+ *      reported back) — it stood well below that middle.
+ *  Worked out from the brain's INK — the highest and lowest rows of the
+ *  frames with anything drawn on them, splash included (INK_TOP, INK_BOTTOM;
+ *  read off the canvas at rest) — so the gap is the visible one. The rise is
+ *  handed on to LeftRightBrain, so the words and the lines go with it. */
+const INK_TOP = 76;
+const INK_BOTTOM = 634;
+const LIFT_GAP = 28;
+const LIFT_MAX = 0.06;
+/** On an upright screen, the mark's foot to the headings' foot, px. */
+const PHONE_WORDS = 30;
+/** BrainFooter's lift off the band (its bottom: 7% + 0.9rem), px. */
+const FOOT_LIFT = 14;
 
 /** …and a touch right, so the brain's own grey/colour division lands where
  *  the portrait orb's seam does.
@@ -204,6 +230,9 @@ export function HeroStage() {
   const onBrain = current === 1;
 
   const size = useStageSize(ref);
+  // The facts' height along the foot (BrainFooter), for the brain's place on
+  // an upright screen.
+  const [footH, setFootH] = useState(0);
 
   /* ⚠ THE FIRST STEP IN SQUARES TOO (owner, 2026-10-14: "need the pixel
      transition effect in between slide 1 and 2"). As the orb slide rides
@@ -279,6 +308,24 @@ export function HeroStage() {
   const stackTop = size
     ? Math.max(size.h * ORB_TOP, (markTopSmall - CAPTION_CLEAR - captionH - orbW / ORB_ASPECT) / 2)
     : 0;
+
+  // Where the brain stands (see BRAIN_RISE and the lift under it).
+  const brainRise = (() => {
+    if (!size || !markH) return BRAIN_RISE;
+    const { w, h } = size;
+    const k = (centreScale * Math.min(h, (w * BRAIN_FRAME_H) / BRAIN_FRAME_W)) / BRAIN_FRAME_H;
+    const markFootAtTop = h * MARK_TOP + markH;
+    if (tallCompact) {
+      if (!footH) return BRAIN_RISE;
+      const wordsFoot = markFootAtTop + PHONE_WORDS;
+      const footTop = h * (1 - BAND_H) - FOOT_LIFT - footH;
+      const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k;
+      return Math.round(BRAIN_RISE + Math.min(0, (wordsFoot + footTop) / 2 - inkMid));
+    }
+    const inkTop = h / 2 + BRAIN_RISE + (INK_TOP - BRAIN_FRAME_H / 2) * k;
+    const lift = Math.max(0, Math.min(h * LIFT_MAX, inkTop - (markFootAtTop + LIFT_GAP)));
+    return Math.round(BRAIN_RISE - lift);
+  })();
 
   // The mark rides the camera from the foot (half size) to the top (full).
   // ⚠ Its drop is a motion value, not a closure, so a resize reaches it.
@@ -357,7 +404,7 @@ export function HeroStage() {
             ⚠ ALSO before the footage: its LINES carry no z-index, so the brain
             paints over them and they leave from behind it; its TEXT is z-30,
             over everything. See LeftRightBrain. */}
-        <LeftRightBrain brain={{ scale: centreScale, shiftX: BRAIN_SHIFT_X, rise: BRAIN_RISE }} />
+        <LeftRightBrain brain={{ scale: centreScale, shiftX: BRAIN_SHIFT_X, rise: brainRise }} />
 
         {/* The footage — settles in on mount. */}
         <motion.div
@@ -367,7 +414,7 @@ export function HeroStage() {
             opacity: 1,
             scale: centreScale,
             x: BRAIN_SHIFT_X,
-            y: BRAIN_RISE,
+            y: brainRise,
             originX: 0.5,
             originY: 0.5,
           }}
@@ -383,7 +430,7 @@ export function HeroStage() {
             taking turns (owner, 2026-10-15: "below brain artwork, remove
             sections …"). The section pins that stood here (BrainPins) are
             unlinked — the band is the way into either side now. */}
-        <BrainFooter active={onBrain} />
+        <BrainFooter active={onBrain} onHeight={setFootH} />
 
         {/* The facts' tab stood here, under the brain, until 2026-10-11: it
             is part of the fixed band now (FootBand, FactsTab). */}
@@ -407,9 +454,18 @@ export function HeroStage() {
           pointerEvents: onOrb ? "auto" : "none",
         }}
       >
+        {/* ⚠ Held upright (tallCompact), SPREAD EVENLY since 2026-12-02 (owner:
+            "spread out the content evenly"): the name, the orb and the
+            buttons stand with equal room above, between and under them, down
+            to the mark at the foot — they were one block in the middle,
+            empty above and below. */}
         <div
           className="absolute inset-x-0 flex flex-col items-center"
-          style={{ top: size ? stackTop : `${ORB_TOP * 100}%` }}
+          style={
+            tallCompact && size
+              ? { top: 0, height: Math.max(0, markTopSmall - CAPTION_CLEAR), justifyContent: "space-evenly" }
+              : { top: size ? stackTop : `${ORB_TOP * 100}%` }
+          }
         >
           {/* Shrey Singh / Designer, over the orb, the two lines centred
               (owner, 2026-10-05).

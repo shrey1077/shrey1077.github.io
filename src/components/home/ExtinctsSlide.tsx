@@ -346,7 +346,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
       <div
         className={`slide-frame absolute inset-0 grid gap-3 ${
           POSTER
-            ? "[grid-template-areas:'p'_'r'_'b'] grid-rows-[minmax(0,1fr)_auto_auto] landscape:[grid-template-areas:'p_r'_'p_b']"
+            ? "[grid-template-areas:'p'_'r'_'b'] grid-rows-[minmax(0,1fr)_auto_auto] portrait:[container-type:inline-size] landscape:[grid-template-areas:'p_r'_'p_b']"
             : `[grid-template-areas:'t'_'.'_'r'_'b'] grid-rows-[auto_minmax(0,1fr)_auto_auto] ${KEY_ART ? "landscape:!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+max((100svh-max(2vh,0.75rem)-var(--strip-h,3.75rem))*0.095,5.35vw)+0.75rem)] landscape:[grid-template-areas:'._r'_'._b']" : "landscape:[grid-template-areas:'t_r'_'._b']"}`
         } grid-cols-[minmax(0,1fr)] landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,30%)] landscape:grid-rows-[minmax(0,1fr)_auto] landscape:gap-y-4 [@media(max-height:31.25rem)]:landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,46%)] [@media(max-height:31.25rem)]:landscape:gap-y-2`}
       >
@@ -400,7 +400,13 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
         {/* The three reports — one height for all, by their own shapes, as
             large as the cell allows (a container query) — standing on the
             buttons, so the two read as one. */}
-        <ul className="flex min-h-0 items-end justify-end gap-3 [--labels:2.6rem] [container-type:size] [grid-area:r] portrait:h-[min(24svh,15rem)] sm:gap-4 [@media(max-height:31.25rem)]:[--labels:0rem]">
+        <ul
+          className={`flex min-h-0 items-end justify-end gap-3 [--labels:2.6rem] [container-type:size] [grid-area:r] ${POSTER ? "portrait:h-[min(24svh,15rem,calc((100cqw-2.25rem)/var(--covers-wide)+var(--labels)))]" : "portrait:h-[min(24svh,15rem)]"} sm:gap-4 [@media(max-height:31.25rem)]:[--labels:0rem]`}
+          // Held upright under the poster, no taller than the covers need — the
+          // three fill the width before the height, and the room they left over
+          // is the poster's since 2026-12-02 (the frame is the container).
+          style={{ "--covers-wide": COVERS_WIDE.toFixed(3) } as React.CSSProperties}
+        >
           {EXTINCTS_REPORTS.map((r, i) => {
             const cover = (EXTINCTS_REPORT_PAGES[r.id] ?? [])[0];
             if (!cover) return null;
@@ -430,7 +436,9 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
                       On a short screen (a phone on its side) the covers are too
                       small for words; the button still names its report. */}
                   <span className="block w-0 min-w-full text-center [@media(max-height:31.25rem)]:hidden">
-                    <span className={`${META} block`} style={{ color: RED_ON_DARK }}>
+                    {/* One line, centred under its cover even where the cover is the
+                        narrower (a small phone, 2026-12-02): it wrapped there. */}
+                    <span className={`${META} flex justify-center whitespace-nowrap`} style={{ color: RED_ON_DARK }}>
                       Report {pad(i + 1)}
                     </span>
                     <span className="font-graff block truncate text-[0.72rem] font-bold leading-tight text-white sm:text-[0.82rem]">

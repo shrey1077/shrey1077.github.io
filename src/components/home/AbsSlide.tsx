@@ -410,7 +410,7 @@ export function AbsSlide({ item, active, live = active, soon = live, reduceMotio
       <h2 className="sr-only">{item.name} — with Luzid and Kartpipe</h2>
       {/* The frame down to the band: the logos' column, its foot at the
           band; the wall, with the way in under it. */}
-      <div className="slide-frame is-logic absolute inset-0 flex items-stretch gap-[clamp(0.75rem,2.6vw,2.75rem)] !pb-[calc(7svh+0.75rem)] portrait:flex-col">
+      <div className="slide-frame is-logic phone-top absolute inset-0 flex items-stretch gap-[clamp(0.75rem,2.6vw,2.75rem)] !pb-[calc(7svh+0.75rem)] portrait:flex-col">
         <div
           role="tablist"
           aria-label="Brands"
@@ -436,7 +436,7 @@ export function AbsSlide({ item, active, live = active, soon = live, reduceMotio
             </ul>
           </div>
           {/* The two brands built there, bottom left, on the band. */}
-          <div className="flex flex-col gap-2 portrait:items-end">
+          <div className="flex flex-col gap-2 portrait:items-end max-sm:portrait:mr-7">
             <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>Built at ABS</p>
             <div className="flex items-center gap-[clamp(0.25rem,1vw,0.75rem)]">
               {built.map((b) => (
