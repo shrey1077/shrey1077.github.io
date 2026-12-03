@@ -472,6 +472,13 @@ html:has(.type-home) body {
   50%  { --spot-x: 78%; --spot-y: 60%; }
   100% { --spot-x: 22%; --spot-y: 52%; }
 }
+/* The Azoth slide held upright (2026-12-03): the ridge stands on end near the
+ * right edge, so the walk goes up and down it. */
+@keyframes azoth-hero-drift-v {
+  0%   { --spot-x: 70%; --spot-y: 24%; }
+  50%  { --spot-x: 64%; --spot-y: 76%; }
+  100% { --spot-x: 70%; --spot-y: 24%; }
+}
 @property --spot-x { syntax: "<length-percentage>"; inherits: true; initial-value: -9999px; }
 @property --spot-y { syntax: "<length-percentage>"; inherits: true; initial-value: -9999px; }
 
@@ -484,11 +491,13 @@ html:has(.type-home) body {
 .azoth-hero-fade   { animation-name: azoth-hero-fade;   animation-duration: 1s; }
 .azoth-hero-zoom   { animation: azoth-hero-zoom 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .azoth-hero-drift  { animation: azoth-hero-drift 14s ease-in-out infinite; }
+.azoth-hero-drift-v { animation: azoth-hero-drift-v 14s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .azoth-hero-anim,
   .azoth-hero-zoom,
-  .azoth-hero-drift {
+  .azoth-hero-drift,
+  .azoth-hero-drift-v {
     animation: none;
     opacity: 1;
   }

@@ -45,6 +45,21 @@
  * hero's own "Explore" pill where the slide has its button. The big headline
  * behind the rock and the strip of details went from the page with it; the
  * page's h1 is kept, unseen. HeroStrip is kept, unused.
+ * ⚠ THE SLIDE HELD UPRIGHT STANDS THE RIDGE ON END since 2026-12-03 (owner:
+ * "for the azoth slide on mobile, the rocky artwork and its flowery version
+ * overlap will be vertical ie top to bottom and a closer to the right edge,
+ * leaving space for our info on left, with text on side 'drag here' in very
+ * light gray color, the mushrooms will align vertically as well (… they wont
+ * rotate 90degrees with the rocky artworks, and make their bottom edges
+ * fading, so the mushrooms dont look out of place)"). Both exposures turn
+ * together (RIDGE_TURN — the ridge's own 15° lean, measured off its pixels,
+ * taken to the vertical), its top towards the words on the left, near the
+ * right edge, its two cut ends faded into the black; the mushrooms keep their
+ * places on it but stand upright, smaller, their feet fading into the rock;
+ * the spotlight is smaller and its touch drift walks up and down the ridge;
+ * the family stands two by two over the button; and a faint
+ * "Drag here" runs up the ridge's side. The Azoth page, and every wide
+ * screen, are as they were.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -87,6 +102,32 @@ const PAGE_NAME = "right-5 bottom-[calc(clamp(1.5rem,5vh,3rem)+3rem+0.9rem)] sm:
 
 /** Spotlight radius in px. */
 const SPOTLIGHT_R = 260;
+
+/** THE RIDGE ON END (the slide held upright; see the head). Its turn, deg —
+ *  its pixels' principal axis leans 15° up to the right, so 75° back stands
+ *  it straight; the frame's width before the turn, svh, so the ridge runs the
+ *  slide's height; and where its middle stands, % of the slide. RIDGE_MID is
+ *  the ridge's middle (626, 455 of 1280 × 724) from the frame's centre once
+ *  turned, image px. */
+const RIDGE_TURN = -75;
+const RIDGE_W = 94;
+const RIDGE_AT = { x: 80, y: 53 };
+const RIDGE_MID = { x: 86.2, y: 37.6 };
+const RIDGE_FRAME: React.CSSProperties = {
+  position: "absolute",
+  width: `${RIDGE_W}svh`,
+  aspectRatio: "1280 / 724",
+  left: `calc(${RIDGE_AT.x}% - ${((RIDGE_MID.x * RIDGE_W) / 1280).toFixed(2)}svh)`,
+  top: `calc(${RIDGE_AT.y}% - ${((RIDGE_MID.y * RIDGE_W) / 1280).toFixed(2)}svh)`,
+  transform: `translate(-50%, -50%) rotate(${RIDGE_TURN}deg)`,
+};
+/** Its two ends, cut at the picture's edges, fade into the black. */
+const RIDGE_ENDS = "linear-gradient(to bottom, transparent 1%, #000 15%, #000 83%, transparent 97%)";
+/** On end, the mushrooms at this share of their size, their feet fading. */
+const MUSH_UPRIGHT = 0.72;
+const MUSH_FADE = { from: 60, to: 97 };
+/** …and the spotlight smaller, for a phone's width. */
+const SPOTLIGHT_R_UPRIGHT = 170;
 /** Pointer easing per frame — lower is laggier, 0.1 matches the original. */
 const EASE = 0.1;
 
@@ -96,6 +137,37 @@ const EASE = 0.1;
  *  on the ridge however the viewport crops the scene. */
 const ART_FRAME =
   "absolute left-1/2 top-1/2 aspect-[16/9] w-[max(100%,calc(100svh*16/9))] -translate-x-1/2 -translate-y-1/2";
+
+/** Its foot fading, on end: its own fade where it has one (the cordyceps),
+ *  else MUSH_FADE — the lower part only, so a low, wide one (the turkey tail)
+ *  keeps its body. */
+function uprightFade(fade: { from: number; to: number }): React.CSSProperties {
+  const m = `linear-gradient(to bottom, #000 ${fade.from}%, transparent ${fade.to}%)`;
+  return { maskImage: m, WebkitMaskImage: m };
+}
+
+/** A species on the ridge stood on end: by its foot where it stands on the
+ *  picture, but turned back upright about that foot, and smaller. */
+function footStyleUpright(s: AzothSpecies): React.CSSProperties {
+  return {
+    left: `${s.at.x}%`,
+    top: `${s.at.y}%`,
+    width: `${s.at.w * MUSH_UPRIGHT}%`,
+    transform: `translate(-50%, -100%) rotate(${-RIDGE_TURN}deg)`,
+    transformOrigin: "50% 100%",
+  };
+}
+
+/** The scene's layers on the ridge stood on end — the turned frame inside
+ *  a box that fades its two ends — or, everywhere else, as they are. */
+function Ridge({ upright, children }: { upright: boolean; children: React.ReactNode }) {
+  if (!upright) return <>{children}</>;
+  return (
+    <div className="absolute inset-0" style={{ maskImage: RIDGE_ENDS, WebkitMaskImage: RIDGE_ENDS }}>
+      <div style={RIDGE_FRAME}>{children}</div>
+    </div>
+  );
+}
 
 /** A species placed by its foot on the ridge. */
 function footStyle(s: AzothSpecies, portrait: boolean): React.CSSProperties {
@@ -216,6 +288,9 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
   const [fingered, setFingered] = useState(false);
   // Upright below `lg` the scene crops to its middle strip; see atPortrait.
   const portrait = useMediaQuery("(max-width: 1023px) and (orientation: portrait)");
+  // The slide held upright stands the ridge on end (see the head).
+  const upright = slide && portrait;
+  const spotR = upright ? SPOTLIGHT_R_UPRIGHT : SPOTLIGHT_R;
   // Which species the strip shows. React state is fine here: it changes on
   // enter/leave, not per frame.
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -247,7 +322,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
     // the spot then parked off-centre (seen only with reduced motion; the
     // touch drift sets its own).
     if (reduceMotion || (isTouch && !fingered)) {
-      el.style.setProperty("--spot-x", `${el.offsetWidth / 2}px`);
+      el.style.setProperty("--spot-x", `${el.offsetWidth * (upright ? 0.68 : 0.5)}px`);
       el.style.setProperty("--spot-y", `${el.offsetHeight * 0.55}px`);
       if (reduceMotion) return;
       // A FINGER FINDS THEM TOO (owner, 2026-10-17: "allow user to drag on
@@ -303,7 +378,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
       const now = performance.now();
       for (const [id, node, q] of rects) {
         const d = Math.hypot(q.left + q.width / 2 - r.left - smooth.current.x, q.top + q.height * 0.6 - r.top - smooth.current.y);
-        const t = Math.max(0, Math.min(1, (d - SPOTLIGHT_R * 0.35) / (SPOTLIGHT_R * 0.45)));
+        const t = Math.max(0, Math.min(1, (d - spotR * 0.35) / (spotR * 0.45)));
         const lit = 1 - t * t * (3 - 2 * t);
         if (lit > 0.9 || activeRef.current === id) foundAt.current.set(id, now);
         const since = now - (foundAt.current.get(id) ?? -Infinity);
@@ -340,9 +415,9 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
       window.removeEventListener("touchmove", onTouch);
       if (raf.current) cancelAnimationFrame(raf.current);
     };
-  }, [isTouch, reduceMotion, fingered, live]);
+  }, [isTouch, reduceMotion, fingered, live, upright, spotR]);
 
-  const mask = `radial-gradient(circle ${SPOTLIGHT_R}px at var(--spot-x, -9999px) var(--spot-y, -9999px), #000 0%, #000 40%, rgba(0,0,0,0.75) 60%, rgba(0,0,0,0.4) 75%, rgba(0,0,0,0.12) 88%, transparent 100%)`;
+  const mask = `radial-gradient(circle ${spotR}px at var(--spot-x, -9999px) var(--spot-y, -9999px), #000 0%, #000 40%, rgba(0,0,0,0.75) 60%, rgba(0,0,0,0.4) 75%, rgba(0,0,0,0.12) 88%, transparent 100%)`;
 
   return (
     <section
@@ -368,21 +443,25 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
           its own copy the same way, so inside the spotlight it reads through
           the flowering ridge too. */}
       <div className="azoth-hero-zoom absolute inset-0 z-10">
-        <Image src={AZOTH_HERO.base} alt={`Azoth Biotech — the landscape behind “${AZOTH_HERO.headline}”`} fill priority={priority} sizes="100vw" className="object-cover" />
         {/* The page's h1, unseen — the lockup above says it. */}
         {!slide && <h1 className="sr-only">Azoth Biotech — {AZOTH_HERO.headline}</h1>}
-        <Image src={AZOTH_HERO.baseCut} alt="" fill priority={priority} sizes="100vw" className="object-cover" />
+        <Ridge upright={upright}>
+          <Image src={AZOTH_HERO.base} alt={`Azoth Biotech — the landscape behind “${AZOTH_HERO.headline}”`} fill priority={priority} sizes={upright ? "100svh" : "100vw"} className="object-cover" />
+          <Image src={AZOTH_HERO.baseCut} alt="" fill priority={priority} sizes={upright ? "100svh" : "100vw"} className="object-cover" />
+        </Ridge>
       </div>
 
       {/* The spotlit exposure, revealed through the cursor mask. Its headline
           is a visual copy only — the page h1 is the one in the base layer. */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-0 z-30 ${isTouch && !fingered && !reduceMotion ? "azoth-hero-drift" : ""}`}
+        className={`pointer-events-none absolute inset-0 z-30 ${isTouch && !fingered && !reduceMotion ? (upright ? "azoth-hero-drift-v" : "azoth-hero-drift") : ""}`}
         style={{ maskImage: mask, WebkitMaskImage: mask }}
       >
-        <Image src={AZOTH_HERO.reveal} alt="" fill priority={priority} sizes="100vw" className="object-cover" />
-        <Image src={AZOTH_HERO.revealCut} alt="" fill priority={priority} sizes="100vw" className="object-cover" />
+        <Ridge upright={upright}>
+          <Image src={AZOTH_HERO.reveal} alt="" fill priority={priority} sizes={upright ? "100svh" : "100vw"} className="object-cover" />
+          <Image src={AZOTH_HERO.revealCut} alt="" fill priority={priority} sizes={upright ? "100svh" : "100vw"} className="object-cover" />
+        </Ridge>
       </div>
 
       {/* The four species, standing on the flowering ridge — found by the
@@ -396,7 +475,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
           for five seconds (foundAt). On touch, and with
           reduced motion, they simply stand. */}
       <div className="pointer-events-none absolute inset-0 z-40 overflow-hidden">
-        <div className={ART_FRAME}>
+        <div className={upright ? "" : ART_FRAME} style={upright ? RIDGE_FRAME : undefined}>
           {AZOTH_SPECIES.map((s) => (
             <div
               key={s.id}
@@ -407,9 +486,10 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
               data-mushroom={s.id}
               className="absolute aspect-square"
               style={{
-                ...footStyle(s, portrait),
+                ...(upright ? footStyleUpright(s) : footStyle(s, portrait)),
                 opacity: (isTouch && !fingered) || (reduceMotion && hydrated) ? 1 : 0,
-                ...(s.fade && {
+                ...(upright && uprightFade(s.fade ?? MUSH_FADE)),
+                ...(!upright && s.fade && {
                   maskImage: `linear-gradient(to bottom, #000 ${s.fade.from}%, transparent ${s.fade.to}%)`,
                   WebkitMaskImage: `linear-gradient(to bottom, #000 ${s.fade.from}%, transparent ${s.fade.to}%)`,
                 }),
@@ -425,7 +505,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
           layer takes no pointer events. Hover (or focus, or tap on touch)
           sets the species the strip shows. */}
       <div className="pointer-events-none absolute inset-0 z-[45] overflow-hidden">
-        <div className={ART_FRAME}>
+        <div className={upright ? "" : ART_FRAME} style={upright ? RIDGE_FRAME : undefined}>
           {AZOTH_SPECIES.map((s) => (
             <button
               key={s.id}
@@ -433,7 +513,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
               aria-label={s.name}
               aria-pressed={active?.id === s.id}
               className="pointer-events-auto absolute aspect-square cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-              style={footStyle(s, portrait)}
+              style={upright ? footStyleUpright(s) : footStyle(s, portrait)}
               onPointerEnter={() => setActiveId(s.id)}
               onPointerLeave={() => setActiveId((id) => (id === s.id ? null : id))}
               onFocus={() => setActiveId(s.id)}
@@ -467,7 +547,11 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
           {/* On the slide, the company in a paragraph (owner, 2026-10-20 —
               COMPANY_ABOUT), the lockup's width or a little more. */}
           {slide && (
-            <p className="font-helv mt-[clamp(0.6rem,2vh,1.1rem)] w-[max(100%,min(21rem,calc(100vw-2rem)))] text-[0.84rem] leading-snug text-white/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] [@media(max-height:31.25rem)]:text-[0.72rem]">
+            <p
+              className={`font-helv mt-[clamp(0.6rem,2vh,1.1rem)] ${
+                upright ? "w-[max(100%,44vw)] text-[0.8rem]" : "w-[max(100%,min(21rem,calc(100vw-2rem)))] text-[0.84rem]"
+              } leading-snug text-white/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] [@media(max-height:31.25rem)]:text-[0.72rem]`}
+            >
               {COMPANY_ABOUT["azoth-biotech"]}
             </p>
           )}
@@ -483,7 +567,11 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
         <ul
           aria-label="Brands under Azoth Biotech"
           className={`azoth-hero-anim azoth-hero-fade pointer-events-none absolute z-[50] flex items-end gap-[clamp(0.9rem,2.4vw,2.25rem)] [--row:clamp(1.3rem,2.9vw,2.6rem)] [@media(max-height:31.25rem)]:[--row:1.05rem] ${
-            slide ? "bottom-[calc(7svh+1rem)] left-4 sm:left-8 lg:left-[5vw] portrait:bottom-[calc(7svh+0.75rem+2.75rem+1rem)]" : PAGE_FOOT_LEFT
+            upright
+              ? "bottom-[calc(7svh+0.75rem+2.75rem+1rem)] left-4 max-w-[42vw] flex-wrap gap-y-3 sm:left-8"
+              : slide
+                ? "bottom-[calc(7svh+1rem)] left-4 sm:left-8 lg:left-[5vw] portrait:bottom-[calc(7svh+0.75rem+2.75rem+1rem)]"
+                : PAGE_FOOT_LEFT
           }`}
         >
           {SLIDE_BRANDS.map((b) => (
@@ -492,6 +580,21 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
             </li>
           ))}
         </ul>
+      )}
+
+      {/* The ridge on end: a faint "Drag here" up its side, just clear of it
+          at its middle (13.5svh in from its axis), where a finger finds the mushrooms
+          (owner, 2026-12-03: "text on side 'drag here' in very light gray"). */}
+      {upright && (
+        <p
+          aria-hidden
+          className="font-graff pointer-events-none absolute z-[50] flex -translate-y-1/2 flex-col items-center gap-2 text-[0.6rem] uppercase leading-none tracking-[0.3em] text-neutral-200/45"
+          style={{ left: `calc(${RIDGE_AT.x}% - 13.5svh - 1.75rem)`, top: `${RIDGE_AT.y}%` }}
+        >
+          <span className="text-[1.3em] tracking-normal">↑</span>
+          <span className="rotate-180 [writing-mode:vertical-rl]">Drag here</span>
+          <span className="text-[1.3em] tracking-normal">↓</span>
+        </p>
       )}
 
       {/* On the page, where the slide has its button: the way down to the
