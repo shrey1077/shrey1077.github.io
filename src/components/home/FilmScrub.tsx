@@ -16,7 +16,10 @@
  *
  * `fit`: "cover" fills the box with the whole frame, cropped about `focus`
  * (x, y: 0 … 1 — where the crop keeps); "right" shows the frame's right part,
- * from `rightFrom` of its width, whole in the box, against its right edge.
+ * from `rightFrom` of its width, whole in the box, against its right edge —
+ * or, given `rightKeep`, as tall as the box, from its top, its left cut away
+ * where the box is too narrow for it, but never past `rightKeep` of its
+ * width (where its ink starts); narrower than that, it shrinks to fit.
  * The frames wait for the slide to be near, the first one first.
  */
 
@@ -52,19 +55,24 @@ export function FilmScrub({
   span = "full",
   focus = { x: 0.5, y: 0.5 },
   rightFrom = 0.4,
+  rightKeep,
   className = "",
 }: {
   cut: FilmCut;
   live: boolean;
   reduceMotion: boolean;
   fit: "cover" | "right";
-  /** Where across the slide the pointer scrubs: all of it; its right half
-   *  (left of that, the first frame); or out and back — the left edge the
-   *  first frame, the middle the last, the right edge the first again
-   *  (TataTurn, 2026-12-02). */
+  /** Where across the slide the pointer scrubs: all of it (the left edge the
+   *  first frame, the right edge the last); its right half (left of that,
+   *  the first frame); or out and back — the left edge the first frame, the
+   *  middle the last, the right edge the first again (TataTurn from
+   *  2026-12-02 to 2026-12-05; unused since). */
   span?: "full" | "right-half" | "out-and-back";
   focus?: { x: number; y: number };
   rightFrom?: number;
+  /** With fit "right": fill the box's height, cutting the part's left as far
+   *  as this share of its width before shrinking (TataTurn on a phone). */
+  rightKeep?: number;
   className?: string;
 }) {
   const { dir, frames: FRAMES, w: SRC_W, h: SRC_H } = cut;
@@ -103,11 +111,14 @@ export function FilmScrub({
     } else {
       const sx = SRC_W * rightFrom;
       const sw = SRC_W - sx;
-      const s = Math.min(w / sw, h / SRC_H);
+      const fill = rightKeep !== undefined;
+      const s = fill ? Math.min(h / SRC_H, w / (sw * (1 - rightKeep))) : Math.min(w / sw, h / SRC_H);
       const dw = sw * s;
       const dh = SRC_H * s;
       const scale = img.naturalWidth / SRC_W;
-      ctx.drawImage(img, sx * scale, 0, sw * scale, SRC_H * scale, w - dw, (h - dh) / 2, dw, dh);
+      // Against the right edge. Filling, a part wider than the box loses its
+      // left (the canvas clips it), and it stands at the box's top.
+      ctx.drawImage(img, sx * scale, 0, sw * scale, SRC_H * scale, w - dw, fill ? 0 : (h - dh) / 2, dw, dh);
     }
     drawn.current = k;
   };
@@ -130,7 +141,7 @@ export function FilmScrub({
     ro.observe(c);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- draw reads refs
-  }, [fit, focus.x, focus.y]);
+  }, [fit, focus.x, focus.y, rightKeep]);
 
   // The frames: when near, the first, then the rest in order.
   useEffect(() => {

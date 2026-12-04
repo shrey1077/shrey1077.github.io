@@ -219,7 +219,7 @@ function FilmWrap({
   const filmRef = useRef<HTMLVideoElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const pool = useRef<Painted[]>([]);
-  const [box, setBox] = useState({ w: 0, h: 0, head: 0, mark: 0, strip: 0, ground: 0, spare: 0, tall: false });
+  const [box, setBox] = useState({ w: 0, h: 0, head: 0, mark: 0, strip: 0, ground: 0, spare: 0, tall: false, phone: false, left: 0, frameW: 0, rem: 16 });
   const [wrap, setWrap] = useState<Wrap | null>(null);
   const [frame, setFrame] = useState(0);
   // The type: read off the probe (the slide's own CSS), measured on a canvas.
@@ -240,6 +240,7 @@ function FilmWrap({
       // may run out past the box into it.
       const frame = el.offsetParent as HTMLElement | null;
       const frameRight = frame ? frame.clientWidth - (parseFloat(getComputedStyle(frame).paddingRight) || 0) : 0;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       setBox({
         w: el.clientWidth,
         h: el.clientHeight,
@@ -248,10 +249,16 @@ function FilmWrap({
         // foot above this box's top: the slide frame clears the strip by 0.6rem
         // (globals.css, .slide-frame).
         mark: (headRef.current?.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0,
-        strip: 0.6 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16),
+        strip: 0.6 * rem,
         ground: g ? g.offsetTop - el.offsetTop : el.clientHeight,
         spare: frame ? frameRight - el.offsetLeft : el.clientWidth,
         tall: window.matchMedia("(orientation: portrait)").matches,
+        // A phone held upright (globals.css's phone-upright rule): the
+        // artwork there runs out past this box to the slide's edges.
+        phone: window.matchMedia("(max-width: 639.98px) and (orientation: portrait)").matches,
+        left: el.offsetLeft,
+        frameW: frame ? frame.clientWidth : el.clientWidth,
+        rem,
       });
       const cs = probeRef.current && getComputedStyle(probeRef.current);
       if (cs) {
@@ -508,16 +515,33 @@ function FilmWrap({
           the words (owner, 2026-10-17: "bring tata iis logo in center of upper
           tabs and lower text"); on a tall one the artwork fills that room, so
           it keeps the top. */}
+      {/* (On a phone held upright the artwork starts just under the
+          wordmark — owner, 2026-12-05 — so the gap under it is small there.) */}
       <div
         ref={headRef}
-        className="absolute inset-x-0 top-0 pb-[clamp(0.75rem,4.5vh,2.75rem)]"
+        className="absolute inset-x-0 top-0 pb-[clamp(0.75rem,4.5vh,2.75rem)] max-sm:portrait:pb-2"
         style={!box.tall && ready ? { top: Math.max(0, (box.ground - ready.reach - box.strip) / 2 - box.mark / 2) } : undefined}
       >
         {head}
       </div>
-      {/* A tall screen's artwork, between the wordmark and the words. */}
+      {/* A tall screen's artwork, between the wordmark and the words. On a
+          phone held upright (owner, 2026-12-05: "bigger artwork … just under
+          this logo, till the start of the text") it runs from the slide's
+          left edge to 1rem short of its right — wider than the words, whose
+          frame keeps 2.75rem on the right — and the student fills its height
+          (TataTurn's "student" fit), so it reaches from the wordmark to the
+          words. */}
       {middle && box.tall && ready && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0" style={{ top: box.head, height: Math.max(0, box.ground - ready.reach - box.head - 12) }}>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute"
+          style={{
+            top: box.head,
+            height: Math.max(0, box.ground - ready.reach - box.head - (box.phone ? 8 : 12)),
+            left: box.phone ? -box.left : 0,
+            width: box.phone ? Math.max(0, box.frameW - box.rem) : "100%",
+          }}
+        >
           {middle}
         </div>
       )}
@@ -615,8 +639,9 @@ function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: bool
   return (
     <>
       {/* The ground. On a wide screen: the student turning to the camera,
-          the whole slide, scrubbed by the pointer across it, out and back
-          (TataTurn; owner, 2026-10-16, and 2026-12-02) — it took the place of
+          the whole slide, scrubbed by the pointer across it, left to right
+          (TataTurn; owner, 2026-10-16; out and back from 2026-12-02 until
+          2026-12-05) — it took the place of
           the grid wash and the hero artwork, both of which its frames carry.
           On a tall screen: the grid wash, and the turn between the wordmark
           and the words (FilmWrap's `middle`). "Explore more / Hover here"
@@ -654,15 +679,21 @@ function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: bool
             middle={
               <>
                 <TataTurn live={live && tall} reduceMotion={reduceMotion} fit="student" className="absolute inset-0 mix-blend-multiply" />
-                <span className="pointer-events-auto absolute bottom-0 left-0">
+                {/* On a phone the artwork's box runs out to the slide's edge;
+                    the button keeps the frame's margin (1rem there). */}
+                <span className="pointer-events-auto absolute bottom-0 left-0 max-sm:portrait:left-4">
                   <PixelButton side="logic" href={href}>
                     {item.report.label} <span aria-hidden>→</span>
                   </PixelButton>
                 </span>
               </>
             }
+            /* On a phone held upright the wordmark is 70% of the screen's
+               width, centred on it — 15% either side (owner, 2026-12-05); its
+               margin counts from the frame's left padding there (1rem,
+               globals.css's .slide-frame.is-logic). */
             head={
-              <span className="relative block aspect-[1020/257] w-[min(100%,24rem,calc(13vh*1020/257))] portrait:w-[min(100%,18rem,calc(10vh*1020/257))]">
+              <span className="relative block aspect-[1020/257] w-[min(100%,24rem,calc(13vh*1020/257))] portrait:w-[min(100%,18rem,calc(10vh*1020/257))] max-sm:portrait:!w-[70vw] max-sm:portrait:ml-[calc(15vw-1rem)]">
                 <Image src={WORDMARK} alt="TATA IIS — Tata Indian Institute of Skills" fill sizes="24rem" className="object-contain object-left" />
               </span>
             }
