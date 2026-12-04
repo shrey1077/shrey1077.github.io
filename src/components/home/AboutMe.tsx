@@ -1,6 +1,10 @@
 "use client";
 
 /**
+ * Since 2026-12-05 the first slide shows the account's first paragraph under
+ * the photo, with "…Read more" opening the pop-up (AboutIntro); the button
+ * (AboutMe) is kept, unused.
+ *
  * AboutMe — the "About me" button on the first slide, and the pop-up it
  * opens (owner, 2026-10-16: "Love this for a About me Button at 1st slide
  * that opens into a popup on click", sharing their own account of
@@ -123,6 +127,37 @@ function AboutDialog({ open, onClose, reduceMotion }: { open: boolean; onClose: 
       </div>
     </div>,
     document.body,
+  );
+}
+
+/**
+ * AboutIntro — the first paragraph of the account, under the photo on the
+ * first slide, and "…Read more" after it, which opens the same pop-up with
+ * all of it (owner, 2026-12-05: "write the about me on first page under the
+ * picture … Keep only first par with "...Read more" to reveal full text on
+ * the popup"). It took the place of the About me button (AboutMe, below —
+ * kept, unused since).
+ */
+export function AboutIntro({ className = "" }: { className?: string }) {
+  const reduceMotion = useReducedMotion() ?? false;
+  const [open, setOpen] = useState(false);
+  const [ever, setEver] = useState(false);
+  if (open && !ever) setEver(true);
+  return (
+    <>
+      <p data-about-intro className={`pointer-events-auto text-center leading-relaxed text-neutral-600 ${className}`}>
+        {STORY[0]}{" "}
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+          className="whitespace-nowrap font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-[3px] transition-colors hover:decoration-neutral-900 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+        >
+          …Read more
+        </button>
+      </p>
+      {ever && <AboutDialog open={open} onClose={() => setOpen(false)} reduceMotion={reduceMotion} />}
+    </>
   );
 }
 

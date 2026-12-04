@@ -39,7 +39,7 @@ import { BRAIN_FRAME_H, BRAIN_FRAME_W, BrainSequence } from "@/components/home/B
 import { LeftRightBrain } from "@/components/home/LeftRightBrain";
 import { CodeStream } from "@/components/home/CodeStream";
 import { Corner3DGrid } from "@/components/home/Corner3DGrid";
-import { ORB_SRC, ORB_SRC_PHONE, PortraitOrb } from "@/components/home/PortraitOrb";
+import { DISC_CX, ORB_SRC, ORB_SRC_PHONE, PortraitOrb, RING_FOOT, RING_TOP, RING_W } from "@/components/home/PortraitOrb";
 import { markPhotoShown, NOT_PHONE_MEDIA, PHONE_MEDIA } from "@/components/home/nearness";
 import { clipFor, easeTime, gridFor } from "@/components/home/pixelDissolve";
 import { useInViewport } from "@/hooks/useInViewport";
@@ -47,7 +47,7 @@ import { DURATION, EASE_IN_OUT, EASE_OUT } from "@/constants/motion";
 import { CircuitBackdrop } from "@/components/home/CircuitBackdrop";
 import { BrainFooter } from "@/components/home/BrainFooter";
 import { BrainHalfShade } from "@/components/home/BrainHalfShade";
-import { AboutMe } from "@/components/home/AboutMe";
+import { AboutIntro } from "@/components/home/AboutMe";
 import { PixelButton } from "@/components/home/PixelButton";
 import { useFlight } from "@/components/home/flight";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -122,12 +122,29 @@ const ORB_ASPECT = 1200 / 606;
  *  margins now, and flies off before the brain is up behind it anyway.
  *  ⚠ The side margins are a target, not a promise: on a screen too short for
  *  the whole stack (16:9 laptops) the orb shrinks until it clears the mark,
- *  and its sides grow past 20%. Portrait phones keep it near the full
- *  width — 20% each side would make it smaller than it was, not bigger. */
+ *  and its sides grow past 20%. Portrait tablets keep it near the full
+ *  width — 20% each side would make it smaller than it was, not bigger.
+ *  A phone held upright sizes it by the ring instead (PHONE_RING, below). */
 const ORB_TOP = 0.1;
 const ORB_SIDE = 0.2;
 /** The least room between the orb and the mark waiting at the foot. */
 const CAPTION_CLEAR = 28;
+
+/** A PHONE HELD UPRIGHT (owner, 2026-12-05: "i want my picture circle to be
+ *  from end to end (20%total margin) horizontally, and let the pinlines and
+ *  paint splatter move out of the screen, they will be visible if you drag
+ *  left or right, only for phone"): the ring round the photo PHONE_RING of the
+ *  screen's width, centred — the frame about twice the screen's width, its
+ *  tracery and splatter running off both sides, in a strip the finger scrolls
+ *  sideways. On a phone too short for all that and the words under it, the
+ *  splatter above and below the ring is trimmed first, then the whole made
+ *  smaller. */
+const PHONE_UP = "(max-width: 639.98px) and (orientation: portrait)";
+const PHONE_RING = 0.8;
+/** The least room left round the stack's rows on a phone, px in all — four
+ *  gaps, 16px each at the least (at 40 the name stood 10px off the top of a
+ *  360 × 740 screen). */
+const PHONE_GAPS = 64;
 
 /** The black band along the foot, as a share of the stage's height — the
  *  FIXED band since 2026-10-11 (FootBand, BAND_SVH); keep the two in step. */
@@ -199,6 +216,7 @@ export function HeroStage() {
   const { ref, inView } = useInViewport<HTMLElement>({ rootMargin: "200px 0px" });
   const reduceMotion = useReducedMotion() ?? false;
   const tallCompact = useMediaQuery("(max-width: 1023px) and (orientation: portrait)");
+  const phoneUp = useMediaQuery(PHONE_UP);
   const centreScale = tallCompact ? CENTER_SCALE_PHONE : CENTER_SCALE;
 
   // The camera. Outside a Flythrough (never, today) the stage rests on the brain.
@@ -276,9 +294,10 @@ export function HeroStage() {
   const markH = useLayoutHeight(markRef);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const nameH = useLayoutHeight(nameRef);
-  // What stands under the orb — the About Me button (the education line stood
-  // there too, 2026-10-15 to 2026-10-19) — part of the stack, so it counts
-  // into the room the orb has.
+  // What stands under the orb — the first paragraph about the owner and the
+  // resume's button since 2026-12-05 (the About Me and Resume buttons until
+  // then; the education line stood there too, 2026-10-15 to 2026-10-19) —
+  // part of the stack, so it counts into the room the orb has.
   const eduRef = useRef<HTMLDivElement>(null);
   const eduH = useLayoutHeight(eduRef);
   const captionH = nameH + eduH;
@@ -289,9 +308,28 @@ export function HeroStage() {
   const markFoot = size ? size.h * (1 - BAND_H) - MARK_GAP_BELOW : 0;
   const markTopSmall = markFoot - MARK_SMALL * markH;
 
+  // A phone held upright (PHONE_UP): the frame wide enough for the ring to
+  // take PHONE_RING of the width — or as wide as the room under the name
+  // allows for the ring and a little round it; the strip it scrolls in as
+  // tall as the frame, or the room (its splatter above and below the ring
+  // trimmed), the ring centred in it.
+  const phone = (() => {
+    if (!phoneUp || !size) return null;
+    const room = markTopSmall - CAPTION_CLEAR - captionH - PHONE_GAPS;
+    const ringH = RING_FOOT - RING_TOP;
+    const fw = Math.max(0, Math.min((PHONE_RING * size.w) / RING_W, (room / (ringH + 0.04)) * ORB_ASPECT));
+    const fh = fw / ORB_ASPECT;
+    const stripH = Math.max(0, Math.min(fh, room));
+    const top = Math.min(0, Math.max(stripH - fh, stripH / 2 - ((RING_TOP + RING_FOOT) / 2) * fh));
+    return { fw, fh, stripH, top };
+  })();
+
   // The orb: 20% in from each side (nearly the full width on a portrait
-  // phone), unless the stack (name, orb) would then run into the mark.
-  const orbW = size
+  // tablet), unless the stack (name, orb) would then run into the mark; a
+  // phone's, above.
+  const orbW = phone
+    ? phone.fw
+    : size
     ? Math.max(
         0,
         Math.min(
@@ -308,6 +346,16 @@ export function HeroStage() {
   const stackTop = size
     ? Math.max(size.h * ORB_TOP, (markTopSmall - CAPTION_CLEAR - captionH - orbW / ORB_ASPECT) / 2)
     : 0;
+
+  // The phone's strip opens with the photo in the middle of the screen; the
+  // finger takes it from there.
+  const stripRef = useRef<HTMLDivElement>(null);
+  const stripFw = phone?.fw ?? 0;
+  const stageW = size?.w ?? 0;
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    if (strip && stripFw && stageW) strip.scrollLeft = Math.max(0, DISC_CX * stripFw - stageW / 2);
+  }, [stripFw, stageW]);
 
   // Where the brain stands (see BRAIN_RISE and the lift under it).
   const brainRise = (() => {
@@ -503,7 +551,7 @@ export function HeroStage() {
 
           {orbW > 0 && (
             <motion.div
-              style={{ width: orbW }}
+              style={{ width: phone ? "100%" : orbW }}
               initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: DURATION.verySlow, ease: EASE_OUT }}
@@ -511,15 +559,38 @@ export function HeroStage() {
               // and the background downloads may start (nearness).
               onAnimationComplete={() => markPhotoShown("settled")}
             >
-              <PortraitOrb />
+              {phone ? (
+                // A phone: the strip, the screen's width, scrolled sideways by
+                // the finger (a swipe up or down is still the page's — the
+                // Flythrough leaves a sideways one alone), no scrollbar.
+                <div
+                  ref={stripRef}
+                  data-orb-strip
+                  className="w-full overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  style={{ height: phone.stripH }}
+                >
+                  <div className="relative" style={{ width: phone.fw, height: phone.stripH }}>
+                    <div className="absolute left-0" style={{ top: phone.top, width: phone.fw }}>
+                      <PortraitOrb />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <PortraitOrb />
+              )}
             </motion.div>
           )}
 
-          {/* Under the pictures, the About Me button. Education stood here
-              from 2026-10-15 (owner: "put it under the images on 1st slide")
-              until 2026-10-19, when it went back to the brain slide's row of
-              facts (owner: "move the education thing from 1st slide to 2nd
-              slide" — BrainFooter). */}
+          {/* Under the pictures, since 2026-12-05, the first paragraph about
+              the owner with "…Read more" (AboutIntro), and one button, the
+              resume (owner: "write the about me on first page under the
+              picture, and one single button saying Download Resume … write
+              about me under pic in Desktop verion (and all versions) as
+              well"). The About Me button stood here before. Education stood
+              here from 2026-10-15 (owner: "put it under the images on 1st
+              slide") until 2026-10-19, when it went back to the brain slide's
+              row of facts (owner: "move the education thing from 1st slide to
+              2nd slide" — BrainFooter). */}
           {/* Laid out from the start (the orb's room counts it), but shown
               only with the orb, fading in with it — before, it would stand
               under the name and then jump down as the orb arrived. */}
@@ -528,22 +599,20 @@ export function HeroStage() {
             className="pointer-events-none pt-[clamp(0.6rem,1.6vh,1.1rem)]"
             style={{ visibility: orbW > 0 ? "visible" : "hidden" }}
           >
-            {/* About me — opens over the page (AboutMe; owner, 2026-10-16);
-                beside it since 2026-10-22, the resume to save ("Resume" since
-                2026-10-26). The certificate stood here as a third button for
-                those four days; it is back on the brain slide (owner: "only
-                two buttons here, move the AI certificate to second slide, just
-                like it was before"). */}
+            {/* (Until 2026-12-05: About me, opening over the page — AboutMe,
+                2026-10-16 — and beside it, from 2026-10-22, the resume,
+                "Resume ↓". The certificate stood here as a third button for
+                four days; it is on the brain slide.) */}
             <motion.div
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: orbW > 0 ? 1 : 0 }}
               transition={{ duration: DURATION.verySlow, ease: EASE_OUT }}
-              className="flex flex-wrap justify-center gap-2"
+              className="flex flex-col items-center gap-[clamp(0.7rem,1.8vh,1.15rem)]"
             >
-              <AboutMe />
+              <AboutIntro className="w-[min(80vw,38rem)] text-[clamp(0.8rem,0.7rem+0.4vw,0.98rem)]" />
               <span className="pointer-events-auto inline-block">
                 <PixelButton side="logic" size="sm" href={SITE.resume} download="Shrey_Singh_Resume.pdf">
-                  Resume <span aria-hidden>↓</span>
+                  Download Resume <span aria-hidden>↓</span>
                 </PixelButton>
               </span>
             </motion.div>

@@ -105,7 +105,15 @@ const SWING = 5;
  *  the face half and half — not at the frame's middle, 12px off it: the run
  *  starts a little further out past the left edge than past the right, and
  *  stays one straight, steady line. */
-const DISC_CX = 0.4674;
+export const DISC_CX = 0.4674;
+/** The ring round the photo — its outer edge, paint or line — as shares of
+ *  the frame: its width across (about 456 of 1200 px: its left edge at
+ *  331–336 against the disc's centre at 561, measured 2026-12-05 off both
+ *  files), and its top and foot down the frame's height. HeroStage sizes a
+ *  phone's orb by it (owner, 2026-12-05: the circle 80% of the width). */
+export const RING_W = 0.38;
+export const RING_TOP = 0.099;
+export const RING_FOOT = 0.851;
 /** One way across, end to end, by itself: half the sweep's period — and at one
  *  steady speed the whole way. */
 const PASS_S = SWEEP_PERIOD / 2;
