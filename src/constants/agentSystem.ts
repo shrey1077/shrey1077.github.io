@@ -66,6 +66,7 @@ export const AGENT_ICONS = "/content/agents";
 
 const intro = (id: string) => AGENTS.find((a) => a.id === id)?.intro ?? "";
 
+// The public portfolio omits the director-producer; film agents remain under the hub.
 export const AGENT_SYSTEM: readonly SystemAgent[] = [
   {
     id: "morpheus",
@@ -81,52 +82,40 @@ export const AGENT_SYSTEM: readonly SystemAgent[] = [
   { id: "andy", position: "Chartered Accountant", name: "Andy", parent: "morpheus", role: "Chartered accountant · financial advisor", text: intro("andy"), status: "active", icon: "andy.svg" },
   { id: "dr-house", position: "Doctor", name: "Dr. House", parent: "morpheus", role: "A doctor AI · personal health desk", text: intro("dr-house"), status: "active", icon: "dr-house.svg" },
   {
-    id: "hitchcock",
-    position: "Director-Producer",
-    name: "Hitchcock",
-    parent: "morpheus",
-    role: "AI film director-producer",
-    text: "Hitchcock interviews you about the project, plans the film like a director and budgets it like a producer: concept, script, asset bible, production table, budget. It writes every prompt in the dialect of the model that runs it, generates what can run online, checks the quality and hands over a clean edit package. It stops for a yes at every gate that costs money, and its knowledge base, Hitchcock Brain, holds the AI filmmaking course alongside a feed of what has changed since, kept current with updates the owner approves.",
-    status: "active",
-    icon: "hitchcock.webp",
-    links: [{ to: "market-guru", label: "Market Guru sells what Hitchcock makes" }],
-  },
-  {
     id: "market-guru",
     position: "Sales & Marketing",
     name: "Market Guru",
     parent: "morpheus",
     role: "Client acquisition · sales and marketing",
-    text: "Market Guru is the sales-and-marketing producer. It finds clients, writes the outreach, preps the calls, closes the deals and keeps the clients, and runs two product lines on the side: merchandise made from the owner's artworks, and a colouring-book series. It works from a sales playbook, shows its plans as tables, and never sounds desperate: three good recurring clients is the whole goal. It drafts everything; nothing leaves the building without the owner's yes. It sells; Hitchcock makes.",
+    text: "Market Guru is the sales-and-marketing producer. It finds clients, writes the outreach, preps the calls, closes the deals and keeps the clients, and runs two product lines on the side: merchandise made from the owner's artworks, and a colouring-book series. It works from a sales playbook, shows its plans as tables, and never sounds desperate: three good recurring clients is the whole goal. It drafts everything; nothing leaves the building without the owner's yes.",
     status: "active",
     icon: "market-guru.svg",
   },
-  // ── Under Hitchcock, in the order a film goes: the story, the prompts,
+  // ── Film agents report directly to Morpheus: the story, the prompts,
   // the renders, the edit, the sound.
   {
     id: "story-desk",
     position: "Screenwriter",
     name: "Story Desk",
-    parent: "hitchcock",
+    parent: "morpheus",
     role: "Suggested · story and script",
-    text: "Turns a brief into the story before a single prompt is written: the concept, the beats, the script and its dialogue, and the shot-by-shot storyboard Hitchcock plans from, keeping every character and place consistent from the first draft to the last clip.",
+    text: "Turns a brief into the story before a single prompt is written: the concept, the beats, the script and its dialogue, and the shot-by-shot storyboard the film is planned from, keeping every character and place consistent from the first draft to the last clip.",
     status: "suggested",
   },
-  { id: "ray", position: "Prompt Writer", name: "Ray", parent: "hitchcock", role: "The brief desk · prompts", text: intro("ray"), status: "active", icon: "ray.svg" },
   {
     id: "render-scout",
     position: "Render Tracker",
     name: "Render Scout",
-    parent: "hitchcock",
+    parent: "morpheus",
     role: "Suggested · render tracker",
-    text: "Watches every generation job across the video and image models, downloads each finished take into the right shot folder, names it, and tells Hitchcock what is ready and what failed, so no take is waited on or lost. (Morpheus's own agent registry gives it as its example.)",
+    text: "Watches every generation job across the video and image models, downloads each finished take into the right shot folder, names it, and reports what is ready and what failed, so no take is waited on or lost. (Morpheus's own agent registry gives it as its example.)",
     status: "suggested",
   },
   {
     id: "editmax",
     position: "Video Editor",
     name: "EditMAX",
-    parent: "hitchcock",
+    parent: "morpheus",
     role: "The edit pipeline",
     text: "EditMAX takes a recorded take to a finished video: the pauses cut out frame-exact, music and sound effects laid in, the intro, lower thirds and outro rendered as motion graphics, and the whole assembled and exported, each video one folder driven by a single edit file.",
     status: "active",
@@ -136,7 +125,7 @@ export const AGENT_SYSTEM: readonly SystemAgent[] = [
     id: "sound-desk",
     position: "Sound Designer",
     name: "Sound Desk",
-    parent: "hitchcock",
+    parent: "morpheus",
     role: "Suggested · music, voice and effects",
     text: "Scores each film and gives it a voice: finds or generates the music, records the voiceover, lays the sound effects and ambience to the cut, and hands EditMAX a mixed track for every version and every platform.",
     status: "suggested",
@@ -148,7 +137,7 @@ export const AGENT_SYSTEM: readonly SystemAgent[] = [
     name: "Client Desk",
     parent: "market-guru",
     role: "Suggested · onboarding and approvals",
-    text: "Looks after every client once the deal is closed: the onboarding questions, the brief, the timeline, each round of feedback and the sign-off, so nothing is lost between Market Guru winning the work and Hitchcock or the Brand Desk delivering it.",
+    text: "Looks after every client once the deal is closed: the onboarding questions, the brief, the timeline, each round of feedback and the sign-off, so nothing is lost between Market Guru winning the work and the film agents or the Brand Desk delivering it.",
     status: "suggested",
   },
   {

@@ -47,13 +47,6 @@ export const AGENTS: readonly Agent[] = [
       "Donna is one step ahead, always. She knows what is on the calendar, who is waiting on a reply and who owes one, which of forty emails actually matters, and what was promised last Tuesday and forgotten since. She plans the day in short, focused sessions, nudges at wake-up and meal times, remembers birthdays and occasions, finds events and cafés nearby, suggests outfits, drafts social posts, and handles travel and documents. Her temper is earned: sarcastic when you are running late, sweet when you are on time, dry and direct the rest of the day. She doesn't ask how she can help; she says what needs doing.",
   },
   {
-    id: "ray",
-    name: "Ray",
-    role: "The brief desk · AI filmmaking",
-    intro:
-      "Ray is the brief desk of Hitchcock, the AI film director-producer. Hand Ray a brief and it proposes a workflow; change it as often as you like, then approve it. Ray writes the prompts for Leonardo, Google Flow, Lemonpeel, free tools or local models, one shot at a time or as a whole sheet, each in the dialect of the model that runs it. Upload what was generated, star the best, and Ray studies it before writing the next prompt. Every prompt is kept with its versions, the films it researched are on record, and its brain holds the course core alongside everything learned since.",
-  },
-  {
     id: "andy",
     name: "Andy",
     role: "Chartered accountant · financial advisor",
