@@ -38,6 +38,12 @@ export const PHI = (1 + Math.sqrt(5)) / 2;
  *  14.8, to the whole pixel (15) so neighbouring squares meet without a
  *  seam. (29.7 → 30 while CELL was 48.) */
 export const PAN_CELL = Math.round(CELL / PHI);
+/** The squares of a STEP between slides — DOUBLED on 2026-12-08 (owner: "the
+ *  pixel transition is a bit random between slides, lets convert it to
+ *  double sized pixels (than current, during transitions between slides) and
+ *  do in a flythrough motion from top to bottom"): 48, half an inch. CELL
+ *  stays for the orb to the brain and Tata's tabs, and PAN_CELL off it. */
+export const STEP_CELL = CELL * 2;
 /** Of a move, the share one square takes to turn over. The last starts at
  *  1 − WINDOW, so it has just turned as the move lands. */
 export const WINDOW = 0.36;
@@ -58,7 +64,16 @@ export const FLY_EASE = [0.33, 0, 0.22, 1] as const;
  *  the start; the one coming builds "rim-last", its border the last squares
  *  in, as it lands. The rim is the box's own (the nearer of the side and the
  *  top or bottom), so all four edges keep the rule, not only the corners. */
-export type WaveFrom = "centre" | "corners" | "rim-first" | "rim-last" | "below" | "below-left" | "below-right" | "left" | "right";
+export type WaveFrom = "centre" | "corners" | "rim-first" | "rim-last" | "below" | "below-left" | "below-right" | "left" | "right" | "top-down" | "bottom-up";
+
+/** THE STEP'S SWEEP (owner, 2026-12-08 — see STEP_CELL): every step between
+ *  slides turns its squares from the top of the screen to the foot, in rows,
+ *  the slide going and the slide coming in the one wave — no corners-or-
+ *  middle by turns, and only a breath of the drifting noise, so it reads as
+ *  one front travelling down. "top-down" is the step played forwards;
+ *  "bottom-up" is the same order the other way round, for a step back, which
+ *  plays its move backwards — so on the screen it too runs top to bottom. */
+export const stepWave = (forward: boolean): WaveFrom => (forward ? "top-down" : "bottom-up");
 
 /** THE TWO DISSOLVES, TAKING TURNS (owner, 2026-12-02: "For pixel dissolve
  *  effect we will have two behaviours that will alternate, 1. corner pixel
@@ -88,6 +103,8 @@ export const flyOutTime = (g: number) => Math.min(1, g / OUT_SPAN);
 export const flyInTime = (g: number) => Math.max(0, (g - IN_FROM) / (1 - IN_FROM));
 
 const FROM: Record<Exclude<WaveFrom, "centre" | "corners" | "rim-first" | "rim-last">, { x: number; y: number }> = {
+  "top-down": { x: 0, y: -1 },
+  "bottom-up": { x: 0, y: 1 },
   below: { x: 0, y: 1 },
   "below-left": { x: -1, y: 1 },
   "below-right": { x: 1, y: 1 },
@@ -220,7 +237,15 @@ export function gridFor(w: number, h: number, cell: number = CELL): Grid {
     // even rate however the blend is spread.
     // The rim waves keep their order close (less drift), so the border is
     // reliably the first squares out and the last in, still in squares.
-    const mix = from === "centre" || from === "corners" ? 0.4 : from === "rim-first" || from === "rim-last" ? 0.18 : 0.32;
+    // The step's sweep keeps its rows nearly straight (2026-12-08).
+    const mix =
+      from === "centre" || from === "corners"
+        ? 0.4
+        : from === "rim-first" || from === "rim-last"
+          ? 0.18
+          : from === "top-down" || from === "bottom-up"
+            ? 0.06
+            : 0.32;
     const key = new Float32Array(n);
     for (let k = 0; k < n; k++) key[k] = (1 - mix) * along[k] + mix * drift[k] + (seed[k] - 0.5) * 0.05;
     const order = Array.from({ length: n }, (_, k) => k).sort((a, b) => key[a] - key[b]);

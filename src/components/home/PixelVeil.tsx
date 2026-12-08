@@ -19,7 +19,10 @@
  *     sides — IN PLACE since 2026-12-02 (owner: "instead of moving up and
  *     down it should dissolve in over the second slide"), its squares in the
  *     order the Flythrough chose for that move: the corners first or the
- *     middle first, in turn (`waves`). The switch between the sides keeps its
+ *     middle first, in turn (`waves`) — a step, since 2026-12-08, in squares
+ *     twice the size (STEP_CELL), from the top of the screen down (owner:
+ *     "double sized pixels … from top to bottom"); the charge's tiles are
+ *     that size too. The switch between the sides keeps its
  *     smaller squares, CELL ÷ φ (PAN_CELL; owner, 2026-10-14). Until then the
  *     slides flew — through the depth from the middle out, across the plane
  *     from the side or corner the new view came in from.
@@ -36,7 +39,7 @@
 
 import { useEffect, useRef } from "react";
 import { useMotionValueEvent, type MotionValue } from "framer-motion";
-import { CELL, PAN_CELL, easeTime, gridFor, type WaveFrom } from "@/components/home/pixelDissolve";
+import { CELL, PAN_CELL, STEP_CELL, easeTime, gridFor, type WaveFrom } from "@/components/home/pixelDissolve";
 import { chargeLight, paintCharge, paintTurn } from "@/components/home/veilTiles";
 
 /** The orders the current moves play their squares in: a step's (in the
@@ -102,8 +105,12 @@ export function PixelVeil({
     } else {
       const base = Math.floor(v);
       f = v - base;
-      if (base >= firstRoom - 1) from = waves.current.step;
-      // The orb to the brain: the brain rises from below.
+      // A step, in the double squares, down the screen (2026-12-08).
+      if (base >= firstRoom - 1) {
+        from = waves.current.step;
+        cell = STEP_CELL;
+      }
+      // The orb to the brain: the brain rises from below, in the old squares.
       else if (base === firstRoom - 2) from = "below";
     }
     const moving = !!from && f > 0.002 && f < 0.998;
@@ -118,8 +125,9 @@ export function PixelVeil({
     // a pan by where it is heading, a step by the track it is on.
     const creative = tx > 0.002 && tx < 0.998 ? trackRef.current === "creative" : tx > 0.5;
 
-    // The charge, in the stage's own squares, from the corners in.
-    const base = gridFor(w, h, CELL);
+    // The charge, in the step's squares (so the move it leads into takes over
+    // in the same tiles), from the corners in.
+    const base = gridFor(w, h, STEP_CELL);
     const light = chargeLight(base, base.start("corners"), c);
     if (moving && from) {
       const grid = gridFor(w, h, cell);

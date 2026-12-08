@@ -117,7 +117,13 @@
  * hold; only the travelling is gone. The orb to the brain is untouched.
  * The squares go in one of two orders, in turn, move after move — the
  * corners first and the middle last, then the middle first and the corners
- * last (pixelDissolve, `alternator`).
+ * last (pixelDissolve, `alternator`). ⚠ A STEP SWEEPS DOWN since 2026-12-08
+ * (owner: "the pixel transition is a bit random between slides, lets
+ * convert it to double sized pixels … and do in a flythrough motion from top
+ * to bottom, both at same time"): a step's squares are twice the size
+ * (STEP_CELL, 48) and turn in rows from the top of the screen to the foot,
+ * the slide going and the slide coming in the one wave (stepWave). The
+ * switch of side keeps the two orders in turn.
  *
  * ⚠ A FIRM SCROLL (owner, the same day: "it should be 3x less sensitive, so
  * on mouse you have to scroll harder ie 3times more to go to the next slide
@@ -145,7 +151,7 @@ import {
 } from "framer-motion";
 import { FlightContext, HERO_SLIDES, PERSPECTIVE } from "@/components/home/flight";
 import { PixelVeil, type Waves } from "@/components/home/PixelVeil";
-import { FLY_EASE, PAN_CELL, alternator, clipFor, easeTime, gridFor, otherTurn, type Turn } from "@/components/home/pixelDissolve";
+import { FLY_EASE, PAN_CELL, STEP_CELL, alternator, clipFor, easeTime, gridFor, stepWave } from "@/components/home/pixelDissolve";
 import { FootBand, RIGHTS_H, type BandPart } from "@/components/home/FootBand";
 import { PIN_OPEN_EVENT } from "@/components/home/BrainPins";
 import { SectionParticles } from "@/components/home/SectionParticles";
@@ -476,7 +482,7 @@ function Slide({
         // owner: "the outgoing slide 2 bottom corners are a bit of
         // hindrance, make them dissolve in pixel effect as well".)
         const f = -d;
-        if (f > 0.004 && f < 0.999) clip = clipFor(gridFor(w, h), easeTime(f), "out", waves.current.step) || "inset(50%)";
+        if (f > 0.004 && f < 0.999) clip = clipFor(gridFor(w, h, STEP_CELL), easeTime(f), "out", waves.current.step) || "inset(50%)";
       } else if (tx > 0.001 && tx < 0.999 && Math.abs(d) < 0.5) {
         // A SWITCH OF SIDE: the column going dissolves out and the one
         // arriving grows in, where they stand, in the smaller squares
@@ -493,7 +499,7 @@ function Slide({
         // over the brain. A slide within a whisker of its place counts as
         // there: no squares.
         const role = d < -0.004 && d > -1 ? "out" : d > 0.004 && d < 1 ? "in" : null;
-        if (role) clip = clipFor(gridFor(w, h), easeTime(role === "out" ? -d : 1 - d), role, waves.current.step) || "inset(50%)";
+        if (role) clip = clipFor(gridFor(w, h, STEP_CELL), easeTime(role === "out" ? -d : 1 - d), role, waves.current.step) || "inset(50%)";
       }
     }
     if (clip === lastClip.current) return;
@@ -674,16 +680,18 @@ export function Flythrough({
   const [panning, setPanning] = useState(false);
   useMotionValueEvent(trackX, "change", (v) => setPanning(v > 0.001 && v < 0.999));
 
-  // ── The order each move plays its squares in — the corners first, then
-  //    the middle first, in turn, move after move (owner, 2026-12-02). A
-  //    step's is kept in the CAMERA's direction: going back plays a move
-  //    backwards, which turns its order round, so a move back is given the
-  //    other one and still looks as it should. A switch of side always plays
-  //    forwards. The veil reads the same.
+  // ── The order each move plays its squares in. A STEP sweeps from the top
+  //    of the screen to the foot, in the double squares (STEP_CELL; owner,
+  //    2026-12-08 — it took the corners first, then the middle first, in
+  //    turn, from 2026-12-02). It is kept in the CAMERA's direction: going
+  //    back plays a move backwards, which turns its order round, so a move
+  //    back is given the order from the foot (stepWave) and still runs down
+  //    the screen. A switch of side keeps the corners and the middle by
+  //    turns, and always plays forwards. The veil reads the same.
   const [nextTurn] = useState(alternator);
-  const wavesRef = useRef<Waves>({ step: "corners", pan: "corners" });
-  const setStepTurn = useCallback((t: Turn, forward: boolean) => {
-    wavesRef.current.step = forward ? t : otherTurn(t);
+  const wavesRef = useRef<Waves>({ step: stepWave(true), pan: "corners" });
+  const setStepTurn = useCallback((forward: boolean) => {
+    wavesRef.current.step = stepWave(forward);
   }, []);
 
   const switchTrack = useCallback(
@@ -1032,9 +1040,9 @@ export function Flythrough({
       // Into or between the rooms the squares need the longer flight.
       const rooms = Math.max(to, position()) > BRAIN + EPS;
       const base = rooms ? FLY_ROOMS : FLY_BASE;
-      // A new move among the rooms takes the other order of squares; one
-      // finishing a move already part-way (a settle) keeps its own.
-      if (rooms && !opts.keepWave && Math.abs(target - from) > 0.5) setStepTurn(nextTurn(), target > from);
+      // A new move among the rooms sweeps down the screen whichever way it
+      // goes; one finishing a move already part-way (a settle) keeps its own.
+      if (rooms && !opts.keepWave && Math.abs(target - from) > 0.5) setStepTurn(target > from);
       anim = animate(from, target, {
         duration: base + FLY_EXTRA * Math.max(0, Math.min(FLY_MAX_SLIDES, slides) - 1),
         ease: FLY_EASE,
@@ -1390,7 +1398,7 @@ export function Flythrough({
       window.removeEventListener(PIN_OPEN_EVENT, onPin);
       window.removeEventListener(GO_EVENT, onGo);
     };
-  }, [reduceMotion, switchTrack, extendReach, measure, position, sync, trackX, warpTick, setFlying, charge, nextTurn, setStepTurn]);
+  }, [reduceMotion, switchTrack, extendReach, measure, position, sync, trackX, warpTick, setFlying, charge, setStepTurn]);
 
   const goId = (id: string) => window.dispatchEvent(new CustomEvent<GoDetail>(GO_EVENT, { detail: { id } }));
   const goHome = () => window.dispatchEvent(new CustomEvent<GoDetail>(GO_EVENT, { detail: { k: BRAIN } }));
