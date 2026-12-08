@@ -86,7 +86,13 @@ const BRAIN_RISE = -34; // px
  *    · a screen held UPRIGHT (tallCompact) centres it between the headings
  *      under the mark (Think / Imagine, LeftRightBrain — PHONE_WORDS below
  *      the mark's foot) and the facts along the foot (BrainFooter, its height
- *      reported back) — it stood well below that middle.
+ *      reported back) — it stood well below that middle;
+ *    · ⚠ a COMPUTER (CODE_WINDOWS_MIN wide, where the code windows show)
+ *      CENTRES it, since 2026-12-08, between the mark's foot and the row
+ *      along the foot: the glance went up under the code windows (owner:
+ *      "these elements i want shifted up just below our code boxes on either
+ *      sides" — BrainFooter), so the room the lift made below it is not
+ *      needed, and lifted, the brain's doodles ran into the degrees.
  *  Worked out from the brain's INK — the highest and lowest rows of the
  *  frames with anything drawn on them, splash included (INK_TOP, INK_BOTTOM;
  *  read off the canvas at rest) — so the gap is the visible one. The rise is
@@ -99,6 +105,8 @@ const LIFT_MAX = 0.06;
 const PHONE_WORDS = 30;
 /** BrainFooter's lift off the band (its bottom: 7% + 0.9rem), px. */
 const FOOT_LIFT = 14;
+/** The width from which the code windows show (Tailwind's `lg`), px. */
+const CODE_WINDOWS_MIN = 1024;
 
 /** …and a touch right, so the brain's own grey/colour division lands where
  *  the portrait orb's seam does.
@@ -369,6 +377,11 @@ export function HeroStage() {
       const footTop = h * (1 - BAND_H) - FOOT_LIFT - footH;
       const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k;
       return Math.round(BRAIN_RISE + Math.min(0, (wordsFoot + footTop) / 2 - inkMid));
+    }
+    if (w >= CODE_WINDOWS_MIN && footH) {
+      const footTop = h * (1 - BAND_H) - FOOT_LIFT - footH;
+      const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k;
+      return Math.round(BRAIN_RISE + (markFootAtTop + footTop) / 2 - inkMid);
     }
     const inkTop = h / 2 + BRAIN_RISE + (INK_TOP - BRAIN_FRAME_H / 2) * k;
     const lift = Math.max(0, Math.min(h * LIFT_MAX, inkTop - (markFootAtTop + LIFT_GAP)));

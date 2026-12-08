@@ -137,9 +137,24 @@ const CHIP =
  *      film making a row of its own under it — a row shorter now, which also
  *      helps the foot clear the brain on a short phone).
  *    · `lg` (and a short landscape screen): four across — years, degrees,
- *      brands, film making (it was years, brands, degrees, film making). */
-function GlanceRow({ onCertificate }: { onCertificate: () => void }) {
-  const facts: { key: string; mark: React.ReactNode; heading: string; value: React.ReactNode; right?: boolean; order: string }[] = [
+ *      brands, film making (it was years, brands, degrees, film making).
+ *      ⚠ On `lg` the row is no longer at the foot since 2026-12-08 — see
+ *      GlanceColumns; the row stands there below `lg` only. */
+interface Fact {
+  key: string;
+  mark: React.ReactNode;
+  heading: string;
+  value: React.ReactNode;
+  right?: boolean;
+  order: string;
+}
+
+/** The four facts. `stacked`: the two degrees one under the other always
+ *  (the columns under the code windows); otherwise as the row lays them. */
+function glanceFacts(onCertificate: () => void, stacked = false): Fact[] {
+  const degreeLine = stacked ? "block" : "block lg:inline [@media(max-height:31.25rem)]:inline";
+  const degreeBar = stacked ? "hidden" : "hidden lg:inline [@media(max-height:31.25rem)]:inline";
+  return [
     { key: "years", mark: <ExperienceMark />, heading: "14+ Years", value: "of experience", order: "lg:order-1 [@media(max-height:31.25rem)]:order-1" },
     {
       key: "brands",
@@ -161,11 +176,11 @@ function GlanceRow({ onCertificate }: { onCertificate: () => void }) {
       // under the other, each ~12.7em — the type size that kept the one line
       // to a phone's row keeps each to its half now.
       value: (
-        <span className="whitespace-nowrap text-[min(0.8rem,(100vw-2rem)/30.5)]">
+        <span className={`whitespace-nowrap ${stacked ? "text-[0.8rem]" : "text-[min(0.8rem,(100vw-2rem)/30.5)]"}`}>
           {EDUCATION_FULL.map(([degree, field], i) => (
-            <span key={degree} className="block lg:inline [@media(max-height:31.25rem)]:inline">
+            <span key={degree} className={degreeLine}>
               {i > 0 && (
-                <span aria-hidden className="type-light hidden px-[0.55em] text-neutral-400 lg:inline [@media(max-height:31.25rem)]:inline">
+                <span aria-hidden className={`type-light px-[0.55em] text-neutral-400 ${degreeBar}`}>
                   |
                 </span>
               )}
@@ -192,23 +207,73 @@ function GlanceRow({ onCertificate }: { onCertificate: () => void }) {
       order: "lg:order-4 [@media(max-height:31.25rem)]:order-4",
     },
   ];
+}
+
+/** One fact: its mark and heading, its value under; flush right on the right. */
+function FactItem({ f, className = "" }: { f: Fact; className?: string }) {
+  return (
+    <li className={`flex min-w-0 flex-col gap-1 ${className} ${f.right ? "items-end text-right" : ""}`}>
+      <span className={`font-graff flex min-w-0 items-center gap-[0.45em] text-[0.82rem] font-extrabold leading-none text-neutral-900 ${f.right ? "justify-end" : ""}`}>
+        <span className={MARK}>{f.mark}</span>
+        <span className="truncate">{f.heading}</span>
+      </span>
+      <span className={`font-graff flex min-w-0 items-center gap-[0.4em] whitespace-nowrap text-[0.8rem] leading-tight text-neutral-600 max-sm:text-[0.72rem] ${f.right ? "justify-end" : ""}`}>
+        {f.value}
+      </span>
+    </li>
+  );
+}
+
+function GlanceRow({ onCertificate }: { onCertificate: () => void }) {
+  const facts = glanceFacts(onCertificate);
   return (
     <div className="flex flex-col gap-2">
       <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>At a glance</p>
       {/* The degrees take the widest column on `lg`. */}
       <ul className="grid grid-cols-2 gap-x-4 gap-y-2 sm:gap-x-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.15fr)_minmax(0,1fr)] [@media(max-height:31.25rem)]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
         {facts.map((f) => (
-          <li key={f.key} className={`flex min-w-0 flex-col gap-1 ${f.order} ${f.right ? "items-end text-right" : ""}`}>
-            <span className={`font-graff flex min-w-0 items-center gap-[0.45em] text-[0.82rem] font-extrabold leading-none text-neutral-900 ${f.right ? "justify-end" : ""}`}>
-              <span className={MARK}>{f.mark}</span>
-              <span className="truncate">{f.heading}</span>
-            </span>
-            <span className={`font-graff flex min-w-0 items-center gap-[0.4em] whitespace-nowrap text-[0.8rem] leading-tight text-neutral-600 max-sm:text-[0.72rem] ${f.right ? "justify-end" : ""}`}>
-              {f.value}
-            </span>
-          </li>
+          <FactItem key={f.key} f={f} className={f.order} />
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Where the code windows end (HeroStage: `top-5`, drawn at half size): the
+ *  window full — its title and nine lines (CodeStream: 0.6rem and 0.58rem
+ *  type at 1.55, the title 0.375rem clear of them) — halved, under 1.25rem.
+ *  Fixed, not measured, so the facts never jump as lines come and go. */
+const CODE_FOOT = "(1.25rem + (0.6rem * 1.55 + 0.375rem + 9 * 0.58rem * 1.55) / 2)";
+
+/** THE GLANCE UNDER THE CODE WINDOWS, on a computer (owner, 2026-12-08:
+ *  "these elements i want shifted up just below our code boxes on either
+ *  sides"): where the code windows show (`lg`), the years and the degrees
+ *  stand in a column under the left one, from its left edge, and the brands
+ *  and the film making under the right one, flush with its right edge — the
+ *  degrees one under the other. The label stays over the left column; the
+ *  right one starts level with it. Below `lg` there are no windows, and the
+ *  glance stays at the foot (GlanceRow). */
+function GlanceColumns({ onCertificate }: { onCertificate: () => void }) {
+  const facts = glanceFacts(onCertificate, true);
+  const column = (right: boolean) => (
+    <div className={`absolute ${right ? "right-[8vw] items-end" : "left-[8vw]"} flex flex-col gap-2`} style={{ top: `calc(${CODE_FOOT} + 0.6rem)` }}>
+      <p aria-hidden={right || undefined} className={`${META} ${right ? "invisible" : ""}`}>
+        At a glance
+      </p>
+      {/* Kept close, so the column ends clear of the brain's doodles. */}
+      <ul className={`flex flex-col gap-[clamp(0.5rem,1.1vh,0.7rem)] ${right ? "items-end" : ""}`}>
+        {facts
+          .filter((f) => !!f.right === right)
+          .map((f) => (
+            <FactItem key={f.key} f={f} />
+          ))}
+      </ul>
+    </div>
+  );
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 hidden lg:block">
+      {column(false)}
+      {column(true)}
     </div>
   );
 }
@@ -317,14 +382,18 @@ export function BrainFooter({ active, onHeight }: { active: boolean; /** Its hei
   const factsRef = usePixelPresence<HTMLDivElement>(face === "facts", { cell: 8, duration: 0.7, reduceMotion });
 
   return (
+    <>
+    {/* On a computer, the glance under the code windows (2026-12-08). */}
+    <GlanceColumns onCertificate={() => setCertificate(true)} />
     <div ref={footRef} className="pointer-events-none absolute inset-x-0 bottom-[calc(7%+0.9rem)] z-20 px-4 short-phone:bottom-[calc(7%+0.45rem)] sm:px-8 lg:px-[5vw]">
-      {/* At a glance — always, just under the brain. */}
+      {/* At a glance — just under the brain, below `lg` (on a computer it
+          stands under the code windows since 2026-12-08, GlanceColumns). */}
       {/* The line under the glance stands as far from the rows below as
           from the glance above (owner, 2026-10-26: "keep the current
           distance between line and text above it, equal to its distance
           from lower elements"). Roomier since 2026-12-02, when the brain
           went up to give the facts more space (HeroStage). */}
-      <div className="mb-[clamp(0.6rem,2.4vh,1.4rem)] border-b border-neutral-900/10 pb-[clamp(0.6rem,2.4vh,1.4rem)] [@media(max-height:31.25rem)]:mb-1 [@media(max-height:31.25rem)]:pb-1 short-phone:mb-1.5 short-phone:pb-1.5">
+      <div className="mb-[clamp(0.6rem,2.4vh,1.4rem)] border-b border-neutral-900/10 pb-[clamp(0.6rem,2.4vh,1.4rem)] lg:hidden [@media(max-height:31.25rem)]:mb-1 [@media(max-height:31.25rem)]:pb-1 short-phone:mb-1.5 short-phone:pb-1.5">
         <GlanceRow onCertificate={() => setCertificate(true)} />
       </div>
       {/* The two faces in one grid cell: the cell is as tall as the taller
@@ -340,5 +409,6 @@ export function BrainFooter({ active, onHeight }: { active: boolean; /** Its hei
       </div>
       <CertificateDialog open={certificate} onClose={() => setCertificate(false)} reduceMotion={reduceMotion} />
     </div>
+    </>
   );
 }
