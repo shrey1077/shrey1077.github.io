@@ -28,7 +28,12 @@
  *     no longer `data-own-scroll` and leaves the wheel alone, so a firm
  *     scroll over it moves the slide as anywhere else (KEEP_WHEEL, kept). A
  *     mouse drag still flies it; so does a finger, until a drag long enough
- *     for the page moves the slide;
+ *     for the page moves the slide. ABS's frame has the wheel back on a
+ *     computer since 2026-12-08 (owner: "for pc view link it with down
+ *     scroll in the red rectangle"): `wheel` makes the frame
+ *     `data-own-scroll` and the wheel its own again, for that one frame;
+ *     its parent passes it only where there is a mouse, so a finger's swipe
+ *     stays the page's;
  *   · the pictures are fetched a few ahead of the camera, not all at once;
  *   · it draws only while `active` (its slide on screen, the tab seen), and
  *     sets its first frame even when not, so it is there as the camera lands;
@@ -78,6 +83,9 @@ interface Props {
   smoothing?: number;
   /** What a plate shows while its picture loads. */
   mat?: string;
+  /** The wheel over the frame flies the corridor instead of the page
+   *  (`data-own-scroll`). Off by default (KEEP_WHEEL). */
+  wheel?: boolean;
   active?: boolean;
   reduceMotion?: boolean;
   className?: string;
@@ -214,6 +222,7 @@ export function DepthGallery({
   sensitivity = 6.1,
   smoothing = 10,
   mat = "#5c0d16",
+  wheel = KEEP_WHEEL,
   active = true,
   reduceMotion = false,
   className = "",
@@ -498,7 +507,7 @@ export function DepthGallery({
       pointerTarget.current.y = 0;
     };
 
-    if (KEEP_WHEEL) node.addEventListener("wheel", onWheel, { passive: false });
+    if (wheel) node.addEventListener("wheel", onWheel, { passive: false });
     node.addEventListener("pointerdown", onDown);
     node.addEventListener("pointermove", onMove);
     node.addEventListener("pointerup", onUp);
@@ -513,15 +522,16 @@ export function DepthGallery({
       node.removeEventListener("pointercancel", onUp);
       node.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
+  }, [wheel]);
 
   return (
     <div
       ref={containerRef}
-      // Its own scroll until 2026-12-02 (KEEP_WHEEL): the page's Flythrough
-      // left the wheel and a swipe that began in here to it. `touch-none`
-      // stays, so a finger drags the pictures rather than panning the page.
-      data-own-scroll={KEEP_WHEEL || undefined}
+      // Its own scroll until 2026-12-02 (KEEP_WHEEL), and again where it is
+      // given `wheel` (ABS on a computer): the page's Flythrough leaves the
+      // wheel in here to it. `touch-none` stays, so a finger drags the
+      // pictures rather than panning the page.
+      data-own-scroll={wheel || undefined}
       className={`relative h-full w-full cursor-grab touch-none select-none overflow-hidden ${className}`}
       style={style}
     >

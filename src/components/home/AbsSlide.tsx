@@ -97,6 +97,10 @@ interface Plate {
 const plates = (folder: string): Plate[] =>
   (ASPECTS[folder] ?? []).map((a, i) => ({ src: `${WORK}/${folder}/${String(i + 1).padStart(2, "0")}.webp`, a }));
 
+/** The post the wall opens on (owner, 2026-12-08: "keep this as the initial
+ *  image for abs slider") — Tyson 2.0's Heavy Weight under the Himax banner. */
+const OPENER = `${WORK}/tyson/03.webp`;
+
 /** Several folders' plates dealt in turn, so the brands mix down the wall. */
 function interleave(lists: Plate[][]): Plate[] {
   const out: Plate[] = [];
@@ -188,11 +192,15 @@ function compose(all: Plate[]): { rows: number; placed: Placed[] } {
  *  camera lands, and let go a step after; it moves only while the slide is
  *  the camera's (`live`). The Stacked Carousel that stood here from
  *  2026-11-02 is kept, unused (originkit/StackedCarousel), and the Tetris
- *  wall before it below (TetrisWall). */
+ *  wall before it below (TetrisWall). On a computer the wheel over the
+ *  panel flies it again (owner, 2026-12-08: "for pc view link it with down
+ *  scroll in the red rectangle") — down, on to the next post — and outside
+ *  the panel moves the slides; on a phone a swipe stays the page's. */
 function Wall({ all, shown, live, soon, reduceMotion }: { all: Plate[]; shown: boolean; live: boolean; soon: boolean; reduceMotion: boolean }) {
   const ref = usePixelPresence<HTMLDivElement>(shown, { cell: 12, duration: 0.6, reduceMotion });
   const near = useContext(NearContext);
   const tall = useMediaQuery("(orientation: portrait)");
+  const mouse = useMediaQuery("(hover: hover) and (pointer: fine)");
   return (
     <div ref={ref} aria-hidden={!shown} className={`absolute inset-0 ${shown ? "" : "invisible"}`}>
       {/* The rim: the coin's gold, lit and shaded round the edge. */}
@@ -201,7 +209,7 @@ function Wall({ all, shown, live, soon, reduceMotion }: { all: Plate[]; shown: b
         <div className="relative h-full overflow-hidden rounded-[calc(clamp(1.25rem,2.4vw,2.25rem)-clamp(6px,0.75vw,11px))] bg-[radial-gradient(ellipse_at_28%_18%,#ae424a_0%,#a42833_34%,#941b22_66%,#6e1018_100%)]">
           <p className="sr-only">ABS Wholesale — {all.length} posts of its work.</p>
           {near && (soon || live) && shown && (
-            <DepthGallery images={all} spread={tall ? 0 : 5} pointer={tall ? 0 : 5} mat="#5c0d16" active={live && shown} reduceMotion={reduceMotion} />
+            <DepthGallery images={all} spread={tall ? 0 : 5} pointer={tall ? 0 : 5} mat="#5c0d16" wheel={mouse} active={live && shown} reduceMotion={reduceMotion} />
           )}
         </div>
       </div>
@@ -376,7 +384,12 @@ export function AbsSlide({ item, active, live = active, soon = live, reduceMotio
       logo: "/content/clients/abs/abs-logo.png",
       ink: { fw: 480, fh: 409, x: 51, y: 46, w: 336, h: 335 },
       href: item.report.href ?? "/clients/abs",
-      plates: interleave(["deathrow", "tyson", "abs-house", "puffco", "stiiizy", "himax", "jungo", "polk-a-dot", "shruumz", "misc"].map(plates)),
+      // The opener first, then the rest dealt in turn without it.
+      plates: (() => {
+        const dealt = interleave(["deathrow", "tyson", "abs-house", "puffco", "stiiizy", "himax", "jungo", "polk-a-dot", "shruumz", "misc"].map(plates));
+        const opener = dealt.find((p) => p.src === OPENER);
+        return opener ? [opener, ...dealt.filter((p) => p !== opener)] : dealt;
+      })(),
     },
     {
       id: "luzid",
