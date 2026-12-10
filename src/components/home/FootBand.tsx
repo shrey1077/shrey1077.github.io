@@ -51,7 +51,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
 import { Z_INDEX } from "@/constants/design";
 import { RAINBOW } from "@/components/home/MoodField";
-import { hash } from "@/components/home/pixelDissolve";
+import { BAND_CELL, BAND_EDGE, hash } from "@/components/home/pixelDissolve";
 
 /** The band's height — a share of the screen. ⚠ HeroStage (BAND_H), the
  *  rooms' frames (.slide-frame) and every corner button clear this. */
@@ -59,9 +59,11 @@ export const BAND_SVH = 7;
 /** The rights strip's height, over the band. */
 export const RIGHTS_H = "clamp(1.3rem, 3svh, 1.6rem)";
 
-/** A square, CSS px, and the half-width of the pixelated edge, in squares. */
-const CELL = 7;
-const EDGE = 3.5;
+/** A square, CSS px, and the half-width of the pixelated edge, in squares
+ *  (kept in pixelDissolve since 2026-12-10: a step between slides is drawn in
+ *  these squares too). */
+const CELL = BAND_CELL;
+const EDGE = BAND_EDGE;
 /** Of a square's own beat, the share it is lit. */
 const LIT = 0.13;
 

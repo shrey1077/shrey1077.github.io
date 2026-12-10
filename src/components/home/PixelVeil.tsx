@@ -19,10 +19,12 @@
  *     sides — IN PLACE since 2026-12-02 (owner: "instead of moving up and
  *     down it should dissolve in over the second slide"), its squares in the
  *     order the Flythrough chose for that move: the corners first or the
- *     middle first, in turn (`waves`) — a step, since 2026-12-08, in squares
- *     twice the size (STEP_CELL), from the top of the screen down (owner:
- *     "double sized pixels … from top to bottom"); the charge's tiles are
- *     that size too. The switch between the sides keeps its
+ *     middle first, in turn (`waves`) — a step, since 2026-12-08, from the
+ *     top of the screen down (owner: "… from top to bottom"), and since
+ *     2026-12-10 in the foot band's 7px squares (STEP_CELL; owner: "same as
+ *     the section above footer"), its tiles lit along the front only, and
+ *     only some of them (paintSweep); the charge's tiles are that size too,
+ *     as sparse. The switch between the sides keeps its
  *     smaller squares, CELL ÷ φ (PAN_CELL; owner, 2026-10-14). Until then the
  *     slides flew — through the depth from the middle out, across the plane
  *     from the side or corner the new view came in from.
@@ -39,8 +41,8 @@
 
 import { useEffect, useRef } from "react";
 import { useMotionValueEvent, type MotionValue } from "framer-motion";
-import { CELL, PAN_CELL, STEP_CELL, easeTime, gridFor, type WaveFrom } from "@/components/home/pixelDissolve";
-import { chargeLight, paintCharge, paintTurn } from "@/components/home/veilTiles";
+import { CELL, PAN_CELL, STEP_CELL, easeTime, gridFor, sweepAt, type WaveFrom } from "@/components/home/pixelDissolve";
+import { chargeLight, paintCharge, paintSweep, paintTurn } from "@/components/home/veilTiles";
 
 /** The orders the current moves play their squares in: a step's (in the
  *  camera's own direction — see Flythrough) and a switch of side's. */
@@ -97,6 +99,7 @@ export function PixelVeil({
     let f = 0;
     let from: WaveFrom | null = null;
     let cell = CELL;
+    let sweep = false;
     if (tx > 0.002 && tx < 0.998) {
       const toCreative = trackRef.current === "creative";
       f = toCreative ? tx : 1 - tx;
@@ -105,10 +108,12 @@ export function PixelVeil({
     } else {
       const base = Math.floor(v);
       f = v - base;
-      // A step, in the double squares, down the screen (2026-12-08).
+      // A step, down the screen (2026-12-08), in the foot band's squares,
+      // lit along its front (2026-12-10).
       if (base >= firstRoom - 1) {
         from = waves.current.step;
         cell = STEP_CELL;
+        sweep = true;
       }
       // The orb to the brain: the brain rises from below, in the old squares.
       else if (base === firstRoom - 2) from = "below";
@@ -128,12 +133,15 @@ export function PixelVeil({
     // The charge, in the step's squares (so the move it leads into takes over
     // in the same tiles), from the corners in.
     const base = gridFor(w, h, STEP_CELL);
-    const light = chargeLight(base, base.start("corners"), c);
+    // (The corners' order is worked out only once a charge is up: in the
+    // band's small squares it is a sort of some 27,000.)
+    const light = c > 0.002 ? chargeLight(base, base.start("corners"), c) : null;
     if (moving && from) {
       const grid = gridFor(w, h, cell);
       // A move under way, and the charge fading out over it as the move
       // takes over from it.
-      paintTurn(ctx, grid, grid.start(from), easeTime(f), creative);
+      if (sweep) paintSweep(ctx, grid, sweepAt(grid, easeTime(f), from), creative);
+      else paintTurn(ctx, grid, grid.start(from), easeTime(f), creative);
       if (light) paintCharge(ctx, base, light, creative);
     } else if (light) paintCharge(ctx, base, light, creative);
   };

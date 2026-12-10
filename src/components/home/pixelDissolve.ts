@@ -38,12 +38,24 @@ export const PHI = (1 + Math.sqrt(5)) / 2;
  *  14.8, to the whole pixel (15) so neighbouring squares meet without a
  *  seam. (29.7 → 30 while CELL was 48.) */
 export const PAN_CELL = Math.round(CELL / PHI);
-/** The squares of a STEP between slides — DOUBLED on 2026-12-08 (owner: "the
- *  pixel transition is a bit random between slides, lets convert it to
+/** The foot band's square, CSS px (FootBand), and the half-width of its
+ *  pixelated edge, in squares — where its black and its paint mix. */
+export const BAND_CELL = 7;
+export const BAND_EDGE = 3.5;
+/** The squares of a STEP between slides. DOUBLED to 48 on 2026-12-08 (owner:
+ *  "the pixel transition is a bit random between slides, lets convert it to
  *  double sized pixels (than current, during transitions between slides) and
- *  do in a flythrough motion from top to bottom"): 48, half an inch. CELL
- *  stays for the orb to the brain and Tata's tabs, and PAN_CELL off it. */
-export const STEP_CELL = CELL * 2;
+ *  do in a flythrough motion from top to bottom"); ⚠ since 2026-12-10 THE
+ *  FOOT BAND'S OWN, 7 (owner: "the pixel size during transition needs to be
+ *  smaller, same as the section above footer"). At that size a square no
+ *  longer shrinks away: it FLIPS, from the slide going to the slide coming,
+ *  as the band's squares do — see `sweepClip`. CELL stays for the orb to the
+ *  brain and Tata's tabs, and PAN_CELL off it. */
+export const STEP_CELL = BAND_CELL;
+/** The step's front, the rows where the two slides' squares mix, as a
+ *  half-width in squares — the foot band's edge, a little wider, laid
+ *  across the screen and running down it. */
+export const STEP_EDGE = BAND_EDGE * 2;
 /** Of a move, the share one square takes to turn over. The last starts at
  *  1 − WINDOW, so it has just turned as the move lands. */
 export const WINDOW = 0.36;
@@ -330,5 +342,113 @@ export function clipFor(
     }
   }
   if (whole === grid.n) return "none";
+  return path ? `path("${path}")` : "";
+}
+
+/**
+ * THE STEP'S SWEEP IN THE BAND'S SQUARES (2026-12-10 — see STEP_CELL). A
+ * front runs down the screen at an even pace over the move; above it, every
+ * square has flipped to the slide coming, below it none has, and across it —
+ * STEP_EDGE squares either side — they mix as the foot band's black and
+ * paint do: the nearer the front's top, the likelier a square has flipped,
+ * each by its own fixed chance. Nothing shrinks, so the two slides share the
+ * squares with no gap between them, and a clip is a handful of strips: the
+ * rows wholly flipped as one block, the rows untouched as another, and the
+ * mixed rows run by run — a few hundred shapes where shrinking squares this
+ * small took tens of thousands (measured: ~5 fps on a slowed laptop).
+ *
+ * `g` is the move's time-share, 0 … 1; "top-down" moves the front down as it
+ * grows, "bottom-up" as it shrinks (a step back plays its move backwards), so
+ * on the screen it always runs from the top — and on a step back the squares
+ * BELOW the front are the flipped ones: the slide it goes back to (the one
+ * "going", in the move's own terms) comes in above the front. Square k's
+ * place across the front, −1 (above) … 1 (below): `sweepAt`.
+ */
+function sweepFront(grid: Grid, g: number, from: WaveFrom) {
+  const e = STEP_EDGE * grid.cell;
+  // From just over the grid's first row to just past its last (the grid
+  // runs a little past the screen at both ends).
+  const top = grid.y[0];
+  const reach = grid.rows * grid.cell + 2 * e;
+  const p = from === "bottom-up" ? 1 - g : g;
+  return { front: top - e + p * reach, e, back: from === "bottom-up" };
+}
+/** Row j's place across the front: −1 or less, all flipped; 1 or more, none. */
+function rowAt(grid: Grid, j: number, s: { front: number; e: number }) {
+  const cy = grid.y[j] + grid.cell / 2;
+  return (cy - s.front) / s.e;
+}
+/** Has square k (in row place `d`) flipped to the slide coming? */
+function flipped(grid: Grid, k: number, d: number) {
+  return d <= -1 ? true : d >= 1 ? false : grid.seed[k] > (d + 1) / 2;
+}
+/** Square k's place across the front, −1 … 1 (beyond: out of it). */
+export function sweepAt(grid: Grid, g: number, from: WaveFrom) {
+  const s = sweepFront(grid, g, from);
+  return (k: number) => rowAt(grid, k % grid.rows, s);
+}
+/** Is square k showing the slide coming? (A step back: the slide it goes
+ *  back to is the one "going", in the move's own terms — see `sweepClip`.) */
+export function sweepFlipped(grid: Grid, g: number, from: WaveFrom) {
+  const s = sweepFront(grid, g, from);
+  return (k: number) => {
+    const d = rowAt(grid, k % grid.rows, s);
+    return s.back ? !flipped(grid, k, d) : flipped(grid, k, d);
+  };
+}
+/**
+ * The clip of a step's view at time-share `g`, in the band's squares: "in"
+ * shows the squares flipped, "out" the rest. Same returns as `clipFor`:
+ * "none" when the view shows whole, "" when nothing of it is left.
+ */
+export function sweepClip(grid: Grid, g: number, role: "out" | "in", from: WaveFrom): string {
+  const s = sweepFront(grid, g, from);
+  const C = grid.cell;
+  const f = (v: number) => v.toFixed(1);
+  const left = grid.x[0] - 0.5;
+  const width = grid.cols * C + 1;
+  // A step back turns the rule over: the front still comes down, and the
+  // view "going" in the move's own terms is the one above it.
+  const shows = (k: number, d: number) => {
+    const on = s.back ? !flipped(grid, k, d) : flipped(grid, k, d);
+    return role === "in" ? on : !on;
+  };
+  let path = "";
+  let shown = 0;
+  let block = -1; // the first row of a run of rows shown whole
+  const closeBlock = (j: number) => {
+    if (block < 0) return;
+    path += `M${f(left)} ${f(grid.y[block] - 0.5)}h${f(width)}v${f((j - block) * C + 1)}h-${f(width)}z`;
+    block = -1;
+  };
+  for (let j = 0; j < grid.rows; j++) {
+    const d = rowAt(grid, j, s);
+    // Wholly one way or the other: no square of it to look at.
+    if (d <= -1 || d >= 1) {
+      const whole = shows(j, d); // any square of the row answers for all
+      if (whole) {
+        shown += grid.cols;
+        if (block < 0) block = j;
+      } else closeBlock(j);
+      continue;
+    }
+    closeBlock(j);
+    let run = -1;
+    for (let i = 0; i <= grid.cols; i++) {
+      const k = i * grid.rows + j;
+      if (i < grid.cols && shows(k, d)) {
+        shown++;
+        if (run < 0) run = i;
+        continue;
+      }
+      if (run >= 0) {
+        const k0 = run * grid.rows + j;
+        path += `M${f(grid.x[k0] - 0.5)} ${f(grid.y[k0] - 0.5)}h${f((i - run) * C + 1)}v${f(C + 1)}h-${f((i - run) * C + 1)}z`;
+        run = -1;
+      }
+    }
+  }
+  closeBlock(grid.rows);
+  if (shown === grid.n) return "none";
   return path ? `path("${path}")` : "";
 }

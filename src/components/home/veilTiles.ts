@@ -18,7 +18,15 @@
  */
 
 import { RAINBOW } from "@/components/home/MoodField";
-import { turned, type Grid } from "@/components/home/pixelDissolve";
+import { hash, turned, type Grid } from "@/components/home/pixelDissolve";
+
+/** THE BAND'S SQUARES (2026-12-10 — a step's, and the charge's, are the foot
+ *  band's 7px since then: pixelDissolve, STEP_CELL). A tile on every one of
+ *  them read as a grey smear, and was thousands to draw a frame: below
+ *  SMALL_CELL only BAND_SHARE of the squares light, each by its own fixed
+ *  chance — a glitter, as the band's own squares blink. */
+const SMALL_CELL = 12;
+const BAND_SHARE = 0.32;
 
 /** Shares of the squares that carry a dark core, and that light solid. */
 const CORE_SHARE = 0.09;
@@ -89,6 +97,22 @@ export function paintTurn(ctx: CanvasRenderingContext2D, grid: Grid, start: Floa
   }
 }
 
+/** A step's tiles in the band's squares (pixelDissolve, sweepClip): along the
+ *  front only, each lit by how near the middle of the front it stands
+ *  (`at`, its place across it, −1 … 1), and only BAND_SHARE of them. */
+export function paintSweep(ctx: CanvasRenderingContext2D, grid: Grid, at: (k: number) => number, creative: boolean) {
+  for (let j = 0; j < grid.rows; j++) {
+    const d = at(j); // column 0 of row j: the row's place
+    if (d <= -1 || d >= 1) continue;
+    const a = Math.sin(Math.PI * ((d + 1) / 2));
+    if (a <= 0.004) continue;
+    for (let i = 0; i < grid.cols; i++) {
+      const k = i * grid.rows + j;
+      if (hash(k, 29) < BAND_SHARE) tile(ctx, grid, k, a, creative);
+    }
+  }
+}
+
 /** How lit each square is by a charge of `charge` (0 … 1): the squares
  *  nearest the corners first, in the order of the corners' dissolve (`order`,
  *  its starts), with a soft inner edge. Null when nothing is lit. */
@@ -110,9 +134,12 @@ export function chargeLight(grid: Grid, order: Float32Array, charge: number): Fl
  *  some lit solid (graphite, or paint on the creative side). */
 export function paintCharge(ctx: CanvasRenderingContext2D, grid: Grid, light: Float32Array, creative: boolean) {
   const side = grid.cell;
+  // In the band's small squares, only some light (BAND_SHARE).
+  const share = side < SMALL_CELL ? BAND_SHARE : 1;
   for (let k = 0; k < grid.n; k++) {
     const a = light[k];
     if (a <= 0.004) continue;
+    if (share < 1 && hash(k, 53) >= share) continue;
     const e = side * (0.7 + 0.3 * a) - 2;
     const x = grid.x[k] + (side - e) / 2;
     const y = grid.y[k] + (side - e) / 2;
