@@ -209,11 +209,19 @@ function glanceFacts(onCertificate: () => void, stacked = false): Fact[] {
   ];
 }
 
-/** One fact: its mark and heading, its value under; flush right on the right. */
-function FactItem({ f, className = "" }: { f: Fact; className?: string }) {
+/** One fact: its mark and heading, its value under; flush right on the right.
+ *  `big`: the heading (and its mark) at FOUR times the size — the columns
+ *  under the code windows (owner, 2026-12-10: "i want the four headings to
+ *  be of double the font size", then "keep b tech and mtech font size small.
+ *  and further double the four headlines"). The lines under them stay small.
+ *  Full size from a screen ~875px tall; shorter, they ease down with the
+ *  height (6svh), to twice the size at the least — at a fixed four times, a
+ *  short laptop or a phone held sideways had room for only half the brain
+ *  under them (HeroStage fits the brain under the columns). */
+function FactItem({ f, className = "", big = false }: { f: Fact; className?: string; big?: boolean }) {
   return (
-    <li className={`flex min-w-0 flex-col gap-1 ${className} ${f.right ? "items-end text-right" : ""}`}>
-      <span className={`font-graff flex min-w-0 items-center gap-[0.45em] text-[0.82rem] font-extrabold leading-none text-neutral-900 ${f.right ? "justify-end" : ""}`}>
+    <li className={`flex min-w-0 flex-col ${big ? "gap-1.5" : "gap-1"} ${className} ${f.right ? "items-end text-right" : ""}`}>
+      <span className={`font-graff flex min-w-0 items-center gap-[0.45em] ${big ? "text-[clamp(1.64rem,6svh,3.28rem)]" : "text-[0.82rem]"} font-extrabold leading-none text-neutral-900 ${f.right ? "justify-end" : ""}`}>
         <span className={MARK}>{f.mark}</span>
         <span className="truncate">{f.heading}</span>
       </span>
@@ -253,10 +261,26 @@ const CODE_FOOT = "(1.25rem + (0.6rem * 1.55 + 0.375rem + 9 * 0.58rem * 1.55) / 
  *  degrees one under the other. The label stays over the left column; the
  *  right one starts level with it. Below `lg` there are no windows, and the
  *  glance stays at the foot (GlanceRow). */
-function GlanceColumns({ onCertificate }: { onCertificate: () => void }) {
+function GlanceColumns({ onCertificate, onBottom }: { onCertificate: () => void; onBottom?: (px: number) => void }) {
   const facts = glanceFacts(onCertificate, true);
+  // Where the taller column ends, px from the slide's top (0 while hidden,
+  // below `lg`): HeroStage keeps the brain under it since the headings went
+  // to four times their size (2026-12-10).
+  const leftRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const onBottomRef = useRef(onBottom);
+  useEffect(() => {
+    onBottomRef.current = onBottom;
+  }, [onBottom]);
+  useEffect(() => {
+    const cols = [leftRef.current, rightRef.current].filter((c): c is HTMLDivElement => !!c);
+    const report = () => onBottomRef.current?.(Math.max(0, ...cols.map((c) => (c.offsetHeight ? c.offsetTop + c.offsetHeight : 0))));
+    const ro = new ResizeObserver(report);
+    cols.forEach((c) => ro.observe(c));
+    return () => ro.disconnect();
+  }, []);
   const column = (right: boolean) => (
-    <div className={`absolute ${right ? "right-[8vw] items-end" : "left-[8vw]"} flex flex-col gap-2`} style={{ top: `calc(${CODE_FOOT} + 0.6rem)` }}>
+    <div ref={right ? rightRef : leftRef} className={`absolute ${right ? "right-[8vw] items-end" : "left-[8vw]"} flex flex-col gap-2`} style={{ top: `calc(${CODE_FOOT} + 0.6rem)` }}>
       <p aria-hidden={right || undefined} className={`${META} ${right ? "invisible" : ""}`}>
         At a glance
       </p>
@@ -265,7 +289,7 @@ function GlanceColumns({ onCertificate }: { onCertificate: () => void }) {
         {facts
           .filter((f) => !!f.right === right)
           .map((f) => (
-            <FactItem key={f.key} f={f} />
+            <FactItem key={f.key} f={f} big />
           ))}
       </ul>
     </div>
@@ -344,7 +368,18 @@ function FactsRow() {
   );
 }
 
-export function BrainFooter({ active, onHeight }: { active: boolean; /** Its height, px, as it changes (HeroStage places the brain by it). */ onHeight?: (h: number) => void }) {
+export function BrainFooter({
+  active,
+  onHeight,
+  onGlance,
+}: {
+  active: boolean;
+  /** Its height, px, as it changes (HeroStage places the brain by it). */
+  onHeight?: (h: number) => void;
+  /** On a computer, where the glance columns end, px from the top (HeroStage
+   *  keeps the brain under them). */
+  onGlance?: (bottom: number) => void;
+}) {
   const reduceMotion = useReducedMotion() ?? false;
   // Which face is up under the glance: the stack first, then life & learning.
   // It turns only while the brain slide is on screen, and holds while the
@@ -384,7 +419,7 @@ export function BrainFooter({ active, onHeight }: { active: boolean; /** Its hei
   return (
     <>
     {/* On a computer, the glance under the code windows (2026-12-08). */}
-    <GlanceColumns onCertificate={() => setCertificate(true)} />
+    <GlanceColumns onCertificate={() => setCertificate(true)} onBottom={onGlance} />
     <div ref={footRef} className="pointer-events-none absolute inset-x-0 bottom-[calc(7%+0.9rem)] z-20 px-4 short-phone:bottom-[calc(7%+0.45rem)] sm:px-8 lg:px-[5vw]">
       {/* At a glance — just under the brain, below `lg` (on a computer it
           stands under the code windows since 2026-12-08, GlanceColumns). */}

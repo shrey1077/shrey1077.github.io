@@ -93,6 +93,12 @@ const BRAIN_RISE = -34; // px
  *      "these elements i want shifted up just below our code boxes on either
  *      sides" — BrainFooter), so the room the lift made below it is not
  *      needed, and lifted, the brain's doodles ran into the degrees.
+ *      ⚠ And since 2026-12-10 (owner: "further double the four headlines"),
+ *      under the glance columns, not the mark, where they reach lower: the
+ *      brain's ink stands GLANCE_GAP clear of both the columns' foot
+ *      (BrainFooter reports it) and the row along the foot, and where the
+ *      room between is shorter than the brain, the brain is drawn SMALLER
+ *      to fit it (brainPlace.fit) — at 4× the headings ran into its splash.
  *  Worked out from the brain's INK — the highest and lowest rows of the
  *  frames with anything drawn on them, splash included (INK_TOP, INK_BOTTOM;
  *  read off the canvas at rest) — so the gap is the visible one. The rise is
@@ -107,6 +113,9 @@ const PHONE_WORDS = 30;
 const FOOT_LIFT = 14;
 /** The width from which the code windows show (Tailwind's `lg`), px. */
 const CODE_WINDOWS_MIN = 1024;
+/** On a computer, the brain's ink to the glance columns over it and to the
+ *  row along the foot, px. */
+const GLANCE_GAP = 12;
 
 /** …and a touch right, so the brain's own grey/colour division lands where
  *  the portrait orb's seam does.
@@ -259,6 +268,8 @@ export function HeroStage() {
   // The facts' height along the foot (BrainFooter), for the brain's place on
   // an upright screen.
   const [footH, setFootH] = useState(0);
+  // Where the glance columns end on a computer (BrainFooter; 0 below `lg`).
+  const [glanceB, setGlanceB] = useState(0);
 
   /* ⚠ THE FIRST STEP IN SQUARES TOO (owner, 2026-10-14: "need the pixel
      transition effect in between slide 1 and 2"). As the orb slide rides
@@ -365,28 +376,38 @@ export function HeroStage() {
     if (strip && stripFw && stageW) strip.scrollLeft = Math.max(0, DISC_CX * stripFw - stageW / 2);
   }, [stripFw, stageW]);
 
-  // Where the brain stands (see BRAIN_RISE and the lift under it).
-  const brainRise = (() => {
-    if (!size || !markH) return BRAIN_RISE;
+  // Where the brain stands (see BRAIN_RISE and the lift under it), and on a
+  // computer how much of its size it keeps (fit).
+  const brainPlace = (() => {
+    const at = (rise: number, fit = 1) => ({ rise: Math.round(rise), fit });
+    if (!size || !markH) return at(BRAIN_RISE);
     const { w, h } = size;
     const k = (centreScale * Math.min(h, (w * BRAIN_FRAME_H) / BRAIN_FRAME_W)) / BRAIN_FRAME_H;
     const markFootAtTop = h * MARK_TOP + markH;
     if (tallCompact) {
-      if (!footH) return BRAIN_RISE;
+      if (!footH) return at(BRAIN_RISE);
       const wordsFoot = markFootAtTop + PHONE_WORDS;
       const footTop = h * (1 - BAND_H) - FOOT_LIFT - footH;
       const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k;
-      return Math.round(BRAIN_RISE + Math.min(0, (wordsFoot + footTop) / 2 - inkMid));
+      return at(BRAIN_RISE + Math.min(0, (wordsFoot + footTop) / 2 - inkMid));
     }
     if (w >= CODE_WINDOWS_MIN && footH) {
       const footTop = h * (1 - BAND_H) - FOOT_LIFT - footH;
-      const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k;
-      return Math.round(BRAIN_RISE + (markFootAtTop + footTop) / 2 - inkMid);
+      const top = glanceB ? Math.max(markFootAtTop, glanceB + GLANCE_GAP) : markFootAtTop;
+      const bottom = glanceB ? footTop - GLANCE_GAP : footTop;
+      // Smaller only when the room is shorter than the brain's ink.
+      const fit = Math.max(0.5, Math.min(1, (bottom - top) / ((INK_BOTTOM - INK_TOP) * k)));
+      // The footage scales about the stage's middle: the ink's middle, at
+      // that size, onto the room's.
+      const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k * fit;
+      return at(BRAIN_RISE + (top + bottom) / 2 - inkMid, fit);
     }
     const inkTop = h / 2 + BRAIN_RISE + (INK_TOP - BRAIN_FRAME_H / 2) * k;
     const lift = Math.max(0, Math.min(h * LIFT_MAX, inkTop - (markFootAtTop + LIFT_GAP)));
-    return Math.round(BRAIN_RISE - lift);
+    return at(BRAIN_RISE - lift);
   })();
+  const brainRise = brainPlace.rise;
+  const brainScale = centreScale * brainPlace.fit;
 
   // The mark rides the camera from the foot (half size) to the top (full).
   // ⚠ Its drop is a motion value, not a closure, so a resize reaches it.
@@ -465,7 +486,7 @@ export function HeroStage() {
             ⚠ ALSO before the footage: its LINES carry no z-index, so the brain
             paints over them and they leave from behind it; its TEXT is z-30,
             over everything. See LeftRightBrain. */}
-        <LeftRightBrain brain={{ scale: centreScale, shiftX: BRAIN_SHIFT_X, rise: brainRise }} />
+        <LeftRightBrain brain={{ scale: brainScale, shiftX: BRAIN_SHIFT_X, rise: brainRise }} />
 
         {/* The footage — settles in on mount. */}
         <motion.div
@@ -473,7 +494,7 @@ export function HeroStage() {
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{
             opacity: 1,
-            scale: centreScale,
+            scale: brainScale,
             x: BRAIN_SHIFT_X,
             y: brainRise,
             originX: 0.5,
@@ -491,7 +512,7 @@ export function HeroStage() {
             taking turns (owner, 2026-10-15: "below brain artwork, remove
             sections …"). The section pins that stood here (BrainPins) are
             unlinked — the band is the way into either side now. */}
-        <BrainFooter active={onBrain} onHeight={setFootH} />
+        <BrainFooter active={onBrain} onHeight={setFootH} onGlance={setGlanceB} />
 
         {/* The facts' tab stood here, under the brain, until 2026-10-11: it
             is part of the fixed band now (FootBand, FactsTab). */}
