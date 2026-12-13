@@ -210,18 +210,19 @@ function glanceFacts(onCertificate: () => void, stacked = false): Fact[] {
 }
 
 /** One fact: its mark and heading, its value under; flush right on the right.
- *  `big`: the heading (and its mark) at FOUR times the size — the columns
- *  under the code windows (owner, 2026-12-10: "i want the four headings to
- *  be of double the font size", then "keep b tech and mtech font size small.
- *  and further double the four headlines"). The lines under them stay small.
+ *  `big`: the heading (and its mark) at TWICE the size — the columns under
+ *  the code windows (owner, 2026-12-10: "i want the four headings to be of
+ *  double the font size", then "keep b tech and mtech font size small. and
+ *  further double the four headlines", then 2026-12-13, "bigger brain
+ *  headings review: reduce by half"). The lines under them stay small.
  *  Full size from a screen ~875px tall; shorter, they ease down with the
- *  height (6svh), to twice the size at the least — at a fixed four times, a
- *  short laptop or a phone held sideways had room for only half the brain
- *  under them (HeroStage fits the brain under the columns). */
+ *  height (3svh), to the small size at the least, so a short laptop keeps
+ *  room for the brain under them (HeroStage fits the brain under the
+ *  columns). */
 function FactItem({ f, className = "", big = false }: { f: Fact; className?: string; big?: boolean }) {
   return (
     <li className={`flex min-w-0 flex-col ${big ? "gap-1.5" : "gap-1"} ${className} ${f.right ? "items-end text-right" : ""}`}>
-      <span className={`font-graff flex min-w-0 items-center gap-[0.45em] ${big ? "text-[clamp(1.64rem,6svh,3.28rem)]" : "text-[0.82rem]"} font-extrabold leading-none text-neutral-900 ${f.right ? "justify-end" : ""}`}>
+      <span className={`font-graff flex min-w-0 items-center gap-[0.45em] ${big ? "text-[clamp(0.82rem,3svh,1.64rem)]" : "text-[0.82rem]"} font-extrabold leading-none text-neutral-900 ${f.right ? "justify-end" : ""}`}>
         <span className={MARK}>{f.mark}</span>
         <span className="truncate">{f.heading}</span>
       </span>
@@ -265,7 +266,7 @@ function GlanceColumns({ onCertificate, onBottom }: { onCertificate: () => void;
   const facts = glanceFacts(onCertificate, true);
   // Where the taller column ends, px from the slide's top (0 while hidden,
   // below `lg`): HeroStage keeps the brain under it since the headings went
-  // to four times their size (2026-12-10).
+  // to four times their size (2026-12-10; halved again 2026-12-13).
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
   const onBottomRef = useRef(onBottom);
