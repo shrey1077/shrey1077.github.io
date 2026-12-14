@@ -47,7 +47,7 @@ import { DURATION, EASE_IN_OUT, EASE_OUT } from "@/constants/motion";
 import { CircuitBackdrop } from "@/components/home/CircuitBackdrop";
 import { BrainFooter } from "@/components/home/BrainFooter";
 import { BrainHalfShade } from "@/components/home/BrainHalfShade";
-import { AboutIntro } from "@/components/home/AboutMe";
+import { AboutMe } from "@/components/home/AboutMe";
 import { PixelButton } from "@/components/home/PixelButton";
 import { useFlight } from "@/components/home/flight";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -177,6 +177,18 @@ const MARK_TOP = 0.032;
 const MARK_SMALL = 0.5;
 const MARK_GAP_BELOW = 14;
 
+/** THE BUTTONS BESIDE THE MARK (owner, 2026-12-14: "keep the text below my
+ *  pic in the pop up only activated by a button placed in left side of
+ *  portfolio 2026 text. Also move the download resume button under it, keep
+ *  smaller buttons"): About me over Download Resume, small (PixelButton
+ *  `xs`), one width, standing SIDE_GAP px left of the half-size mark at the
+ *  foot of the orb slide, their foot on the mark's foot. The stack over them
+ *  keeps SIDE_CLEAR px off their top. */
+const SIDE_GAP = 18;
+/** …and 10px on a phone, where the room left of the mark is ~100px. */
+const SIDE_GAP_PHONE = 10;
+const SIDE_CLEAR = 16;
+
 /** ⚠ Split from SITE.name rather than hard-coded, the same way SiteFooter does
  *  it — the two halves take different faces, so they cannot be one string. */
 const [NAME_FIRST, ...NAME_REST] = SITE.name.split(" ");
@@ -212,6 +224,21 @@ function useLayoutHeight(ref: React.RefObject<HTMLElement | null>) {
     return () => ro.disconnect();
   }, [ref]);
   return h;
+}
+
+/** An element's layout width (transforms ignored), kept current. */
+function useLayoutWidth(ref: React.RefObject<HTMLElement | null>) {
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => setW(el.offsetWidth);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return w;
 }
 
 export function HeroStage() {
@@ -311,10 +338,16 @@ export function HeroStage() {
   // layout, so neither is guessed.
   const markRef = useRef<HTMLDivElement>(null);
   const markH = useLayoutHeight(markRef);
+  // The mark's own width (its words, not the full-width row), and the
+  // buttons' height beside it.
+  const markWordsRef = useRef<HTMLParagraphElement>(null);
+  const markW = useLayoutWidth(markWordsRef);
+  const sideRef = useRef<HTMLDivElement>(null);
+  const sideH = useLayoutHeight(sideRef);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const nameH = useLayoutHeight(nameRef);
-  // What stands under the orb — the first paragraph about the owner and the
-  // resume's button since 2026-12-05 (the About Me and Resume buttons until
+  // What stands under the orb — the bold headline since 2026-12-14 (the
+  // first paragraph about the owner and the resume's button from 2026-12-05 (the About Me and Resume buttons until
   // then; the education line stood there too, 2026-10-15 to 2026-10-19) —
   // part of the stack, so it counts into the room the orb has.
   const eduRef = useRef<HTMLDivElement>(null);
@@ -326,6 +359,9 @@ export function HeroStage() {
   // middle, FACTS_RISE higher; the facts are in the band's corners now.)
   const markFoot = size ? size.h * (1 - BAND_H) - MARK_GAP_BELOW : 0;
   const markTopSmall = markFoot - MARK_SMALL * markH;
+  // The stack's floor: CAPTION_CLEAR over the mark, and SIDE_CLEAR over the
+  // buttons beside it, whichever is higher.
+  const stackFoot = Math.min(markTopSmall - CAPTION_CLEAR, markFoot - sideH - SIDE_CLEAR);
 
   // A phone held upright (PHONE_UP): the frame wide enough for the ring to
   // take PHONE_RING of the width — or as wide as the room under the name
@@ -334,7 +370,7 @@ export function HeroStage() {
   // trimmed), the ring centred in it.
   const phone = (() => {
     if (!phoneUp || !size) return null;
-    const room = markTopSmall - CAPTION_CLEAR - captionH - PHONE_GAPS;
+    const room = stackFoot - captionH - PHONE_GAPS;
     const ringH = RING_FOOT - RING_TOP;
     const fw = Math.max(0, Math.min((PHONE_RING * size.w) / RING_W, (room / (ringH + 0.04)) * ORB_ASPECT));
     const fh = fw / ORB_ASPECT;
@@ -355,7 +391,7 @@ export function HeroStage() {
           // (Capped at 720px — a portrait tablet's width, 2026-10-11; it was 460,
           // which left the orb small on a tablet.)
           tallCompact ? Math.min(size.w * 0.94, 720) : size.w * (1 - 2 * ORB_SIDE),
-          (markTopSmall - CAPTION_CLEAR - captionH - size.h * ORB_TOP) * ORB_ASPECT,
+          (stackFoot - captionH - size.h * ORB_TOP) * ORB_ASPECT,
         ),
       )
     : 0;
@@ -363,7 +399,7 @@ export function HeroStage() {
   // the mark — on a portrait phone the orb is held by the width, and the stack
   // would sit up top over an empty half-screen (2026-10-11).
   const stackTop = size
-    ? Math.max(size.h * ORB_TOP, (markTopSmall - CAPTION_CLEAR - captionH - orbW / ORB_ASPECT) / 2)
+    ? Math.max(size.h * ORB_TOP, (stackFoot - captionH - orbW / ORB_ASPECT) / 2)
     : 0;
 
   // The phone's strip opens with the photo in the middle of the screen; the
@@ -545,7 +581,7 @@ export function HeroStage() {
           className="absolute inset-x-0 flex flex-col items-center"
           style={
             tallCompact && size
-              ? { top: 0, height: Math.max(0, markTopSmall - CAPTION_CLEAR), justifyContent: "space-evenly" }
+              ? { top: 0, height: Math.max(0, stackFoot), justifyContent: "space-evenly" }
               : { top: size ? stackTop : `${ORB_TOP * 100}%` }
           }
         >
@@ -643,15 +679,46 @@ export function HeroStage() {
               transition={{ duration: DURATION.verySlow, ease: EASE_OUT }}
               className="flex flex-col items-center gap-[clamp(0.7rem,1.8vh,1.15rem)]"
             >
-              <AboutIntro className="w-[min(80vw,38rem)] text-[clamp(0.8rem,0.7rem+0.4vw,0.98rem)]" />
-              <span className="pointer-events-auto inline-block">
-                <PixelButton side="logic" size="sm" href={SITE.resume} download="Shrey_Singh_Resume.pdf">
-                  Download Resume <span aria-hidden>↓</span>
-                </PixelButton>
-              </span>
+              {/* ⚠ Since 2026-12-14 ONE BOLD LINE (SITE.headline; owner: "under
+                  my pic keep bold headline text"): the paragraph went into the
+                  About me pop-up only, and the resume's button beside the
+                  mark, under About me (the pair below). */}
+              <p
+                data-hero-headline
+                className="w-[min(86vw,40rem)] text-balance text-center text-[clamp(1.05rem,0.75rem+1.1vw,1.7rem)] font-bold leading-[1.15] tracking-[-0.01em] text-neutral-900"
+              >
+                {SITE.headline}
+              </p>
             </motion.div>
           </div>
         </div>
+        {/* About me over Download Resume, small, left of the mark at the foot
+            (SIDE_GAP) — on the orb slide only: they leave with it, and the
+            mark climbs alone. Laid out from the start (the stack keeps clear
+            of them, and their height is measured from the first layout),
+            shown with the orb, fading in with it. On a phone the resume's
+            reads "Resume ↓": the full words would run off the screen's edge
+            beside the mark. */}
+        <motion.div
+          ref={sideRef}
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: orbW > 0 && markW > 0 ? 1 : 0 }}
+          transition={{ duration: DURATION.verySlow, ease: EASE_OUT }}
+          className="absolute flex flex-col items-stretch gap-1.5"
+          style={{
+            top: size ? markFoot - sideH : 0,
+            right: size ? size.w / 2 + (markW * MARK_SMALL) / 2 + (size.w < 640 ? SIDE_GAP_PHONE : SIDE_GAP) : 0,
+            visibility: size && orbW > 0 && markW > 0 && sideH > 0 ? "visible" : "hidden",
+          }}
+        >
+          <AboutMe size="xs" className="w-full" />
+          <span className="pointer-events-auto inline-block w-full">
+            <PixelButton side="logic" size="xs" className="w-full" href={SITE.resume} download="Shrey_Singh_Resume.pdf">
+              <span className="hidden sm:inline">Download Resume</span>
+              <span className="sm:hidden">Resume</span> <span aria-hidden>↓</span>
+            </PixelButton>
+          </span>
+        </motion.div>
       </motion.div>
 
       {/* ── Common, in front of both slides. */}
@@ -673,7 +740,7 @@ export function HeroStage() {
         className="pointer-events-none absolute inset-x-0 top-[3.2%] z-30 flex justify-center"
         style={{ y: markY, scale: markScale, originX: 0.5, originY: 0, visibility: markShown }}
       >
-        <p className="flex flex-col items-end leading-none">
+        <p ref={markWordsRef} className="flex flex-col items-end leading-none">
           {/* ⚠ The name over the orb takes this size (owner, 2026-10-11). */}
           <span className="face-logic text-[clamp(1.9rem,4.6vw,4rem)] font-bold leading-none tracking-[0.22em] text-neutral-900">
             PORTFOLIO

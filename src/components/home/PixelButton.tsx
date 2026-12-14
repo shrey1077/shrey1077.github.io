@@ -270,7 +270,9 @@ export function PixelButton({
   download?: string;
   onClick?: () => void;
   children: React.ReactNode;
-  size?: "sm" | "md";
+  /** `xs`: the pair beside the PORTFOLIO mark on the first slide (owner,
+   *  2026-12-14: "keep smaller buttons"). */
+  size?: "xs" | "sm" | "md";
   className?: string;
   ariaLabel?: string;
   ariaExpanded?: boolean;
@@ -282,7 +284,7 @@ export function PixelButton({
     side === "logic"
       ? "bg-neutral-900"
       : "bg-[linear-gradient(90deg,#ff2e8b,#ff8a00,#f5c518,#7fbf2e,#00a6a6,#3f6ad8,#7a3fb0)]";
-  const pad = size === "sm" ? "h-9 px-4 text-[0.6rem]" : "h-11 px-4 text-[0.68rem] sm:px-5";
+  const pad = size === "xs" ? "h-7 px-2 text-[0.54rem] sm:px-3" : size === "sm" ? "h-9 px-4 text-[0.6rem]" : "h-11 px-4 text-[0.68rem] sm:px-5";
   const face =
     side === "logic"
       ? "font-graff uppercase tracking-[0.2em]"
@@ -294,7 +296,7 @@ export function PixelButton({
       } ${pad}`}
     >
       <PixelGround side={side} />
-      <span className={`relative flex items-center gap-2 whitespace-nowrap leading-none ${face} ${size === "sm" && side === "creative" ? "!text-[0.72rem]" : ""}`}>
+      <span className={`relative flex items-center gap-2 whitespace-nowrap leading-none ${face} ${size === "sm" && side === "creative" ? "!text-[0.72rem]" : ""} ${size === "xs" && side === "logic" ? "max-sm:!tracking-[0.1em]" : ""}`}>
         {children}
       </span>
     </span>

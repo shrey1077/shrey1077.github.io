@@ -1,9 +1,12 @@
 "use client";
 
 /**
- * Since 2026-12-05 the first slide shows the account's first paragraph under
- * the photo, with "…Read more" opening the pop-up (AboutIntro); the button
- * (AboutMe) is kept, unused.
+ * Since 2026-12-14 the button (AboutMe) is back, small, beside the PORTFOLIO
+ * mark on the first slide, and the account shows ONLY in its pop-up (owner:
+ * "keep the text below my pic in the pop up only activated by a button placed
+ * in left side of portfolio 2026 text"). From 2026-12-05 to then the first
+ * paragraph stood under the photo with "…Read more" opening the pop-up
+ * (AboutIntro — kept, unused now).
  *
  * AboutMe — the "About me" button on the first slide, and the pop-up it
  * opens (owner, 2026-10-16: "Love this for a About me Button at 1st slide
@@ -161,7 +164,7 @@ export function AboutIntro({ className = "" }: { className?: string }) {
   );
 }
 
-export function AboutMe() {
+export function AboutMe({ size = "sm", className = "" }: { size?: "xs" | "sm"; className?: string }) {
   const reduceMotion = useReducedMotion() ?? false;
   const [open, setOpen] = useState(false);
   // Nothing in the portal until first asked for — the page is built ahead of
@@ -170,8 +173,8 @@ export function AboutMe() {
   if (open && !ever) setEver(true);
   return (
     <>
-      <span className="pointer-events-auto inline-block">
-        <PixelButton side="logic" size="sm" onClick={() => setOpen(true)} ariaHaspopup="dialog">
+      <span className={`pointer-events-auto inline-block ${className}`}>
+        <PixelButton side="logic" size={size} className="w-full" onClick={() => setOpen(true)} ariaHaspopup="dialog">
           About me <span aria-hidden>→</span>
         </PixelButton>
       </span>

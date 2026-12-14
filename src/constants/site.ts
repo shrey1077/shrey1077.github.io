@@ -18,6 +18,10 @@ export const SITE = {
    *  2026-10-26: "title under my name will be Brand Designer & AI
    *  Generalist"; "Designer & AI Filmmaker" from 2026-10-15). */
   tagline: "Brand Designer & AI Generalist",
+  /** The bold line under the photo on the first slide (owner, 2026-12-14:
+   *  "under my pic keep bold headline text"); it took the place of the first
+   *  paragraph of About me, which is now only in its pop-up. */
+  headline: "Half logic. Half imagination.",
   /** The edition on the landing's PORTFOLIO mark. */
   edition: "2026",
   /** Script monogram shown in the hero identity mark. */
