@@ -696,12 +696,19 @@ export function HeroStage() {
               {/* ⚠ Since 2026-12-14 ONE BOLD LINE (SITE.headline; owner: "under
                   my pic keep bold headline text"): the paragraph went into the
                   About me pop-up only, and the resume's button beside the
-                  mark, under About me (the pair below). */}
+                  mark, under About me (the pair below).
+                  ⚠ Since 2026-12-15 BOLD AND BEAUTIFUL (owner): bigger and
+                  heavier, in the landing's own Helvetica (.type-home sets it
+                  on everything here, so no font class would win anyway), split
+                  like the photo — the logic half in black, the imagination half
+                  in the rainbow (.hero-headline-paint, globals.css). Each half
+                  stays whole, so a narrow screen breaks between them. */}
               <p
                 data-hero-headline
-                className="w-[min(86vw,40rem)] text-balance text-center text-[clamp(1.05rem,0.75rem+1.1vw,1.7rem)] font-bold leading-[1.15] tracking-[-0.01em] text-neutral-900"
+                className="w-[min(92vw,62rem)] text-center text-[clamp(1.35rem,0.8rem+1.75vw,2.25rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-neutral-950"
               >
-                {SITE.headline}
+                <span className="inline-block whitespace-nowrap">{SITE.headline.logic}</span>{" "}
+                <span className="hero-headline-paint inline-block whitespace-nowrap">{SITE.headline.imagination}</span>
               </p>
             </motion.div>
           </div>

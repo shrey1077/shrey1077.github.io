@@ -20,8 +20,12 @@ export const SITE = {
   tagline: "Brand Designer & AI Generalist",
   /** The bold line under the photo on the first slide (owner, 2026-12-14:
    *  "under my pic keep bold headline text"); it took the place of the first
-   *  paragraph of About me, which is now only in its pop-up. */
-  headline: "Half logic. Half imagination.",
+   *  paragraph of About me, which is now only in its pop-up. Since
+   *  2026-12-15 (owner picked it from eight: "i like 8, make it bold and
+   *  beautiful") in two halves, like the photo: the logic half set in black,
+   *  the imagination half in the site's paint. Until then "Half logic. Half
+   *  imagination." */
+  headline: { logic: "Strategy-led design.", imagination: "Imagination-led film." },
   /** The edition on the landing's PORTFOLIO mark. */
   edition: "2026",
   /** Script monogram shown in the hero identity mark. */
