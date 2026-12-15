@@ -702,10 +702,14 @@ export function HeroStage() {
                   on everything here, so no font class would win anyway), split
                   like the photo — the logic half in black, the imagination half
                   in the rainbow (.hero-headline-paint, globals.css). Each half
-                  stays whole, so a narrow screen breaks between them. */}
+                  stays whole, so a narrow screen breaks between them.
+                  1.6 times that size since the same day (owner: "increase font
+                  size by 1.6 multiplier"): too wide for one line in the box, so
+                  the halves stack everywhere; on the narrowest phones 9.6vw
+                  keeps "Imagination-led film." (9.2 sizes wide) inside it. */}
               <p
                 data-hero-headline
-                className="w-[min(92vw,62rem)] text-center text-[clamp(1.35rem,0.8rem+1.75vw,2.25rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-neutral-950"
+                className="w-[min(92vw,62rem)] text-center text-[length:clamp(min(2.16rem,9.6vw),1.28rem+2.8vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-neutral-950"
               >
                 <span className="inline-block whitespace-nowrap">{SITE.headline.logic}</span>{" "}
                 <span className="hero-headline-paint inline-block whitespace-nowrap">{SITE.headline.imagination}</span>
