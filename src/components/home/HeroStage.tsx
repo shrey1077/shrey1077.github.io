@@ -181,9 +181,15 @@ const MARK_GAP_BELOW = 14;
  *  pic in the pop up only activated by a button placed in left side of
  *  portfolio 2026 text. Also move the download resume button under it, keep
  *  smaller buttons"): About me over Download Resume, small (PixelButton
- *  `xs`), one width, standing SIDE_GAP px left of the half-size mark at the
- *  foot of the orb slide, their foot on the mark's foot. The stack over them
- *  keeps SIDE_CLEAR px off their top. */
+ *  `xs`), one width.
+ *  ⚠ Since 2026-12-15 IN THE LEFT FOOT CORNER (owner: "keep these buttons at
+ *  10% margin from left bottom corner"): SIDE_INSET of the width in from the
+ *  left edge, their foot SIDE_INSET of the height up from the screen's foot.
+ *  Where that would run them into the half-size mark (a phone held upright,
+ *  ~100px left of it), they stand SIDE_GAP px left of the mark instead, their
+ *  foot on its foot, as they did the day before. The stack over them keeps
+ *  SIDE_CLEAR px off their top. */
+const SIDE_INSET = 0.1;
 const SIDE_GAP = 18;
 /** …and 10px on a phone, where the room left of the mark is ~100px. */
 const SIDE_GAP_PHONE = 10;
@@ -344,6 +350,7 @@ export function HeroStage() {
   const markW = useLayoutWidth(markWordsRef);
   const sideRef = useRef<HTMLDivElement>(null);
   const sideH = useLayoutHeight(sideRef);
+  const sideW = useLayoutWidth(sideRef);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const nameH = useLayoutHeight(nameRef);
   // What stands under the orb — the bold headline since 2026-12-14 (the
@@ -359,9 +366,16 @@ export function HeroStage() {
   // middle, FACTS_RISE higher; the facts are in the band's corners now.)
   const markFoot = size ? size.h * (1 - BAND_H) - MARK_GAP_BELOW : 0;
   const markTopSmall = markFoot - MARK_SMALL * markH;
+  // Where the About me / Download Resume pair stands (SIDE_INSET): in the
+  // left foot corner, or beside the mark where the corner would run into it.
+  const sideGap = size && size.w < 640 ? SIDE_GAP_PHONE : SIDE_GAP;
+  const markLeft = size ? size.w / 2 - (markW * MARK_SMALL) / 2 : 0;
+  const sideInCorner = !!size && size.w * SIDE_INSET + sideW + sideGap <= markLeft;
+  const sideLeft = !size ? 0 : sideInCorner ? size.w * SIDE_INSET : Math.max(0, markLeft - sideGap - sideW);
+  const sideFoot = !size ? 0 : sideInCorner ? size.h * (1 - SIDE_INSET) : markFoot;
   // The stack's floor: CAPTION_CLEAR over the mark, and SIDE_CLEAR over the
-  // buttons beside it, whichever is higher.
-  const stackFoot = Math.min(markTopSmall - CAPTION_CLEAR, markFoot - sideH - SIDE_CLEAR);
+  // pair, whichever is higher.
+  const stackFoot = Math.min(markTopSmall - CAPTION_CLEAR, sideFoot - sideH - SIDE_CLEAR);
 
   // A phone held upright (PHONE_UP): the frame wide enough for the ring to
   // take PHONE_RING of the width — or as wide as the room under the name
@@ -692,8 +706,8 @@ export function HeroStage() {
             </motion.div>
           </div>
         </div>
-        {/* About me over Download Resume, small, left of the mark at the foot
-            (SIDE_GAP) — on the orb slide only: they leave with it, and the
+        {/* About me over Download Resume, small, in the left foot corner
+            (SIDE_INSET; beside the mark on a phone) — on the orb slide only: they leave with it, and the
             mark climbs alone. Laid out from the start (the stack keeps clear
             of them, and their height is measured from the first layout),
             shown with the orb, fading in with it. On a phone the resume's
@@ -706,8 +720,8 @@ export function HeroStage() {
           transition={{ duration: DURATION.verySlow, ease: EASE_OUT }}
           className="absolute flex flex-col items-stretch gap-1.5"
           style={{
-            top: size ? markFoot - sideH : 0,
-            right: size ? size.w / 2 + (markW * MARK_SMALL) / 2 + (size.w < 640 ? SIDE_GAP_PHONE : SIDE_GAP) : 0,
+            top: sideFoot - sideH,
+            left: sideLeft,
             visibility: size && orbW > 0 && markW > 0 && sideH > 0 ? "visible" : "hidden",
           }}
         >
