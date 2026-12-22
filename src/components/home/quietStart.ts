@@ -10,7 +10,12 @@
  * apart, read as a fresh push and flew on a slide too far. So a scene starts
  * once its slide is the camera's (`live`), the flight has LANDED (`moving`
  * back to 0) at least AFTER ms ago, and the wheel, swipes and keys have been
- * still for QUIET ms. It stops the moment its slide stops being the camera's.
+ * still for QUIET ms.
+ *
+ * ⚠ It stops once the move that LEAVES its slide has landed, since 2026-12-23
+ * — not the moment the slide stops being the camera's, half-way through that
+ * move: taking the robot down held the page for a frame or five, in the middle
+ * of the ride up.
  *
  * `moving` is a motion value (the Flythrough's), read here rather than passed
  * down as state, so a flight starting re-renders nothing.
@@ -21,7 +26,17 @@ import type { MotionValue } from "framer-motion";
 
 export function useQuietStart(live: boolean, moving: MotionValue<number>, after = 300, quiet = 450): boolean {
   const [on, setOn] = useState(false);
-  if (!live && on) setOn(false);
+  useEffect(() => {
+    if (live || !on) return;
+    const drop = () => setOn(false);
+    if (moving.get() === 0) {
+      const id = window.setTimeout(drop, 0);
+      return () => window.clearTimeout(id);
+    }
+    return moving.on("change", (v) => {
+      if (v === 0) drop();
+    });
+  }, [live, on, moving]);
   useEffect(() => {
     if (!live) return;
     let landedAt = moving.get() === 0 ? performance.now() : Infinity;

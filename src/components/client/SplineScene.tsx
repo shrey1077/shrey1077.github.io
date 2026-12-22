@@ -59,6 +59,13 @@ const SCENE_URL = "https://prod.spline.design/AqtlWJlNbO-ZMkvz/scene.splinecode"
  *  major version change the background without a commit here. */
 const VIEWER_SRC = "https://unpkg.com/@splinetool/viewer@1.3.5/build/spline-viewer.js";
 const VIEWER_ID = "spline-viewer-module";
+/** What the viewer itself fetches once it has read a scene: it asked for them
+ *  only then, one after the other's end, which on a slow line put another
+ *  1.7 s on the wait (measured at 10 Mbps, 2026-12-23). The same version's. */
+const VIEWER_PARTS = [
+  "https://unpkg.com/@splinetool/viewer@1.3.5/build/process.js",
+  "https://unpkg.com/@splinetool/modelling-wasm@1.3.5/build/process.wasm",
+];
 
 /** Warm the way for a scene before it is shown (2026-10-15, owner: the robot
  *  "takes time to load, can it be made faster"): open the connections to
@@ -80,6 +87,7 @@ export function preloadSpline(url: string = SCENE_URL) {
   link("preconnect", new URL(url).origin, { crossorigin: "" });
   link("modulepreload", VIEWER_SRC, { crossorigin: "" });
   link("prefetch", url, { as: "fetch", crossorigin: "anonymous" });
+  for (const part of VIEWER_PARTS) link("prefetch", part, { as: "fetch", crossorigin: "anonymous" });
 }
 
 export function SplineScene({
@@ -104,6 +112,9 @@ export function SplineScene({
    *  The scene sits left-of-centre in its own frame, so this is what puts the
    *  robot clear of the wordmark rather than behind it. */
   offsetX = "14%",
+  /** Kept for as long as it is mounted, on screen or not — for a slide that
+   *  decides that itself (ZabrakuSlide). */
+  keep = false,
   onReady,
 }: {
   url?: string;
@@ -113,6 +124,7 @@ export function SplineScene({
   opacity?: number;
   scale?: number;
   offsetX?: string;
+  keep?: boolean;
   /** Called once the scene has loaded and is drawing. */
   onReady?: () => void;
 }) {
@@ -122,10 +134,11 @@ export function SplineScene({
   });
   const reduceMotion = useReducedMotion();
   const { ref, inView } = useInViewport<HTMLDivElement>({ rootMargin: "300px" });
+  const show = keep || inView;
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (reduceMotion || !inView) return;
+    if (reduceMotion || !show) return;
     const host = hostRef.current;
     if (!host) return;
 
@@ -194,7 +207,7 @@ export function SplineScene({
       ro.disconnect();
       host.replaceChildren();
     };
-  }, [url, inView, reduceMotion, scale, offsetX]);
+  }, [url, show, reduceMotion, scale, offsetX]);
 
   if (reduceMotion) return null;
 

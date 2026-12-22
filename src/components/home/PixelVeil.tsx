@@ -29,6 +29,12 @@
  *     slides flew — through the depth from the middle out, across the plane
  *     from the side or corner the new view came in from.
  *
+ * ⚠ EVERY MOVE IS THE ORB'S TO THE BRAIN since 2026-12-23 (owner: "same
+ * movement throughout the website up and down, just like we have between main
+ * page and brain page"): the first of the two above, from below, in CELL's
+ * squares, for them all — the steps' 7px sweep and the switch of side's
+ * squares are gone from here (paintSweep and PAN_CELL are kept, unused by it).
+ *
  * THE CHARGE (2026-12-02): while a scroll is building towards the next slide
  * and has not yet reached it, tiles light in the corners (`charge`, 0 … 1),
  * and go out slowly if it stops short (Flythrough).
@@ -41,35 +47,19 @@
 
 import { useEffect, useRef } from "react";
 import { useMotionValueEvent, type MotionValue } from "framer-motion";
-import { CELL, PAN_CELL, STEP_CELL, easeTime, gridFor, sweepAt, type WaveFrom } from "@/components/home/pixelDissolve";
-import { chargeLight, paintCharge, paintSweep, paintTurn } from "@/components/home/veilTiles";
-
-/** The orders the current moves play their squares in: a step's (in the
- *  camera's own direction — see Flythrough) and a switch of side's. */
-export interface Waves {
-  step: WaveFrom;
-  pan: WaveFrom;
-}
+import { STEP_CELL, easeTime, gridFor } from "@/components/home/pixelDissolve";
+import { chargeLight, paintCharge, paintTurn } from "@/components/home/veilTiles";
 
 export function PixelVeil({
   p,
   trackX,
-  track,
-  firstRoom,
-  waves,
   charge,
   reduceMotion,
 }: {
   /** The camera, in slides. */
   p: MotionValue<number>;
-  /** The pan between the tracks, 0 (logic) … 1 (creative). */
+  /** The side the camera is on, 0 (logic) … 1 (creative), part-way between. */
   trackX: MotionValue<number>;
-  /** The track the pan is heading for. */
-  track: "logic" | "creative";
-  /** The first room's slide: every move from the slide before it (the brain)
-   *  on dissolves in place. */
-  firstRoom: number;
-  waves: React.RefObject<Waves>;
   /** How far a scroll has built towards the next slide, 0 … 1. */
   charge: MotionValue<number>;
   reduceMotion: boolean;
@@ -77,10 +67,6 @@ export function PixelVeil({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
   const raf = useRef(0);
-  const trackRef = useRef(track);
-  useEffect(() => {
-    trackRef.current = track;
-  }, [track]);
 
   const draw = () => {
     raf.current = 0;
@@ -92,33 +78,10 @@ export function PixelVeil({
     ctx.clearRect(0, 0, w, h);
     if (reduceMotion || !w || !h) return;
 
-    // Which move is under way, how far through it (in time), and the order
-    // its squares turn in.
-    const tx = trackX.get();
+    // How far through a move the camera is.
     const v = p.get();
-    let f = 0;
-    let from: WaveFrom | null = null;
-    let cell = CELL;
-    let sweep = false;
-    if (tx > 0.002 && tx < 0.998) {
-      const toCreative = trackRef.current === "creative";
-      f = toCreative ? tx : 1 - tx;
-      from = waves.current.pan;
-      cell = PAN_CELL;
-    } else {
-      const base = Math.floor(v);
-      f = v - base;
-      // A step, down the screen (2026-12-08), in the foot band's squares,
-      // lit along its front (2026-12-10).
-      if (base >= firstRoom - 1) {
-        from = waves.current.step;
-        cell = STEP_CELL;
-        sweep = true;
-      }
-      // The orb to the brain: the brain rises from below, in the old squares.
-      else if (base === firstRoom - 2) from = "below";
-    }
-    const moving = !!from && f > 0.002 && f < 0.998;
+    const f = v - Math.floor(v);
+    const moving = f > 0.002 && f < 0.998;
     const c = charge.get();
     if (!moving && c <= 0.002) {
       canvas.style.visibility = "hidden";
@@ -126,24 +89,24 @@ export function PixelVeil({
     }
     canvas.style.visibility = "visible";
 
-    // A move on the creative side lights its accents in paint, not graphite:
-    // a pan by where it is heading, a step by the track it is on.
-    const creative = tx > 0.002 && tx < 0.998 ? trackRef.current === "creative" : tx > 0.5;
+    // A move with a creative slide at either end lights its accents in paint,
+    // not graphite; the charge by the slide it is on.
+    const creative = trackX.get() > 0.002;
 
-    // The charge, in the step's squares (so the move it leads into takes over
-    // in the same tiles), from the corners in.
-    const base = gridFor(w, h, STEP_CELL);
-    // (The corners' order is worked out only once a charge is up: in the
+    // The move's tiles, from below, where the next slide rises from; back up
+    // they play backwards, from the top.
+    if (moving) {
+      const grid = gridFor(w, h);
+      paintTurn(ctx, grid, grid.start("below"), easeTime(f), creative);
+    }
+    // The charge, from the corners in — fading out over the move as it takes
+    // over. (The corners' order is worked out only once a charge is up: in the
     // band's small squares it is a sort of some 27,000.)
-    const light = c > 0.002 ? chargeLight(base, base.start("corners"), c) : null;
-    if (moving && from) {
-      const grid = gridFor(w, h, cell);
-      // A move under way, and the charge fading out over it as the move
-      // takes over from it.
-      if (sweep) paintSweep(ctx, grid, sweepAt(grid, easeTime(f), from), creative);
-      else paintTurn(ctx, grid, grid.start(from), easeTime(f), creative);
+    if (c > 0.002) {
+      const base = gridFor(w, h, STEP_CELL);
+      const light = chargeLight(base, base.start("corners"), c);
       if (light) paintCharge(ctx, base, light, creative);
-    } else if (light) paintCharge(ctx, base, light, creative);
+    }
   };
 
   const schedule = () => {

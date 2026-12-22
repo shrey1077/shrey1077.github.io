@@ -177,6 +177,7 @@ export function ZabrakuSlide({
         {on && (
           <SplineScene
             url={SCENE}
+            keep
             offsetX="0%"
             scale={1.12}
             opacity={0.85}
