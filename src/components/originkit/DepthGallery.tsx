@@ -33,7 +33,7 @@
  *     scroll in the red rectangle"): `wheel` makes the frame
  *     `data-own-scroll` and the wheel its own again, for that one frame;
  *     its parent passes it only where there is a mouse, so a finger's swipe
- *     stays the page's;
+ *     stays the page's. Arts & Crafts' frame is the same since 2026-12-23;
  *   · the pictures are fetched a few ahead of the camera, not all at once;
  *   · it draws only while `active` (its slide on screen, the tab seen), and
  *     sets its first frame even when not, so it is there as the camera lands;
@@ -528,7 +528,7 @@ export function DepthGallery({
     <div
       ref={containerRef}
       // Its own scroll until 2026-12-02 (KEEP_WHEEL), and again where it is
-      // given `wheel` (ABS on a computer): the page's Flythrough leaves the
+      // given `wheel` (ABS, Arts & Crafts, on a computer): the page's Flythrough leaves the
       // wheel in here to it. `touch-none` stays, so a finger drags the
       // pictures rather than panning the page.
       data-own-scroll={wheel || undefined}

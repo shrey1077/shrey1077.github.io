@@ -12,8 +12,12 @@
  *
  * Like ABS's, the slider is built a step ahead (`soon`), moves only while the
  * slide is the camera's (`live`). Its frame took the wheel and a swipe for
- * itself until 2026-12-02; since the firm scroll they turn the slides there
- * too, and a mouse drag still moves the pictures (DepthGallery).
+ * itself until 2026-12-02; since the firm scroll they turned the slides there
+ * too. On a computer the wheel over the box is the pictures' again, as in
+ * ABS's (owner, 2026-12-23: "if u scroll inside box, its moving to new slide,
+ * it should stay and next artwork shud appear instead, when outside box u
+ * scroll down then next slide"); on a phone a swipe stays the page's, and a
+ * drag moves the pictures (DepthGallery).
  */
 
 import { useContext } from "react";
@@ -40,6 +44,7 @@ function deal(thumbs: ArtThumb[]): GalleryImage[] {
 export function ArtsCraftsSlide({ item, thumbs, live, soon, reduceMotion }: { item: Showcase; thumbs: ArtThumb[]; live: boolean; soon: boolean; reduceMotion: boolean }) {
   const near = useContext(NearContext);
   const tall = useMediaQuery("(orientation: portrait)");
+  const mouse = useMediaQuery("(hover: hover) and (pointer: fine)");
   const images = deal(thumbs);
   const counts = [...thumbs.reduce((m, t) => m.set(t.collection, (m.get(t.collection) ?? 0) + 1), new Map<string, number>())];
   return (
@@ -72,7 +77,7 @@ export function ArtsCraftsSlide({ item, thumbs, live, soon, reduceMotion }: { it
               <div className="relative h-full overflow-hidden rounded-[calc(clamp(1.25rem,2.4vw,2.25rem)-clamp(4px,0.5vw,8px))] bg-[radial-gradient(ellipse_at_28%_18%,#2a2a2a_0%,#161616_55%,#0b0b0b_100%)]">
                 <p className="sr-only">Arts &amp; Crafts — {images.length} pieces.</p>
                 {near && (soon || live) && (
-                  <DepthGallery images={images} spread={tall ? 0 : 5} pointer={tall ? 0 : 5} mat="#1c1c1c" active={live} reduceMotion={reduceMotion} />
+                  <DepthGallery images={images} spread={tall ? 0 : 5} pointer={tall ? 0 : 5} mat="#1c1c1c" wheel={mouse} active={live} reduceMotion={reduceMotion} />
                 )}
               </div>
             </div>
