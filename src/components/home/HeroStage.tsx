@@ -39,7 +39,7 @@ import { BRAIN_FRAME_H, BRAIN_FRAME_W, BrainSequence } from "@/components/home/B
 import { LeftRightBrain } from "@/components/home/LeftRightBrain";
 import { CodeStream } from "@/components/home/CodeStream";
 import { Corner3DGrid } from "@/components/home/Corner3DGrid";
-import { DISC_CX, ORB_SRC, ORB_SRC_PHONE, PortraitOrb, RING_FOOT, RING_TOP, RING_W } from "@/components/home/PortraitOrb";
+import { DISC_CX, ORB_SRC, ORB_SRC_PHONE, PortraitOrb, RING_W } from "@/components/home/PortraitOrb";
 import { markPhotoShown, NOT_PHONE_MEDIA, PHONE_MEDIA } from "@/components/home/nearness";
 import { clipFor, easeTime, gridFor } from "@/components/home/pixelDissolve";
 import { useInViewport } from "@/hooks/useInViewport";
@@ -50,7 +50,6 @@ import { BrainHalfShade } from "@/components/home/BrainHalfShade";
 import { AboutMe } from "@/components/home/AboutMe";
 import { PixelButton } from "@/components/home/PixelButton";
 import { useFlight } from "@/components/home/flight";
-import { useFestive } from "@/hooks/useFestive";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { SITE } from "@/constants/site";
 
@@ -150,8 +149,27 @@ const ORB_ASPECT = 1200 / 606;
  *  A phone held upright sizes it by the ring instead (PHONE_RING, below). */
 const ORB_TOP = 0.1;
 const ORB_SIDE = 0.2;
+/** ⚠ THREE THINGS, EQUALLY APART, CENTRED since 2026-12-24 (owner: "considering
+ *  the text above as one element, pics and circles and hats as one graphic
+ *  element and lower text as third, they should be equidistant vertically and
+ *  as a group center aligned horizontally and vertically"): the name with its
+ *  tagline, the photo with its ring, paint and hat, and the headline. The gaps
+ *  are between what is SEEN — letters and ink, not their boxes — and the group
+ *  stands midway down the white, the screen above the band; on a phone held
+ *  upright, where the buttons stand right across under it, midway between the
+ *  top and the buttons. ORB_TOP only places the name until the stage is
+ *  measured.
+ *  The photo's ink in its frame, as shares of it (measured off both files,
+ *  drops of paint included; the season's hat reaches the same height, so the
+ *  day it goes nothing moves), and its foot in the part a phone shows. */
+const ORB_INK = { top: 0.008, foot: 0.983, left: 0.019, right: 0.995, phoneFoot: 0.918 };
+/** The gap: at least the first, px and share of the height; where the photo is
+ *  held by the width and there is room to spare, up to the second share. */
+const GROUP_GAP_MIN = 14;
+const GROUP_GAP = 0.028;
+const GROUP_GAP_MAX = 0.06;
 /** The least room between the orb and the mark waiting at the foot. */
-const CAPTION_CLEAR = 28;
+const CAPTION_CLEAR = 36;
 
 /** A PHONE HELD UPRIGHT (owner, 2026-12-05: "i want my picture circle to be
  *  from end to end (20%total margin) horizontally, and let the pinlines and
@@ -160,15 +178,9 @@ const CAPTION_CLEAR = 28;
  *  screen's width, centred — the frame about twice the screen's width, its
  *  tracery and splatter running off both sides, in a strip the finger scrolls
  *  sideways. On a phone too short for all that and the words under it, the
- *  splatter above and below the ring is trimmed first, then the whole made
- *  smaller. */
+ *  whole is made smaller. */
 const PHONE_UP = "(max-width: 639.98px) and (orientation: portrait)";
 const PHONE_RING = 0.8;
-/** The least room left round the stack's rows on a phone, px in all — four
- *  gaps, 16px each at the least (at 40 the name stood 10px off the top of a
- *  360 × 740 screen). */
-const PHONE_GAPS = 64;
-
 /** The black band along the foot, as a share of the stage's height — the
  *  FIXED band since 2026-10-11 (FootBand, BAND_SVH); keep the two in step. */
 const BAND_H = 0.07;
@@ -379,51 +391,42 @@ export function HeroStage() {
   const sideInCorner = !!size && size.w * SIDE_INSET + sideW + sideGap <= markLeft;
   const sideLeft = !size ? 0 : sideInCorner ? size.w * SIDE_INSET : Math.max(0, markLeft - sideGap - sideW);
   const sideFoot = !size ? 0 : sideInCorner ? size.h * (1 - SIDE_INSET) : markFoot;
-  // The stack's floor: CAPTION_CLEAR over the mark, and SIDE_CLEAR over the
-  // pair, whichever is higher.
-  const stackFoot = Math.min(markTopSmall - CAPTION_CLEAR, sideFoot - sideH - SIDE_CLEAR);
-
-  // A phone held upright (PHONE_UP): the frame wide enough for the ring to
-  // take PHONE_RING of the width — or as wide as the room under the name
-  // allows for the ring and a little round it; the strip it scrolls in as
-  // tall as the frame, or the room (its splatter above and below the ring
-  // trimmed), the ring centred in it. With the season's hat on the ring
-  // (SantaHat, until 7 January) the frame's top is never trimmed, and on a
-  // short phone the ring gives up the little the hat needs.
-  const festive = useFestive();
-  const phone = (() => {
-    if (!phoneUp || !size) return null;
-    const room = stackFoot - captionH - PHONE_GAPS;
-    const ringH = RING_FOOT - RING_TOP;
-    const fw = Math.max(0, Math.min((PHONE_RING * size.w) / RING_W, (room / (festive ? RING_FOOT + 0.02 : ringH + 0.04)) * ORB_ASPECT));
+  // The group (ORB_INK, above): the three, their gaps, and where they stand.
+  const group = (() => {
+    if (!size) return null;
+    const { w, h } = size;
+    const inkFoot = phoneUp ? ORB_INK.phoneFoot : ORB_INK.foot;
+    const inkShare = (inkFoot - ORB_INK.top) / ORB_ASPECT;
+    const sideTop = sideFoot - sideH;
+    // The room it is centred in, and the tallest it may be there: clear of the
+    // mark (CAPTION_CLEAR) and of the pair (SIDE_CLEAR) — in the corner only
+    // the headline's upper line is over the pair, the lower one well right.
+    const area = phoneUp ? sideTop : h * (1 - BAND_H);
+    const floor = Math.min(markTopSmall - CAPTION_CLEAR, sideTop - SIDE_CLEAR + (sideInCorner ? eduH / 2 : 0));
+    const tallest = 2 * floor - area;
+    const least = Math.max(GROUP_GAP_MIN, h * GROUP_GAP);
+    // As wide as wanted — a phone's ring PHONE_RING of the width, a portrait
+    // tablet's frame nearly all of it (720px at most), otherwise ORB_SIDE in
+    // from each side — or as tall as the room allows.
+    const wanted = phoneUp ? (PHONE_RING * w) / RING_W : tallCompact ? Math.min(w * 0.94, 720) : w * (1 - 2 * ORB_SIDE);
+    const fw = Math.max(0, Math.min(wanted, (tallest - captionH - 2 * least) / inkShare));
     const fh = fw / ORB_ASPECT;
-    const stripH = Math.max(0, Math.min(fh, room));
-    const top = festive ? 0 : Math.min(0, Math.max(stripH - fh, stripH / 2 - ((RING_TOP + RING_FOOT) / 2) * fh));
-    return { fw, fh, stripH, top };
+    const content = captionH + fw * inkShare;
+    const gap = Math.max(least, Math.min(h * GROUP_GAP_MAX, (area - content) / 4, (tallest - content) / 2));
+    // A phone's strip shows a little under the ink's foot, for the drops
+    // outside the part it opens on.
+    const boxH = phoneUp ? Math.min(fh, inkFoot * fh + gap / 2) : fh;
+    return {
+      fw,
+      boxH,
+      top: (area - content - 2 * gap) / 2,
+      overOrb: gap - ORB_INK.top * fh,
+      underOrb: gap - (boxH - inkFoot * fh),
+      left: phoneUp ? 0 : (0.5 - (ORB_INK.left + ORB_INK.right) / 2) * fw,
+    };
   })();
-
-  // The orb: 20% in from each side (nearly the full width on a portrait
-  // tablet), unless the stack (name, orb) would then run into the mark; a
-  // phone's, above.
-  const orbW = phone
-    ? phone.fw
-    : size
-    ? Math.max(
-        0,
-        Math.min(
-          // (Capped at 720px — a portrait tablet's width, 2026-10-11; it was 460,
-          // which left the orb small on a tablet.)
-          tallCompact ? Math.min(size.w * 0.94, 720) : size.w * (1 - 2 * ORB_SIDE),
-          (stackFoot - captionH - size.h * ORB_TOP) * ORB_ASPECT,
-        ),
-      )
-    : 0;
-  // The stack's top: ORB_TOP at least, and otherwise centred in the room over
-  // the mark — on a portrait phone the orb is held by the width, and the stack
-  // would sit up top over an empty half-screen (2026-10-11).
-  const stackTop = size
-    ? Math.max(size.h * ORB_TOP, (stackFoot - captionH - orbW / ORB_ASPECT) / 2)
-    : 0;
+  const orbW = group?.fw ?? 0;
+  const phone = phoneUp && group ? group : null;
 
   // The phone's strip opens with the photo in the middle of the screen; the
   // finger takes it from there.
@@ -580,8 +583,7 @@ export function HeroStage() {
       {/* ── Slide 0: the name and the portrait orb (owner, 2026-10-03; the
           name moved over the orb 2026-10-04, the tools out to My Stack
           2026-10-10) — one centred
-          column, its top 10% down (see ORB_TOP) or lower, centred over the
-          mark where the orb leaves room (stackTop). The mark at the foot is
+          group, evenly spaced (ORB_INK, `group`). The mark at the foot is
           common to both slides, below. */}
       <motion.div
         ref={orbLayerRef}
@@ -595,18 +597,11 @@ export function HeroStage() {
           pointerEvents: onOrb ? "auto" : "none",
         }}
       >
-        {/* ⚠ Held upright (tallCompact), SPREAD EVENLY since 2026-12-02 (owner:
-            "spread out the content evenly"): the name, the orb and the
-            buttons stand with equal room above, between and under them, down
-            to the mark at the foot — they were one block in the middle,
-            empty above and below. */}
+        {/* The three, placed by `group`. (Held upright they were spread evenly
+            down to the mark from 2026-12-02 to 2026-12-24.) */}
         <div
           className="absolute inset-x-0 flex flex-col items-center"
-          style={
-            tallCompact && size
-              ? { top: 0, height: Math.max(0, stackFoot), justifyContent: "space-evenly" }
-              : { top: size ? stackTop : `${ORB_TOP * 100}%` }
-          }
+          style={{ top: group ? group.top : `${ORB_TOP * 100}%` }}
         >
           {/* Shrey Singh / Designer, over the orb, the two lines centred
               (owner, 2026-10-05).
@@ -627,7 +622,7 @@ export function HeroStage() {
               (A headline stood under "Designer" on 2026-10-13 — "A look inside
               my head — from first designer to Lead Manager." — and came off
               the next day, owner's call.) */}
-          <h1 ref={nameRef} className="pointer-events-none flex flex-col items-center whitespace-nowrap pb-1 leading-none">
+          <h1 ref={nameRef} className="pointer-events-none flex flex-col items-center whitespace-nowrap leading-none">
             {/* Plain again since 2026-10-26 (owner: "Remove the effect we did
                 on name on first slide"); it went through Originkit's Vector
                 Wordmark for a day (NameWordmark — kept, unused). */}
@@ -638,14 +633,15 @@ export function HeroStage() {
             {/* SITE.tagline — "Brand Designer & AI Generalist" since
                 2026-10-26 ("Designer & AI Filmmaker" from 2026-10-15); SITE.title,
                 used for the page's title elsewhere, is still "Designer". */}
-            <span className="mt-1 text-[clamp(0.84375rem,1.5625vw,1.40625rem)] font-normal leading-none tracking-[0.02em] text-neutral-500">
+            <span className="mt-1 pb-[0.08em] text-[clamp(0.84375rem,1.5625vw,1.40625rem)] font-normal leading-none tracking-[0.02em] text-neutral-500">
               {SITE.tagline}
             </span>
           </h1>
 
-          {orbW > 0 && (
+          {group && orbW > 0 && (
             <motion.div
-              style={{ width: phone ? "100%" : orbW }}
+              className="relative"
+              style={{ width: phone ? "100%" : orbW, marginTop: group.overOrb, left: group.left }}
               initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: DURATION.verySlow, ease: EASE_OUT }}
@@ -661,10 +657,10 @@ export function HeroStage() {
                   ref={stripRef}
                   data-orb-strip
                   className="w-full overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  style={{ height: phone.stripH }}
+                  style={{ height: phone.boxH }}
                 >
-                  <div className="relative" style={{ width: phone.fw, height: phone.stripH }}>
-                    <div className="absolute left-0" style={{ top: phone.top, width: phone.fw }}>
+                  <div className="relative" style={{ width: phone.fw, height: phone.boxH }}>
+                    <div className="absolute left-0 top-0" style={{ width: phone.fw }}>
                       <PortraitOrb />
                     </div>
                   </div>
@@ -690,8 +686,8 @@ export function HeroStage() {
               under the name and then jump down as the orb arrived. */}
           <div
             ref={eduRef}
-            className="pointer-events-none pt-[clamp(0.6rem,1.6vh,1.1rem)]"
-            style={{ visibility: orbW > 0 ? "visible" : "hidden" }}
+            className="pointer-events-none relative"
+            style={{ marginTop: group?.underOrb, visibility: orbW > 0 ? "visible" : "hidden" }}
           >
             {/* (Until 2026-12-05: About me, opening over the page — AboutMe,
                 2026-10-16 — and beside it, from 2026-10-22, the resume,
@@ -724,9 +720,12 @@ export function HeroStage() {
                   left and move bottom line 25% right"): each half steps out
                   by a quarter of its own width, logic to the left as its half
                   of the photo, imagination to the right (HEADLINE_STEP). */}
+              {/* Its margin trims the lines' boxes to the letters, for the
+                  even gaps (ORB_INK); from `sm`, a hair to the left, the
+                  lower line being the longer, so the pair is centred. */}
               <p
                 data-hero-headline
-                className="flex w-[min(92vw,62rem)] flex-col items-center text-center text-[length:clamp(min(1.84rem,8.2vw),1.09rem+2.38vw,3.06rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-neutral-950"
+                className="-mt-[0.135em] flex sm:relative sm:-left-[0.06em] w-[min(92vw,62rem)] flex-col items-center text-center text-[length:clamp(min(1.84rem,8.2vw),1.09rem+2.38vw,3.06rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-neutral-950"
               >
                 <span className="inline-block whitespace-nowrap" style={{ transform: `translateX(calc(-1 * ${HEADLINE_STEP}))` }}>
                   {SITE.headline.logic}
