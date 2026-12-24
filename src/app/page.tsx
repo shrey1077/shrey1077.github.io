@@ -28,7 +28,7 @@ import { HeroStage } from "@/components/home/HeroStage";
 import { Flythrough } from "@/components/home/Flythrough";
 import { HOME_TYPE } from "@/constants/faces";
 import { SiteFooter } from "@/components/footer/SiteFooter";
-import { PortraitHint } from "@/components/home/PortraitHint";
+import { PageGuide } from "@/components/home/PageGuide";
 import { Snow } from "@/components/home/Snow";
 import { LandscapeLaptop } from "@/components/home/LandscapeLaptop";
 import { FIT_SCRIPT } from "@/components/home/landscapeFit";
@@ -161,8 +161,11 @@ export default function Home() {
       <SiteFooter />
       {/* A little snow, until 7 January (constants/festive). */}
       <Snow />
-      {/* Phones held upright: turn sideways, or try a laptop (Step 7). */}
-      <PortraitHint />
+      {/* Phones and tablets: the page explained in handwriting, as it opens
+          (2026-12-25; owner: "have a page explainer in beginning"). It took
+          the place of the suggestion to turn the phone sideways (PortraitHint
+          — owner: "remove initial tilt message"; kept, unused). */}
+      <PageGuide />
     </main>
   );
 }

@@ -29,7 +29,7 @@ import { placeOnSide, type Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 
 /** The collections dealt in turn, so one doesn't run on for nine pieces. */
 function deal(thumbs: ArtThumb[]): GalleryImage[] {
@@ -44,6 +44,9 @@ function deal(thumbs: ArtThumb[]): GalleryImage[] {
 export function ArtsCraftsSlide({ item, thumbs, live, soon, reduceMotion }: { item: Showcase; thumbs: ArtThumb[]; live: boolean; soon: boolean; reduceMotion: boolean }) {
   const near = useContext(NearContext);
   const tall = useMediaQuery("(orientation: portrait)");
+  // A phone on its side: no pointer to push them either, so straight down the
+  // middle too, each as big as the panel allows.
+  const flat = useMediaQuery("(orientation: landscape) and (pointer: coarse) and (max-height: 44rem)") || tall;
   const mouse = useMediaQuery("(hover: hover) and (pointer: fine)");
   const images = deal(thumbs);
   const counts = [...thumbs.reduce((m, t) => m.set(t.collection, (m.get(t.collection) ?? 0) + 1), new Map<string, number>())];
@@ -55,7 +58,7 @@ export function ArtsCraftsSlide({ item, thumbs, live, soon, reduceMotion }: { it
           <div className="menu-clear">
             <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>AI Design · {placeOnSide(item.id)}</p>
             <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">Arts &amp; Crafts</h2>
-            <p className="font-helv mt-3 text-[clamp(0.72rem,0.86vw,0.84rem)] leading-snug text-neutral-600 portrait:mt-1.5">{item.sector}.</p>
+            <p className="font-helv mt-3 text-[clamp(0.72rem,0.86vw,0.84rem)] leading-snug text-neutral-600 tall-screen:text-[0.82rem] phone-side:text-[0.8rem] portrait:mt-1.5">{item.sector}.</p>
           </div>
           <div className="[@media(max-height:31.25rem)]:hidden">
             <p className={`${META} mb-2 portrait:sr-only`}>Collections</p>
@@ -70,14 +73,16 @@ export function ArtsCraftsSlide({ item, thumbs, live, soon, reduceMotion }: { it
           </div>
         </div>
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-          <div className="relative min-h-0 flex-1">
+        {/* A phone held sideways: the way in beside the frame, under the
+            sections button, so the frame has the full height. */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 phone-side:flex-row phone-side:items-end">
+          <div className="relative min-h-0 flex-1 phone-side:self-stretch">
             {/* The rim: the right side's rainbow; the ground near-black. */}
             <div className="h-full rounded-[clamp(1.25rem,2.4vw,2.25rem)] bg-[linear-gradient(135deg,#ff2e8b_0%,#ff8a00_20%,#f5c518_36%,#7fbf2e_52%,#00a6a6_68%,#3f6ad8_84%,#7a3fb0_100%)] p-[clamp(4px,0.5vw,8px)] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.45)]">
               <div className="relative h-full overflow-hidden rounded-[calc(clamp(1.25rem,2.4vw,2.25rem)-clamp(4px,0.5vw,8px))] bg-[radial-gradient(ellipse_at_28%_18%,#2a2a2a_0%,#161616_55%,#0b0b0b_100%)]">
                 <p className="sr-only">Arts &amp; Crafts — {images.length} pieces.</p>
                 {near && (soon || live) && (
-                  <DepthGallery images={images} spread={tall ? 0 : 5} pointer={tall ? 0 : 5} mat="#1c1c1c" wheel={mouse} active={live} reduceMotion={reduceMotion} />
+                  <DepthGallery images={images} spread={flat ? 0 : 5} pointer={flat ? 0 : 5} margin={flat ? 0.025 : undefined} mat="#1c1c1c" wheel={mouse} active={live} reduceMotion={reduceMotion} />
                 )}
               </div>
             </div>

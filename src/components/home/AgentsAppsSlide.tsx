@@ -32,7 +32,7 @@ export function AgentsAppsSlide({ reduceMotion, live }: { reduceMotion: boolean;
             role="tab"
             aria-selected={on}
             onClick={() => setTab(t.id)}
-            className={`face-creative rounded-full px-4 py-1.5 text-[clamp(0.78rem,1.1vw,0.95rem)] font-bold leading-tight ring-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-neutral-900/40 ${
+            className={`face-creative rounded-full px-4 py-1.5 tall-screen:py-2.5 text-[clamp(0.78rem,1.1vw,0.95rem)] font-bold leading-tight ring-1 outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-neutral-900/40 ${
               on ? "bg-neutral-950 text-white ring-neutral-950" : "bg-white/85 text-neutral-900 ring-neutral-900/10 hover:bg-white"
             }`}
           >
@@ -52,7 +52,7 @@ export function AgentsAppsSlide({ reduceMotion, live }: { reduceMotion: boolean;
           <div
             role="tabpanel"
             aria-label="AI Apps"
-            className="relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-white p-3 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)] ring-1 ring-neutral-900/[0.08] sm:p-5 [@media(max-height:31.25rem)]:p-3"
+            className="relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-white p-3 phone-up:p-2.5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)] ring-1 ring-neutral-900/[0.08] sm:p-5 [@media(max-height:31.25rem)]:p-3"
           >
             <Apps inView turning={live} reduceMotion={reduceMotion} />
           </div>

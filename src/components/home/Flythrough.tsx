@@ -1426,8 +1426,8 @@ export function Flythrough({
             current === 0 ? "bottom-[calc(7%+14px)] justify-end pr-[5vw]" : "bottom-[8.5%] justify-center"
           } ${current === 0 ? "opacity-100" : "opacity-0"}`}
         >
-          <div className="flex flex-col items-center gap-1">
-            <span className={`${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.3em] text-neutral-500`}>
+          <div data-guide="scroll" className="flex flex-col items-center gap-1">
+            <span className={`${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.3em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.12em] phone-side:text-[0.75rem] text-neutral-500`}>
               Scroll<span className={current === 0 ? "max-sm:hidden" : undefined}> to explore</span>
             </span>
             <motion.span

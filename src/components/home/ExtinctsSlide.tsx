@@ -79,7 +79,7 @@ import { typeVoiceClass } from "@/constants/typography";
 import { placeOnSide } from "@/constants/showcase";
 import CHARACTERS from "../../../public/content/extincts/characters/characters.json";
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.24em]`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.24em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em]`;
 const RED = "#e3262b";
 /** The red, lifted, where it stands on the dark art. */
 const RED_ON_DARK = "#ff5a5f";
@@ -344,7 +344,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
           the art's title. Tall: the title at the top, the art's cast between,
           the reports and the buttons at the foot. */}
       <div
-        className={`slide-frame absolute inset-0 grid gap-3 ${
+        className={`slide-frame phone-top absolute inset-0 grid gap-3 phone-up:gap-2.5 phone-side:!pb-[calc(7svh+0.75rem)] ${
           POSTER
             ? "[grid-template-areas:'p'_'r'_'b'] grid-rows-[minmax(0,1fr)_auto_auto] portrait:[container-type:inline-size] landscape:[grid-template-areas:'p_r'_'p_b']"
             : `[grid-template-areas:'t'_'.'_'r'_'b'] grid-rows-[auto_minmax(0,1fr)_auto_auto] ${KEY_ART ? "landscape:!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+max((100svh-max(2vh,0.75rem)-var(--strip-h,3.75rem))*0.095,5.35vw)+0.75rem)] landscape:[grid-template-areas:'._r'_'._b']" : "landscape:[grid-template-areas:'t_r'_'._b']"}`
@@ -353,17 +353,19 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
         {/* The poster, whole, as large as its cell allows (a container
             query), in the middle of it. */}
         {POSTER && (
-          <div className="pointer-events-none grid min-h-0 min-w-0 place-items-center [container-type:size] [grid-area:p]">
+          <div className="pointer-events-none grid min-h-0 min-w-0 place-items-center [container-type:size] [grid-area:p] phone-up:mr-14 phone-up:justify-items-start">
             <div
-              className="relative overflow-hidden rounded-[clamp(0.5rem,1vw,0.9rem)] bg-[rgb(10,39,78)] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/15"
-              style={{ aspectRatio: `1 / ${POSTER_RATIO}`, height: `min(100cqh, ${POSTER_RATIO} * 100cqw)` }}
+              className="relative overflow-hidden rounded-[clamp(0.5rem,1vw,0.9rem)] bg-[rgb(10,39,78)] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/15 phone-up:ml-[max(0px,min((100cqw+3.5rem-var(--pw))/2,100cqw-var(--pw)))]"
+              // Held upright on a phone: centred on the screen, or as far left as
+              // keeps it clear of the sections button beside it.
+              style={{ aspectRatio: `1 / ${POSTER_RATIO}`, height: `min(100cqh, ${POSTER_RATIO} * 100cqw)`, "--pw": `min(100cqw, 100cqh / ${POSTER_RATIO})` } as React.CSSProperties}
             >
               {near && (
                 // eslint-disable-next-line @next/next/no-img-element -- whole, at its own shape; a phone gets the small copy
                 <img
                   src={phone ? POSTER_SMALL : POSTER}
                   srcSet={phone ? undefined : `${POSTER_SMALL} 640w, ${POSTER} 1024w`}
-                  sizes="(orientation: portrait) 70vw, 36vw"
+                  sizes="(orientation: portrait) 80vw, 36vw"
                   alt="The Extincts — Countdown to Apocalypse, the film's poster: a snow leopard warrior with two bloodied blades crouched on a speeding Delhi Metro train, India Gate behind it at sunset"
                   decoding="async"
                   className="absolute inset-0 h-full w-full object-cover"
@@ -389,7 +391,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
         {/* The three buttons, under the reports — stacked on the right on a
             wide screen; on a tall one, or a short one (a phone on its side,
             a size down), in a row to the right. */}
-        <div className="flex min-h-0 flex-row flex-wrap items-center justify-end gap-2 [grid-area:b] landscape:flex-col landscape:items-end landscape:gap-2.5 [@media(max-height:31.25rem)]:landscape:flex-row [@media(max-height:31.25rem)]:gap-1.5 [@media(max-height:31.25rem)]:[&_span.h-11]:h-8">
+        <div className="flex min-h-0 flex-row flex-wrap items-center justify-end gap-2 [grid-area:b] phone-up:justify-between phone-up:gap-1 phone-up:[&_span.h-11]:px-[clamp(0.45rem,2.6vw,0.85rem)] phone-up:[&_span.h-11>span]:gap-1 phone-up:[&_span.h-11>span]:text-[0.76rem] landscape:flex-col landscape:items-end landscape:gap-2.5 [@media(max-height:31.25rem)]:landscape:flex-row [@media(max-height:31.25rem)]:gap-1.5 [@media(max-height:31.25rem)]:[&_span.h-11]:h-8">
           {buttons.map(([id, label], i) => (
             <PixelButton key={id} side="creative" onClick={() => setPanel(id)} ariaHaspopup="dialog">
               <span className="tabular-nums opacity-60">{i + 1}.</span> {label}
@@ -401,7 +403,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
             large as the cell allows (a container query) — standing on the
             buttons, so the two read as one. */}
         <ul
-          className={`flex min-h-0 items-end justify-end gap-3 [--labels:2.6rem] [container-type:size] [grid-area:r] ${POSTER ? "portrait:h-[min(24svh,15rem,calc((100cqw-2.25rem)/var(--covers-wide)+var(--labels)))]" : "portrait:h-[min(24svh,15rem)]"} sm:gap-4 [@media(max-height:31.25rem)]:[--labels:0rem]`}
+          className={`flex min-h-0 items-end justify-end gap-3 [--labels:2.6rem] phone-up:justify-between phone-up:[--labels:3.9rem] phone-side:[--labels:3.9rem] [container-type:size] [grid-area:r] ${POSTER ? "portrait:h-[min(24svh,15rem,calc((100cqw-2.25rem)/var(--covers-wide)+var(--labels)))]" : "portrait:h-[min(24svh,15rem)]"} sm:gap-4 [@media(max-height:31.25rem)]:[--labels:0rem]`}
           // Held upright under the poster, no taller than the covers need — the
           // three fill the width before the height, and the room they left over
           // is the poster's since 2026-12-02 (the frame is the container).
@@ -438,10 +440,10 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
                   <span className="block w-0 min-w-full text-center [@media(max-height:31.25rem)]:hidden">
                     {/* One line, centred under its cover even where the cover is the
                         narrower (a small phone, 2026-12-02): it wrapped there. */}
-                    <span className={`${META} flex justify-center whitespace-nowrap`} style={{ color: RED_ON_DARK }}>
+                    <span className={`${META} flex justify-center whitespace-nowrap phone-side:!tracking-[0.02em]`} style={{ color: RED_ON_DARK }}>
                       Report {pad(i + 1)}
                     </span>
-                    <span className="font-graff block truncate text-[0.72rem] font-bold leading-tight text-white sm:text-[0.82rem]">
+                    <span className="font-graff block truncate text-[0.72rem] font-bold leading-tight text-white sm:text-[0.82rem] phone-up:-mx-2 phone-up:line-clamp-2 phone-up:h-[2.5em] phone-up:whitespace-normal phone-up:text-[0.75rem] phone-side:-mx-2 phone-side:line-clamp-2 phone-side:h-[2.5em] phone-side:whitespace-normal phone-side:text-[0.72rem]">
                       {r.title}
                     </span>
                   </span>
@@ -457,7 +459,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
           until the key art took the slide, 2026-10-17.) */}
 
       {/* The way into the whole project, bottom left. */}
-      <div className="slide-corner-left absolute z-10">
+      <div className="slide-corner-left absolute z-10 phone-side:[&_span.h-11]:px-3">
         <PixelButton side="creative" href="/extincts">
           View Full Project <span aria-hidden>↗</span>
         </PixelButton>

@@ -23,6 +23,11 @@
  * from the screen's edge on a phone and 1rem on a small tablet, so the usual
  * 1rem / 2rem left the words 8–16px off its rim — and from its top by
  * PLATE_TOP, where the words start at the top (a portrait screen).
+ *
+ * On a phone held upright it reaches the top of the screen since 2026-12-25
+ * (owner: "optimize for each screen so that the image is max size possible"),
+ * the sections button standing in its round corner: the strip's room above it
+ * was empty there, and is the robot's and the globe's now.
  */
 
 /** Where a slide on a plate sets its things from the left edge. */
@@ -30,7 +35,7 @@ export const PLATE_INSET = "left-[1.875rem] sm:left-11 lg:left-[5vw]";
 /** The same, as a slide frame's left padding. */
 export const PLATE_PAD = "!pl-[1.875rem] sm:!pl-11 lg:!pl-[5vw]";
 /** A slide frame's top padding on a plate: its top, and a clear 1.6rem. */
-export const PLATE_TOP = "!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+1.85rem)]";
+export const PLATE_TOP = "!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+1.85rem)] phone-up:!pt-[1.75rem] short-phone:!pt-[1.35rem]";
 /** Where a slide's way in stands on the plate: in from its right… */
 export const PLATE_RIGHT = "right-[1.875rem] sm:right-11 lg:right-[5vw]";
 /** …and up from its foot, clear of the rim. */
@@ -49,7 +54,7 @@ export function BrandPlate({ inner, outer }: { inner: string; outer: string }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-2 bottom-[calc(7svh+0.75rem)] top-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+0.25rem)] bg-white/80 sm:inset-x-4 lg:inset-x-[2.5vw]"
+      className="pointer-events-none absolute inset-x-2 bottom-[calc(7svh+0.75rem)] top-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+0.25rem)] bg-white/80 phone-up:top-2 sm:inset-x-4 lg:inset-x-[2.5vw]"
       style={{ borderRadius: `0 ${RADIUS} 0 ${RADIUS}`, border: `${BAND} solid ${inner}`, boxShadow: `0 0 0 ${BAND} ${outer}` }}
     />
   );

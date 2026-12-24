@@ -531,7 +531,7 @@ export function LeftRightBrain({
       <h2 className="sr-only">{VOICES ? "Left brain, right brain" : "Think, imagine"} — Shrey Singh</h2>
 
       {/* LEFT — grotesque, black once reached. */}
-      <div className="absolute hidden flex-col justify-center lg:flex" style={{ ...LEFT_SLOT, ...slotY(brain.rise) }}>
+      <div className="absolute hidden flex-col justify-center lg:flex phone-side:!bottom-[26%] phone-side:!top-[56%]" style={{ ...LEFT_SLOT, ...slotY(brain.rise) }}>
       <motion.div
         ref={leftBlockRef}
         className="relative flex items-stretch gap-4 text-left xl:gap-5"
@@ -605,7 +605,7 @@ export function LeftRightBrain({
       </div>
 
       {/* RIGHT — script, to paint once struck; the lines come in colour. */}
-      <div className="absolute hidden flex-col justify-center lg:flex" style={{ ...RIGHT_SLOT, ...slotY(brain.rise) }}>
+      <div className="absolute hidden flex-col justify-center lg:flex phone-side:!bottom-[26%] phone-side:!top-[56%]" style={{ ...RIGHT_SLOT, ...slotY(brain.rise) }}>
       <motion.div
         ref={rightBlockRef}
         className="relative flex items-stretch gap-4 text-right xl:gap-5"

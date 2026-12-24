@@ -34,13 +34,13 @@ import { typeVoiceClass } from "@/constants/typography";
 const loadGlobe = () => import("@/components/originkit/AsciiGlobe");
 const AsciiGlobe = dynamic(loadGlobe, { ssr: false });
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 const BEATS = ["Sports", "Environment", "Politics", "& more"];
 /** The logo's two colours (read off newsmobile.png), for the plate's rim. */
 const RED = "#be2126";
 const BLUE = "#2c52a4";
 /** The least room, in px, the globe is drawn in under the words. */
-const MIN_GLOBE = 112;
+const MIN_GLOBE = 84;
 
 export function NewsMobileSlide({
   item,
@@ -99,7 +99,7 @@ export function NewsMobileSlide({
           at the foot. */}
       <div
         ref={globeRef}
-        className={`absolute ${PLATE_ART_RIGHT} ${PLATE_ABOVE_FOOT} top-[calc(max(2vh,0.75rem)+var(--strip-h)+1rem)] w-[56%] portrait:left-[1.25rem] portrait:top-[calc(var(--nm-words-end,62svh)+1rem)] portrait:w-auto sm:portrait:left-7`}
+        className={`absolute ${PLATE_ART_RIGHT} ${PLATE_ABOVE_FOOT} top-[calc(max(2vh,0.75rem)+var(--strip-h)+1rem)] w-[56%] portrait:left-[1.25rem] portrait:top-[calc(var(--nm-words-end,62svh)+1rem)] phone-up:top-[calc(var(--nm-words-end,62svh)+0.5rem)] portrait:w-auto sm:portrait:left-7`}
       >
         {on && globeRoom && (
           <AsciiGlobe
@@ -114,10 +114,10 @@ export function NewsMobileSlide({
         )}
       </div>
       <div className={`slide-frame is-logic pointer-events-none absolute inset-0 flex flex-col justify-center portrait:justify-start ${PLATE_PAD} ${PLATE_TOP}`}>
-        <div ref={wordsRef} className="pointer-events-auto flex max-w-[min(40vw,30rem)] flex-col items-start gap-3.5 portrait:max-w-none">
+        <div ref={wordsRef} className="pointer-events-auto flex max-w-[min(40vw,30rem)] flex-col items-start gap-3.5 portrait:max-w-none phone-up:gap-2.5 short-phone:gap-1.5 phone-side:gap-2.5">
           {/* The mark, bigger, in a white pill (owner, 2026-10-16: "make
               newsmobile logo bigger and inside a horizontal pill"). */}
-          <span className="block rounded-full bg-white px-[clamp(1.1rem,2.4vw,2rem)] py-[clamp(0.55rem,1.2vw,0.95rem)] shadow-[0_12px_30px_-18px_rgba(0,0,0,0.45)] ring-1 ring-neutral-900/12">
+          <span className="block rounded-full bg-white px-[clamp(1.1rem,2.4vw,2rem)] py-[clamp(0.55rem,1.2vw,0.95rem)] short-phone:py-1 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.45)] ring-1 ring-neutral-900/12">
             <span className="relative block h-[clamp(2.6rem,5.6vw,4.4rem)] w-[clamp(11.5rem,25vw,19.5rem)]">
               <Image src={item.mark ?? ""} alt="NewsMobile" fill sizes="320px" className="object-contain" />
             </span>
@@ -133,7 +133,7 @@ export function NewsMobileSlide({
           </p>
           <ul className="flex flex-wrap gap-1.5">
             {BEATS.map((b) => (
-              <li key={b} className="rounded-full bg-white/85 px-3 py-1 text-[0.72rem] text-neutral-800 ring-1 ring-neutral-900/15">
+              <li key={b} className="rounded-full bg-white/85 px-3 py-1 short-phone:px-2 text-[0.72rem] tall-screen:text-[0.78rem] phone-side:text-[0.78rem] text-neutral-800 ring-1 ring-neutral-900/15">
                 {b}
               </li>
             ))}

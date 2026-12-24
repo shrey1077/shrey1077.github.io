@@ -54,7 +54,7 @@ import { typeVoiceClass } from "@/constants/typography";
 /** The password gate. Off: the agents are public (see the header). */
 const PRIVATE = false;
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 /** A pill's width, and where each depth's column starts, in % of the tree —
  *  wider on a narrow screen, where the names need it. */
 const WIDE = { w: 28.5, cols: [0, 35.75, 71.5] };
@@ -281,7 +281,7 @@ export function AgentsSlide({
         {/* Held upright on a phone (2026-12-02), the title by the sections
             button and the tabs on a row of their own under it — beside it,
             they broke the title in three. */}
-        <div className="mb-3 flex shrink-0 items-end justify-between gap-4 max-sm:portrait:flex-col max-sm:portrait:items-stretch max-sm:portrait:gap-2 [@media(max-height:31.25rem)]:sr-only">
+        <div className="mb-3 flex shrink-0 items-end justify-between gap-4 phone-side:mb-2 phone-side:pr-[9rem] max-sm:portrait:flex-col max-sm:portrait:items-stretch max-sm:portrait:gap-2 [@media(max-height:31.25rem)]:sr-only">
           <div className="menu-clear">
             <p className={META}>{meta}</p>
             <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">{title}</h2>
@@ -301,7 +301,7 @@ export function AgentsSlide({
         </div>
 
         {swap ?? (unlocked ? (
-        <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden rounded-2xl bg-white p-3 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)] ring-1 ring-neutral-900/[0.08] sm:p-5 [@media(max-height:31.25rem)]:gap-1.5 [@media(max-height:31.25rem)]:p-2.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden rounded-2xl bg-white p-3 phone-up:p-2 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)] ring-1 ring-neutral-900/[0.08] sm:p-5 [@media(max-height:31.25rem)]:gap-1.5 [@media(max-height:31.25rem)]:p-2.5">
           <ViewSwitch view={view} onView={setView} />
           {view === "list" ? (
             <AgentList
@@ -320,7 +320,7 @@ export function AgentsSlide({
               where they need more than there is — a short screen — and the
               wheel goes on to the slides at its end (OWN_SCROLL). */}
           <div ref={treeRef} data-own-scroll={(OWN_SCROLL && treeScrolls) || undefined} className="relative min-h-0 overflow-y-auto overscroll-contain pr-px">
-          <div role="group" aria-label="The agent system, as a tree" className="relative h-full" style={{ minHeight: `${rows * (narrow ? 2 : 1.6)}rem` }}>
+          <div role="group" aria-label="The agent system, as a tree" className="relative h-full" style={{ minHeight: `${rows * (narrow ? 2.35 : 1.6)}rem` }}>
             <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
               {all.filter((n) => n.parent).map((n) => {
                 const p = nodes.get(n.parent!)!;
@@ -376,7 +376,7 @@ export function AgentsSlide({
                     className={`block size-[0.5em] shrink-0 max-sm:hidden ${n.status === "suggested" ? "rounded-full border border-current" : ""}`}
                     style={n.status === "suggested" ? undefined : { backgroundColor: RAINBOW[(all.indexOf(n) * 2) % RAINBOW.length] }}
                   />
-                  <span className={`face-creative line-clamp-2 font-bold leading-[1.08] max-sm:text-center max-sm:leading-[1.05] ${n.depth === 0 ? "text-[clamp(0.8rem,1.35vw,1.1rem)]" : "text-[clamp(0.62rem,0.95vw,0.84rem)] max-sm:text-[0.6rem]"}`}>
+                  <span className={`face-creative line-clamp-2 font-bold leading-[1.08] max-sm:text-center max-sm:leading-[1.05] ${n.depth === 0 ? "text-[clamp(0.8rem,1.35vw,1.1rem)]" : "text-[clamp(0.62rem,0.95vw,0.84rem)] max-sm:text-[0.72rem]"}`}>
                     {n.status === "suggested" && <span aria-hidden className="max-sm:hidden">+ </span>}
                     {n.position}
                   </span>
@@ -408,7 +408,7 @@ export function AgentsSlide({
               <h3 className="face-creative text-[clamp(1.4rem,3vw,2.6rem)] font-bold leading-none text-neutral-900 [@media(max-height:42rem)]:text-[1.25rem]">{picked.name}</h3>
             </div>
             <p className="font-helv -mt-0.5 text-[0.78rem] text-neutral-500">{picked.role}</p>
-            <p className="font-helv text-[clamp(0.74rem,1.1vw,0.92rem)] leading-snug text-neutral-700 landscape:leading-relaxed [@media(max-height:42rem)]:text-[0.7rem] [@media(max-height:42rem)]:leading-[1.35]">
+            <p className="font-helv text-[clamp(0.74rem,1.1vw,0.92rem)] leading-snug text-neutral-700 landscape:leading-relaxed [@media(max-height:42rem)]:text-[0.75rem] [@media(max-height:42rem)]:leading-[1.35]">
               {picked.text}
             </p>
             <dl className="mt-1 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1.5">
@@ -484,7 +484,7 @@ function ViewSwitch({ view, onView }: { view: "list" | "tree"; onView: (v: "list
           role="tab"
           aria-selected={view === id}
           onClick={() => onView(id)}
-          className={`face-creative rounded-full px-3 py-1 text-[0.74rem] font-bold leading-tight outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-neutral-900/40 ${
+          className={`face-creative rounded-full px-3 py-1 text-[0.74rem] tall-screen:py-2 tall-screen:text-[0.8rem] font-bold leading-tight outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-neutral-900/40 ${
             view === id ? "bg-neutral-950 text-white" : "text-neutral-700 hover:text-neutral-950"
           }`}
         >
@@ -526,22 +526,22 @@ function AgentList({ agents, nameOf, onTree }: { agents: readonly Placed[]; name
       className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-2.5 overflow-y-auto overscroll-contain pr-0.5 md:grid-cols-2 [@media(min-aspect-ratio:19/10)]:grid-cols-2"
     >
       {agents.map((a) => (
-        <li key={a.id} className="flex gap-3 rounded-xl bg-neutral-50 p-3 ring-1 ring-neutral-900/[0.06]">
+        <li key={a.id} className="flex gap-3 rounded-xl bg-neutral-50 p-3 ring-1 phone-up:gap-2.5 phone-up:p-2.5 ring-neutral-900/[0.06]">
           <AgentIcon agent={a} className="size-12 sm:size-14" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <h3 className="face-creative text-[1.05rem] font-bold leading-tight text-neutral-900">{a.name}</h3>
               <p className={META}>{a.position}</p>
             </div>
-            <p className="font-helv mt-0.5 text-[0.72rem] leading-snug text-neutral-500">
+            <p className="font-helv mt-0.5 text-[0.72rem] tall-screen:text-[0.78rem] phone-side:text-[0.78rem] leading-snug text-neutral-500">
               {a.role}
               {a.parent ? ` · reports to ${nameOf(a.parent)}` : ""}
             </p>
-            <p className="font-helv mt-1.5 text-[0.8rem] leading-snug text-neutral-700">{a.text}</p>
+            <p className="font-helv mt-1.5 text-[0.8rem] tall-screen:text-[0.84rem] leading-snug text-neutral-700">{a.text}</p>
             <button
               type="button"
               onClick={() => onTree(a.id)}
-              className="face-creative mt-1.5 rounded text-[0.72rem] font-bold text-neutral-900 underline decoration-neutral-900/30 underline-offset-2 outline-none hover:decoration-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-900/40"
+              className="face-creative mt-1.5 rounded text-[0.72rem] tall-screen:py-1.5 tall-screen:text-[0.78rem] phone-side:text-[0.78rem] font-bold text-neutral-900 underline decoration-neutral-900/30 underline-offset-2 outline-none hover:decoration-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-900/40"
             >
               Where it sits in the system →
             </button>

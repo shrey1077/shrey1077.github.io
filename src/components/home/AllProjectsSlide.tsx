@@ -28,6 +28,7 @@ import { PixelButton } from "@/components/home/PixelButton";
 import { ProjectPreview, type StudyPlate } from "@/components/home/ProjectPreview";
 import { ABS_BRANDS, ALL_PROJECTS_ID, LOGIC_SHOWCASE, PAGE_PROJECTS, type Showcase } from "@/constants/showcase";
 import type { ProjectStudy } from "@/constants/projectStudies";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { typeVoiceClass } from "@/constants/typography";
 
 /** An independent commission, with its plates (read on the server). */
@@ -58,7 +59,7 @@ interface Tile {
   action: Action;
 }
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 /** ABS's badge on a clear ground (the strip's sits on white). */
 const ABS_LOGO = "/content/clients/abs/abs-logo.png";
 /** Where the marks the owner drew belong, where it is on the site. Shown
@@ -122,6 +123,19 @@ function fit(n: number, w: number, h: number, gap: number) {
   return best;
 }
 
+/** A phone or tablet held upright (2026-12-25; owner: "optimize for each screen so that
+ *  the image is max size possible, and text always readable"): the tiles take
+ *  the whole width — three across, or four where three would be too low —
+ *  rather than keep their 4:3, so the marks and their names are larger. */
+function fitPhone(n: number, w: number, h: number, gap: number) {
+  const at = (cols: number) => {
+    const rows = Math.ceil(n / cols);
+    return { cols, size: (w - gap * (cols - 1)) / cols, tileH: (h - gap * (rows - 1)) / rows };
+  };
+  const three = at(3);
+  return w < 520 && three.tileH >= 50 ? three : at(4);
+}
+
 export function AllProjectsSlide({ item, wall }: { item: Showcase; wall: Wall }) {
   const tiles = useMemo(() => tilesOf(wall), [wall]);
   const roomRef = useRef<HTMLDivElement>(null);
@@ -151,9 +165,14 @@ export function AllProjectsSlide({ item, wall }: { item: Showcase; wall: Wall })
   }, [open]);
 
   const gap = room.w < 520 ? 6 : 10;
-  const { cols, size } = fit(tiles.length, room.w, room.h, gap);
-  const tileH = size / TILE;
-  const named = tileH > 64;
+  const phone = room.w > 0 && room.w < 992 && room.h > room.w;
+  const box = phone ? fitPhone(tiles.length, room.w, room.h, gap) : null;
+  const { cols, size } = box ?? fit(tiles.length, room.w, room.h, gap);
+  const tileH = box ? box.tileH : size / TILE;
+  const sideways = useMediaQuery("(orientation: landscape) and (pointer: coarse) and (max-height: 44rem)");
+  // Names in plain 12px, and in two lines where they need them.
+  const plain = !!box || sideways;
+  const named = box ? box.cols === 3 || tileH > 64 : tileH > 64;
 
   const act = (a: Action) => {
     if (!a) return;
@@ -164,7 +183,7 @@ export function AllProjectsSlide({ item, wall }: { item: Showcase; wall: Wall })
   return (
     <section aria-label={item.name} data-side="logic" className="absolute inset-0 overflow-hidden">
       <div className="slide-frame is-logic phone-top absolute inset-0 flex flex-col">
-        <div className="menu-clear mb-3 flex shrink-0 items-end justify-between gap-4 [@media(max-height:31.25rem)]:mb-2">
+        <div className="menu-clear mb-3 flex shrink-0 items-end justify-between gap-4 phone-side:mb-2 phone-side:pr-[9rem] [@media(max-height:31.25rem)]:mb-2">
           <div>
             <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>Brand Designs · AI Design · Everything</p>
             <h2 className="face-logic mt-1 text-[clamp(1.4rem,3vw,2.6rem)] leading-none text-neutral-900 [@media(max-height:31.25rem)]:text-[1.15rem]">
@@ -181,19 +200,29 @@ export function AllProjectsSlide({ item, wall }: { item: Showcase; wall: Wall })
               style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, gridAutoRows: `${tileH}px`, gap }}
             >
               {tiles.map((t) => {
+                // On an upright screen, a long name takes two lines.
+                const long = plain && t.name.length > size / (sideways ? 6.9 : 6.4);
                 const face = (
                   <>
                     {t.logo ? (
-                      <span className={`absolute ${named ? "inset-x-[14%] bottom-[30%] top-[14%]" : "inset-[12%]"}`}>
+                      <span className={`absolute ${plain && named ? (long ? "inset-x-[8%] bottom-[2.05rem] top-[0.3rem]" : "inset-x-[8%] bottom-[1.4rem] top-[0.4rem]") : named ? "inset-x-[14%] bottom-[30%] top-[14%]" : "inset-[12%]"}`}>
                         <Image src={t.logo} alt="" fill sizes={`${Math.round(size)}px`} className="object-contain" />
                       </span>
                     ) : (
-                      <span className={`font-helv absolute inset-x-2 grid place-items-center text-center font-bold leading-tight tracking-[-0.01em] text-neutral-900 ${named ? "bottom-[30%] top-[10%] text-[0.92rem]" : "inset-y-1 text-[0.62rem]"}`}>
+                      <span className={`font-helv absolute inset-x-2 grid place-items-center text-center font-bold leading-tight tracking-[-0.01em] text-neutral-900 ${plain && named ? "bottom-[1.3rem] top-0 text-[0.86rem]" : named ? "bottom-[30%] top-[10%] text-[0.92rem]" : "inset-y-1 text-[0.62rem]"}`}>
                         {t.name}
                       </span>
                     )}
                     {named && (
-                      <span className={`${META} absolute inset-x-2 bottom-[9%] truncate text-center !tracking-[0.14em]`}>{t.name}</span>
+                      <span
+                        className={
+                          plain
+                            ? "absolute inset-x-1 bottom-[0.25rem] flex items-center justify-center text-center text-[0.75rem] phone-side:inset-x-0.5 phone-side:text-[0.66rem] leading-[1.15] text-neutral-600"
+                            : `${META} absolute inset-x-2 bottom-[9%] truncate text-center !tracking-[0.14em]`
+                        }
+                      >
+                        {t.name}
+                      </span>
                     )}
                   </>
                 );

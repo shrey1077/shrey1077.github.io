@@ -77,7 +77,7 @@ import { COMPANY_ABOUT } from "@/constants/companyAbout";
 import type { Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em]`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em]`;
 /** The clients named under the button; ids are their sections' anchors on
  *  the Zabraku page (clientExperiences). */
 const CLIENTS = [
@@ -172,7 +172,7 @@ export function ZabrakuSlide({
       <div
         ref={boxRef}
         data-own-scroll={OWN_SCROLL || undefined}
-        className={`absolute top-1/2 h-[75svh] w-[min(62vw,75svh)] -translate-y-1/2 touch-none ${PLATE_ART_RIGHT} portrait:bottom-[calc(7svh+3.5rem)] portrait:top-[calc(var(--zb-words-end,48svh)+0.75rem)] portrait:h-auto portrait:w-[80vw] portrait:translate-y-0`}
+        className={`absolute top-1/2 h-[75svh] w-[min(62vw,75svh)] -translate-y-1/2 touch-none phone-side:h-[77svh] ${PLATE_ART_RIGHT} portrait:bottom-[calc(7svh+3.5rem)] portrait:top-[calc(var(--zb-words-end,48svh)+0.75rem)] portrait:h-auto portrait:w-[80vw] portrait:translate-y-0 phone-up:right-[1.1rem] phone-up:w-[calc(100vw-2.2rem)] phone-up:top-[calc(var(--zb-words-end,48svh)+0.35rem)]`}
       >
         {on && (
           <SplineScene
@@ -196,7 +196,7 @@ export function ZabrakuSlide({
         {ready && (
           <p
             aria-hidden
-            className="font-graff pointer-events-none absolute inset-x-[11%] top-[2%] flex items-center justify-between gap-3 text-[clamp(0.56rem,0.85vw,0.72rem)] uppercase leading-none tracking-[0.24em] text-neutral-400/80 portrait:inset-x-0 portrait:top-full portrait:mt-1.5 portrait:px-[2%] [@media(min-aspect-ratio:19/10)]:inset-x-[16%] [@media(min-aspect-ratio:19/10)]:top-[5%]"
+            className="font-graff pointer-events-none absolute inset-x-[11%] top-[2%] flex items-center justify-between gap-3 text-[clamp(0.56rem,0.85vw,0.72rem)] uppercase leading-none tracking-[0.24em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.12em] phone-side:whitespace-nowrap phone-side:text-[0.75rem] phone-side:tracking-[0.12em] phone-side:!left-[-8%] phone-side:!right-[36%] text-neutral-400/80 portrait:inset-x-0 portrait:top-full portrait:mt-1.5 portrait:px-[2%] [@media(min-aspect-ratio:19/10)]:inset-x-[16%] [@media(min-aspect-ratio:19/10)]:top-[5%]"
           >
             <span className="text-[1.6em] tracking-normal">←</span>
             <span>Drag here to interact</span>
@@ -213,7 +213,7 @@ export function ZabrakuSlide({
           On a desktop screen (xl) an inch further in from the plate's edge
           (owner, 2026-10-26: "move all this a bit more like an inch for the
           desktop 16:9 22 inch screen" — ~96px at 1920). */}
-      <div ref={wordsRef} className={`pointer-events-none absolute inset-y-0 ${PLATE_INSET} flex flex-col xl:left-[10vw] items-start justify-center gap-4 landscape:pb-[min(6svh,3rem)] portrait:justify-start portrait:gap-3 portrait:pt-[calc(max(2vh,0.75rem)+var(--strip-h)+1.4rem)] [@media(max-height:45rem)]:gap-3`}>
+      <div ref={wordsRef} className={`pointer-events-none absolute inset-y-0 ${PLATE_INSET} flex flex-col xl:left-[10vw] items-start justify-center gap-4 landscape:pb-[min(6svh,3rem)] phone-side:!gap-2.5 portrait:justify-start portrait:gap-3 portrait:pt-[calc(max(2vh,0.75rem)+var(--strip-h)+1.4rem)] phone-up:gap-2.5 phone-up:pt-[1.75rem] short-phone:gap-2 short-phone:pt-[1.35rem] [@media(max-height:45rem)]:gap-3`}>
         <p className={`${META} text-neutral-500 portrait:text-white/70 portrait:mix-blend-difference`}>{item.sector}</p>
         <span className="relative block aspect-[4/1] w-[min(36vw,26rem,55svh)] portrait:w-[58vw]">
           <Image src={item.mark ?? ""} alt="Zabraku" fill sizes="(orientation: portrait) 58vw, 36vw" className="object-contain object-left" />
@@ -234,7 +234,7 @@ export function ZabrakuSlide({
         </p>
         {/* The way in, and the clients — under it on a wide screen, beside it
             held upright (2026-12-02), so the robot under them keeps its size. */}
-        <div className="flex flex-col items-start gap-4 portrait:flex-row portrait:items-end portrait:gap-5 [@media(max-height:45rem)]:gap-3">
+        <div className="flex flex-col items-start gap-4 phone-side:flex-row phone-side:items-end phone-side:!gap-6 portrait:flex-row portrait:items-end portrait:gap-5 [@media(max-height:45rem)]:gap-3">
         <span className="pointer-events-auto">
           <PixelButton side="logic" href={item.report.href}>
             {item.report.label} <span aria-hidden>→</span>

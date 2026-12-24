@@ -534,13 +534,13 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
         <div
           className={`azoth-hero-anim azoth-hero-fade pointer-events-none absolute z-[50] [@media(max-height:31.25rem)]:w-[9.5rem] ${
             slide
-              ? "left-4 top-[calc(max(2vh,0.75rem)+0.4rem)] w-[clamp(10rem,22vw,21rem)] sm:left-8 lg:left-[5vw] [@media(max-height:31.25rem)]:top-[calc(max(2vh,0.75rem)+0.2rem)]"
+              ? "left-4 top-[calc(max(2vh,0.75rem)+0.4rem)] w-[clamp(10rem,22vw,21rem)] phone-up:w-[46vw] sm:left-8 lg:left-[5vw] [@media(max-height:31.25rem)]:top-[calc(max(2vh,0.75rem)+0.2rem)]"
               : `w-[clamp(13rem,32vw,30rem)] ${PAGE_TOP_LEFT}`
           }`}
         >
           <Image src={SLIDE_LOGO.src} alt="Azoth Biotech" width={SLIDE_LOGO.w} height={SLIDE_LOGO.h} sizes="(min-width: 1024px) 32vw, 60vw" className="block h-auto w-full" />
-          <svg viewBox={`0 0 ${SLIDE_LOGO.w} 26`} className="mt-[2%] block w-full overflow-visible" role="img" aria-label={AZOTH_HERO.headline}>
-            <text x="0" y="19" textLength={SLIDE_LOGO.w} lengthAdjust="spacing" fontSize="17" fill="rgba(255,255,255,0.88)" style={{ textTransform: "uppercase" }}>
+          <svg viewBox={`0 0 ${SLIDE_LOGO.w} ${upright ? 42 : 26}`} className="mt-[2%] block w-full overflow-visible" role="img" aria-label={AZOTH_HERO.headline}>
+            <text x="0" y={upright ? 34 : 19} textLength={SLIDE_LOGO.w} lengthAdjust="spacing" fontSize={upright ? 32 : 17} fill="rgba(255,255,255,0.88)" style={{ textTransform: "uppercase" }}>
               {AZOTH_HERO.headline}
             </text>
           </svg>
@@ -549,7 +549,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
           {slide && (
             <p
               className={`font-helv mt-[clamp(0.6rem,2vh,1.1rem)] ${
-                upright ? "w-[max(100%,44vw)] text-[0.8rem]" : "w-[max(100%,min(21rem,calc(100vw-2rem)))] text-[0.84rem]"
+                upright ? "w-[max(100%,44vw)] text-[0.84rem]" : "w-[max(100%,min(21rem,calc(100vw-2rem)))] text-[0.84rem] phone-side:w-[18rem] phone-side:text-[0.8rem]"
               } leading-snug text-white/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] [@media(max-height:31.25rem)]:text-[0.72rem]`}
             >
               {COMPANY_ABOUT["azoth-biotech"]}
@@ -588,7 +588,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
       {upright && (
         <p
           aria-hidden
-          className="font-graff pointer-events-none absolute z-[50] flex -translate-y-1/2 flex-col items-center gap-2 text-[0.6rem] uppercase leading-none tracking-[0.3em] text-neutral-200/45"
+          className="font-graff pointer-events-none absolute z-[50] flex -translate-y-1/2 flex-col items-center gap-2 text-[0.75rem] uppercase leading-none tracking-[0.24em] text-neutral-200/60"
           style={{ left: `calc(${RIDGE_AT.x}% - 13.5svh - 1.75rem)`, top: `${RIDGE_AT.y}%` }}
         >
           <span className="text-[1.3em] tracking-normal">↑</span>

@@ -83,9 +83,9 @@ export function SiteFooter() {
             <span className="font-extrabold">{FIRST}</span>{" "}
             <span className="font-normal">{REST.join(" ")}</span>
           </p>
-          <p className="mt-2.5 text-[0.7rem] font-normal uppercase tracking-[0.16em]">{SITE.role}</p>
+          <p className="mt-2.5 text-[0.75rem] font-normal uppercase tracking-[0.16em]">{SITE.role}</p>
           {/* Where (2026-11-03). */}
-          <p className="mt-1 text-[0.7rem] font-normal uppercase tracking-[0.16em]">
+          <p className="mt-1 text-[0.75rem] font-normal uppercase tracking-[0.16em]">
             Based in {SITE.city}, {SITE.country}
           </p>
         </div>
@@ -124,7 +124,7 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <p className="font-graff text-[0.7rem] font-normal">
+        <p className="font-graff text-[0.75rem] font-normal">
           © {copyrightYears} {SITE.name}. All rights reserved.
         </p>
       </div>

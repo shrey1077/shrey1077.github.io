@@ -28,7 +28,7 @@ import { RAINBOW } from "@/components/home/MoodField";
 import { CREATIVE_SHOWCASE, LOGIC_SHOWCASE } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.56rem] tracking-[0.3em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.56rem] tracking-[0.3em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** The button's mark: a 3 × 3 of pixels. */

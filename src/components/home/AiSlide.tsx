@@ -42,7 +42,7 @@ import { TATA_TOOLS } from "@/constants/tataStory";
 import { TATA_TOOL_SHOTS } from "@/constants/tataTools";
 import { typeVoiceClass } from "@/constants/typography";
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 
 /** Films for the library: none yet. Add { title, src, poster? } entries. */
 const VIDEOS: { title: string; src: string; poster?: string }[] = [];

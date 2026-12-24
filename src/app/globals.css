@@ -4,6 +4,9 @@
  * 390 × 664 iPhone with Safari's bars, a 375 × 667 SE, a 360 × 640 Android.
  * There the brain slide's foot (BrainFooter) closes up so it clears the
  * brain artwork. `short-phone:` in a class. */
+@custom-variant tall-screen (@media (max-width: 1023.98px) and (orientation: portrait));
+@custom-variant phone-up (@media (max-width: 639.98px) and (orientation: portrait));
+@custom-variant phone-side (@media (orientation: landscape) and (pointer: coarse) and (max-height: 44rem));
 @custom-variant short-phone (@media (orientation: portrait) and (max-height: 46rem));
 
 /*
@@ -765,12 +768,20 @@ html[data-guard] :is(img, video, svg) {
   .slide-frame.phone-top {
     padding-top: calc(max(2vh, 0.75rem) + 0.25rem);
   }
+  /* The same margin on both sides since 2026-12-25 (owner: "optimize for each
+   * screen so that the image is max size possible"): the wider one was the
+   * edge tab's (EdgeJump), which is unlinked. */
+  .slide-frame,
+  .slide-frame.is-logic {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .slide-corner-left {
+    left: 1rem;
+  }
   .slide-frame .menu-clear {
     padding-right: 3.5rem;
     min-height: 3.25rem;
-  }
-  .slide-frame.is-logic .menu-clear {
-    padding-right: 1.75rem;
   }
 }
 
@@ -785,6 +796,67 @@ html[data-guard] :is(img, video, svg) {
   font-size: clamp(0.62rem, 0.55vw + 0.3rem, 0.82rem);
   line-height: 1.15;
   color: #333333;
+}
+/* A phone held upright reads it a size up (2026-12-25): the two columns are
+ * swiped sideways there, each nearly the screen's width (TataSlide). */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .tata-flow-type {
+    font-size: clamp(0.75rem, 3.35vw, 0.86rem);
+    line-height: 1.27;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .tata-flow-type {
+    font-size: 0.8rem;
+    line-height: 1.22;
+  }
+}
+
+/* ⚠ A PHONE HELD SIDEWAYS (2026-12-25; owner: "optimize for each screen so
+ * that the image is max size possible, and text always readable"). It has the
+ * laptop's layout, scaled down to the phone (landscapeFit); here its type is a
+ * step up, and the room kept along the top — where only the sections button
+ * stands, in the corner — goes to the slides, which keep clear of the button
+ * themselves (`phone-side:` in each). Tata's tabs fill that row, so it keeps
+ * it. */
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 44rem) {
+  html:has(.type-home) {
+    font-size: 112.5%;
+  }
+  .type-home [data-side] {
+    --strip-h: 0.2rem;
+  }
+  .type-home [data-tata] {
+    --strip-h: 3.4rem;
+  }
+  .tata-flow-type {
+    font-size: 0.8rem;
+    line-height: 1.22;
+  }
+}
+
+/* The handwriting of the page guide (PageGuide): Caveat, which the home
+ * page's blanket Helvetica (.type-home) would take otherwise. */
+.type-home .hand-note,
+.type-home .hand-note :where(*) {
+  font-family: var(--font-caveat), "Segoe Script", cursive;
+}
+/* Its dotted arrows draw themselves in, from the note to the thing. */
+.guide-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: guide-draw 0.9s ease-out forwards;
+}
+@keyframes guide-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 /* The Azoth opening on the home page (AzothSlide) keeps its own serif: the

@@ -379,7 +379,7 @@ export function TataTabs({
           aria-label="Tata IIS"
           // Where they run wider than the room (a phone), the row scrolls
           // sideways and its right edge fades, so it reads as more to come.
-          className="absolute left-4 right-24 top-[max(2vh,0.75rem)] z-[30] flex h-11 items-center gap-1.5 overflow-x-auto pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] [scrollbar-width:none] sm:left-8 sm:right-36 lg:left-[5vw] lg:right-[calc(5vw+9rem)] [&::-webkit-scrollbar]:hidden"
+          className="absolute left-4 right-[4.5rem] top-[max(2vh,0.75rem)] z-[30] flex h-11 items-center gap-1.5 overflow-x-auto pr-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] [scrollbar-width:none] sm:left-8 sm:right-36 lg:left-[5vw] lg:right-[calc(5vw+9rem)] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((t, i) => {
             const on = i === shown;
@@ -393,7 +393,7 @@ export function TataTabs({
                 aria-selected={on}
                 aria-controls={`tata-tab-${t.id}`}
                 onClick={() => request(i)}
-                className={`relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-3.5 font-graff text-[0.6rem] uppercase leading-none tracking-[0.18em] outline-none ring-1 transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-neutral-900/50 ${
+                className={`relative flex h-9 shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full px-3.5 font-graff text-[0.6rem] uppercase leading-none tracking-[0.18em] tall-screen:h-10 tall-screen:text-[0.75rem] tall-screen:tracking-[0.08em] phone-side:text-[0.75rem] outline-none ring-1 transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-neutral-900/50 ${
                   on ? "bg-neutral-950 text-white ring-neutral-950" : "bg-white text-neutral-900 ring-neutral-900/15 hover:bg-neutral-950 hover:text-white"
                 }`}
               >

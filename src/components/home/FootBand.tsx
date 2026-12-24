@@ -223,7 +223,7 @@ function Part({ part, side, major, minor }: { part: BandPart; side: "left" | "ri
       {part.sub && (
         <span
           className={`max-w-full truncate text-[clamp(0.5rem,0.75vw,0.66rem)] uppercase tracking-[0.24em] ${logic ? "text-white/55" : "text-white/85"} ${
-            minor ? "max-sm:text-[0.56rem] max-sm:tracking-[0.06em] max-sm:text-white" : ""
+            minor ? `max-sm:text-[0.7rem] max-sm:leading-[1.1] max-sm:tracking-[0em] max-sm:text-white ${logic ? "max-sm:whitespace-normal" : "max-sm:overflow-visible"}` : ""
           } [@media(max-height:31.25rem)]:hidden`}
         >
           {part.sub}
@@ -288,7 +288,7 @@ export function FootBand({
       className={`pointer-events-none fixed inset-x-0 flex items-center justify-center bg-black px-4 text-center transition-opacity duration-300 ease-out ${rights ? "opacity-100" : "opacity-0"}`}
       style={{ bottom: `${BAND_SVH}svh`, height: RIGHTS_H, zIndex: Z_INDEX.band }}
     >
-      <p className="truncate text-[clamp(0.6rem,0.78vw,0.72rem)] tracking-[0.06em] text-white/75">
+      <p className="truncate text-[clamp(0.6rem,0.78vw,0.72rem)] tracking-[0.06em] text-white/75 tall-screen:text-[0.75rem] phone-side:text-[0.75rem]">
         © {named}. All Rights Reserved.
       </p>
     </div>

@@ -39,7 +39,7 @@ import { BRAIN_FRAME_H, BRAIN_FRAME_W, BrainSequence } from "@/components/home/B
 import { LeftRightBrain } from "@/components/home/LeftRightBrain";
 import { CodeStream } from "@/components/home/CodeStream";
 import { Corner3DGrid } from "@/components/home/Corner3DGrid";
-import { DISC_CX, ORB_SRC, ORB_SRC_PHONE, PortraitOrb, RING_W } from "@/components/home/PortraitOrb";
+import { DISC_CX, ORB_SRC, ORB_SRC_PHONE, PortraitOrb, RING_FOOT, RING_TOP, RING_W } from "@/components/home/PortraitOrb";
 import { markPhotoShown, NOT_PHONE_MEDIA, PHONE_MEDIA } from "@/components/home/nearness";
 import { clipFor, easeTime, gridFor } from "@/components/home/pixelDissolve";
 import { useInViewport } from "@/hooks/useInViewport";
@@ -69,7 +69,12 @@ const CENTER_SCALE = 0.70875; // 0.675 × 1.05
 /** ⚠ 1.5 since 2026-12-02 (owner: "make the composition of each slide perfect
  *  for mobile viewing"): 1.37 left the brain small in a tall screen, white
  *  above and below it; only more of the splash at the sides crops. */
-const CENTER_SCALE_PHONE = 1.5; // 1.37025 (1.305 × 1.05) until 2026-12-02
+const CENTER_SCALE_PHONE = 1.95; // 1.37025 (1.305 × 1.05) until 2026-12-02, 1.5 until 2026-12-25
+/** ⚠ 1.95 since 2026-12-25 (owner: "optimize for each screen so that the image
+ *  is max size possible") is the most it may be: where the room between the
+ *  headings and the facts is shorter than the brain, it is drawn smaller to
+ *  fit, PHONE_CLEAR px clear of both (brainPlace.fit). */
+const PHONE_CLEAR = 6;
 
 /** The brain sits a little high of dead centre (2026-08-17).
  *  ⚠ NOT free to change: LeftRightBrain, BrainTraces and the orb's placement
@@ -129,7 +134,7 @@ const BRAIN_SHIFT_X = 27; // px
 /** How far each half of the headline steps to its side: a quarter of its own
  *  width, or as far as the screen lets it — a phone's lines nearly fill it —
  *  stopping 1rem short of the edge. */
-const HEADLINE_STEP = "max(0px, min(25%, 50vw - 50% - 1rem))";
+const HEADLINE_STEP = "max(0px, min(25%, var(--headline-half, 50vw) - 50% - 1rem))";
 
 /** The orb's frame (see PortraitOrb), 1200×606. */
 const ORB_ASPECT = 1200 / 606;
@@ -178,9 +183,30 @@ const CAPTION_CLEAR = 36;
  *  screen's width, centred — the frame about twice the screen's width, its
  *  tracery and splatter running off both sides, in a strip the finger scrolls
  *  sideways. On a phone too short for all that and the words under it, the
- *  whole is made smaller. */
+ *  whole is made smaller.
+ *  ⚠ 0.86 since 2026-12-25 (owner: "optimize for each screen so that the image
+ *  is max size possible"; 0.8 until then): as wide as the season's hat, which
+ *  stands out past the ring, stays on the screen. */
 const PHONE_UP = "(max-width: 639.98px) and (orientation: portrait)";
-const PHONE_RING = 0.8;
+const PHONE_RING = 0.86;
+/** …and a tablet held upright does the same since 2026-12-25, its ring this
+ *  share of the width (the photo was a third of the screen's width there). */
+const TABLET_RING = 0.62;
+const SIDE_TOP_TABLET = 32;
+
+/** A PHONE HELD SIDEWAYS (2026-12-25, the same request): too short for the
+ *  three one over another — the photo was a thumbnail between the words. The
+ *  photo takes the left, as tall as the white allows, its circuit running off
+ *  the edge; the name and the headline stand in the right half, one over the
+ *  other, midway down. SIDE_RING: the ring's middle, a share of the width;
+ *  SIDE_WORDS: where the words' half starts, to SIDE_EDGE from the right. */
+const PHONE_SIDE = "(orientation: landscape) and (pointer: coarse) and (max-height: 44rem)";
+const SIDE_RING = 0.302;
+const SIDE_WORDS = 0.52;
+const SIDE_EDGE = 0.03;
+/** The brain with its splash there, a share of the width (twice as wide as it
+ *  is tall). */
+const SIDE_BRAIN = 0.6;
 /** The black band along the foot, as a share of the stage's height — the
  *  FIXED band since 2026-10-11 (FootBand, BAND_SVH); keep the two in step. */
 const BAND_H = 0.07;
@@ -196,6 +222,9 @@ const BAND_H = 0.07;
  *  (bottom: 7% + 14px); change one, change both. */
 const MARK_TOP = 0.032;
 const MARK_SMALL = 0.75;
+/** …full size on a phone or tablet held upright since 2026-12-25: at three quarters its
+ *  "2026" was 8px there. */
+const MARK_SMALL_PHONE = 1;
 const MARK_GAP_BELOW = 14;
 
 /** THE TWO BUTTONS, small (PixelButton `xs`), IN THE TOP CORNERS since
@@ -271,6 +300,7 @@ export function HeroStage() {
   const reduceMotion = useReducedMotion() ?? false;
   const tallCompact = useMediaQuery("(max-width: 1023px) and (orientation: portrait)");
   const phoneUp = useMediaQuery(PHONE_UP);
+  const phoneSide = useMediaQuery(PHONE_SIDE);
   const centreScale = tallCompact ? CENTER_SCALE_PHONE : CENTER_SCALE;
 
   // The camera. Outside a Flythrough (never, today) the stage rests on the brain.
@@ -364,42 +394,57 @@ export function HeroStage() {
   // 2026-10-11 to 2026-10-13 it sat on the facts tab rising out of the band's
   // middle, FACTS_RISE higher; the facts are in the band's corners now.)
   const markFoot = size ? size.h * (1 - BAND_H) - MARK_GAP_BELOW : 0;
-  const markTopSmall = markFoot - MARK_SMALL * markH;
+  // (On the narrowest phones a little less, clear of "Scroll" beside it.)
+  const markSmall = tallCompact && size ? Math.min(MARK_SMALL_PHONE, size.w / 375) : MARK_SMALL;
+  const markTopSmall = markFoot - markSmall * markH;
   // The group (ORB_INK, above): the three, their gaps, and where they stand.
   const group = (() => {
     if (!size) return null;
     const { w, h } = size;
-    const inkFoot = phoneUp ? ORB_INK.phoneFoot : ORB_INK.foot;
+    const inkFoot = tallCompact ? ORB_INK.phoneFoot : ORB_INK.foot;
     const inkShare = (inkFoot - ORB_INK.top) / ORB_ASPECT;
     // The room it is centred in, and the tallest it may be there: clear of the
     // mark (CAPTION_CLEAR); on a phone of the buttons over it too (SIDE_CLEAR).
-    const from = phoneUp ? SIDE_TOP_PHONE + sideH : 0;
-    const to = phoneUp ? markTopSmall - CUE_RISE : h * (1 - BAND_H);
+    const from = tallCompact ? (phoneUp ? SIDE_TOP_PHONE : SIDE_TOP_TABLET) + sideH : 0;
+    const to = tallCompact ? markTopSmall - CUE_RISE : h * (1 - BAND_H);
     const area = to - from;
-    const tallest = phoneUp ? area - 2 * SIDE_CLEAR : 2 * (markTopSmall - CAPTION_CLEAR) - area;
+    const tallest = tallCompact ? area - 2 * SIDE_CLEAR : 2 * (markTopSmall - CAPTION_CLEAR) - area;
     const least = Math.max(GROUP_GAP_MIN, h * GROUP_GAP);
-    // As wide as wanted — a phone's ring PHONE_RING of the width, a portrait
-    // tablet's frame nearly all of it (720px at most), otherwise ORB_SIDE in
-    // from each side — or as tall as the room allows.
-    const wanted = phoneUp ? (PHONE_RING * w) / RING_W : tallCompact ? Math.min(w * 0.94, 720) : w * (1 - 2 * ORB_SIDE);
+    // As wide as wanted — held upright, the ring PHONE_RING or TABLET_RING of
+    // the width, otherwise ORB_SIDE in from each side — or as tall as the room
+    // allows.
+    const wanted = tallCompact ? ((phoneUp ? PHONE_RING : TABLET_RING) * w) / RING_W : w * (1 - 2 * ORB_SIDE);
     const fw = Math.max(0, Math.min(wanted, (tallest - captionH - 2 * least) / inkShare));
     const fh = fw / ORB_ASPECT;
     const content = captionH + fw * inkShare;
     const gap = Math.max(least, Math.min(h * GROUP_GAP_MAX, (area - content) / 4, (tallest - content) / 2));
     // A phone's strip shows a little under the ink's foot, for the drops
     // outside the part it opens on.
-    const boxH = phoneUp ? Math.min(fh, inkFoot * fh + gap / 2) : fh;
+    const boxH = tallCompact ? Math.min(fh, inkFoot * fh + gap / 2) : fh;
     return {
       fw,
       boxH,
       top: from + (area - content - 2 * gap) / 2,
       overOrb: gap - ORB_INK.top * fh,
       underOrb: gap - (boxH - inkFoot * fh),
-      left: phoneUp ? 0 : (0.5 - (ORB_INK.left + ORB_INK.right) / 2) * fw,
+      left: tallCompact ? 0 : (0.5 - (ORB_INK.left + ORB_INK.right) / 2) * fw,
     };
   })();
-  const orbW = group?.fw ?? 0;
-  const phone = phoneUp && group ? group : null;
+  // Held sideways: the photo's frame, and the words' half (PHONE_SIDE).
+  const side = (() => {
+    if (!size || !phoneSide) return null;
+    const { w, h } = size;
+    const white = h * (1 - BAND_H);
+    const inkH = white - 2 * SIDE_TOP_PHONE;
+    const fw = (inkH / (ORB_INK.foot - ORB_INK.top)) * ORB_ASPECT;
+    const gap = Math.max(GROUP_GAP_MIN, h * 0.07);
+    const left = w * SIDE_WORDS;
+    const width = w * (1 - SIDE_WORDS - SIDE_EDGE);
+    const top = (white - captionH - gap) / 2;
+    return { fw, orbLeft: SIDE_RING * w - DISC_CX * fw, orbTop: SIDE_TOP_PHONE - (ORB_INK.top * fw) / ORB_ASPECT, left, width, nameTop: top, lineTop: top + nameH + gap };
+  })();
+  const orbW = side?.fw ?? group?.fw ?? 0;
+  const phone = tallCompact && group ? group : null;
 
   // The phone's strip opens with the photo in the middle of the screen; the
   // finger takes it from there.
@@ -423,19 +468,24 @@ export function HeroStage() {
       if (!footH) return at(BRAIN_RISE);
       const wordsFoot = markFootAtTop + PHONE_WORDS;
       const footTop = h * (1 - BAND_H) - FOOT_LIFT - footH;
-      const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k;
-      return at(BRAIN_RISE + Math.min(0, (wordsFoot + footTop) / 2 - inkMid));
+      const fit = Math.max(0.4, Math.min(1, (footTop - wordsFoot - 2 * PHONE_CLEAR) / ((INK_BOTTOM - INK_TOP) * k)));
+      const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k * fit;
+      return at(BRAIN_RISE + (wordsFoot + footTop) / 2 - inkMid, fit);
     }
     if (w >= CODE_WINDOWS_MIN && footH) {
       const footTop = h * (1 - BAND_H) - FOOT_LIFT - footH;
       const top = glanceB ? Math.max(markFootAtTop, glanceB + GLANCE_GAP) : markFootAtTop;
       const bottom = glanceB ? footTop - GLANCE_GAP : footTop;
       // Smaller only when the room is shorter than the brain's ink.
-      const fit = Math.max(0.5, Math.min(1, (bottom - top) / ((INK_BOTTOM - INK_TOP) * k)));
+      // (A phone held sideways: between the glance columns, not under them —
+      // the full height of the room, as wide as they leave it.)
+      const fit = phoneSide
+        ? (Math.min(footTop - markFootAtTop - 8, (w * SIDE_BRAIN) / 2) / ((INK_BOTTOM - INK_TOP) * k))
+        : Math.max(0.5, Math.min(1, (bottom - top) / ((INK_BOTTOM - INK_TOP) * k)));
       // The footage scales about the stage's middle: the ink's middle, at
       // that size, onto the room's.
       const inkMid = h / 2 + BRAIN_RISE + ((INK_TOP + INK_BOTTOM) / 2 - BRAIN_FRAME_H / 2) * k * fit;
-      return at(BRAIN_RISE + (top + bottom) / 2 - inkMid, fit);
+      return at(BRAIN_RISE + (phoneSide ? (markFootAtTop + footTop) / 2 : (top + bottom) / 2) - inkMid, fit);
     }
     const inkTop = h / 2 + BRAIN_RISE + (INK_TOP - BRAIN_FRAME_H / 2) * k;
     const lift = Math.max(0, Math.min(h * LIFT_MAX, inkTop - (markFootAtTop + LIFT_GAP)));
@@ -451,7 +501,11 @@ export function HeroStage() {
     if (size) markDrop.set(markTopSmall - size.h * MARK_TOP);
   }, [size, markTopSmall, markDrop]);
   const markY = useTransform([p, markDrop], ([v, drop]: number[]) => drop * (1 - clamp01(v)));
-  const markScale = useTransform(p, (v) => MARK_SMALL + (1 - MARK_SMALL) * clamp01(v));
+  const markScaleFrom = useMotionValue(MARK_SMALL);
+  useLayoutEffect(() => {
+    markScaleFrom.set(markSmall);
+  }, [markSmall, markScaleFrom]);
+  const markScale = useTransform([p, markScaleFrom], ([v, from]: number[]) => from + (1 - from) * clamp01(v));
   // The code windows wait under the buttons on the orb slide, and ride up to
   // the top line with the camera.
   const codeDrop = useMotionValue(0);
@@ -580,8 +634,8 @@ export function HeroStage() {
         {/* The three, placed by `group`. (Held upright they were spread evenly
             down to the mark from 2026-12-02 to 2026-12-24.) */}
         <div
-          className="absolute inset-x-0 flex flex-col items-center"
-          style={{ top: group ? group.top : `${ORB_TOP * 100}%` }}
+          className={side ? "absolute inset-0" : "absolute inset-x-0 flex flex-col items-center"}
+          style={side ? undefined : { top: group ? group.top : `${ORB_TOP * 100}%` }}
         >
           {/* Shrey Singh / Designer, over the orb, the two lines centred
               (owner, 2026-10-05).
@@ -603,7 +657,11 @@ export function HeroStage() {
               (A headline stood under "Designer" on 2026-10-13 — "A look inside
               my head — from first designer to Lead Manager." — and came off
               the next day, owner's call.) */}
-          <h1 ref={nameRef} className="pointer-events-none flex flex-col items-center whitespace-nowrap leading-none">
+          <h1
+            ref={nameRef}
+            className={`pointer-events-none flex flex-col items-center whitespace-nowrap leading-none ${side ? "absolute z-[1]" : ""}`}
+            style={side ? { left: side.left, width: side.width, top: side.nameTop } : undefined}
+          >
             {/* Plain again since 2026-10-26 (owner: "Remove the effect we did
                 on name on first slide"); it went through Originkit's Vector
                 Wordmark for a day (NameWordmark — kept, unused). */}
@@ -621,8 +679,8 @@ export function HeroStage() {
 
           {group && orbW > 0 && (
             <motion.div
-              className="relative"
-              style={{ width: phone ? "100%" : orbW, marginTop: group.overOrb, left: group.left }}
+              className={side ? "absolute" : "relative"}
+              style={side ? { width: orbW, left: side.orbLeft, top: side.orbTop } : { width: phone ? "100%" : orbW, marginTop: group.overOrb, left: group.left }}
               initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: DURATION.verySlow, ease: EASE_OUT }}
@@ -649,6 +707,18 @@ export function HeroStage() {
               ) : (
                 <PortraitOrb />
               )}
+              {/* The ring, where it rests — for the page guide (PageGuide). */}
+              <span
+                aria-hidden
+                data-guide="photo"
+                className="pointer-events-none absolute"
+                style={{
+                  left: phone ? stageW / 2 - (RING_W * orbW) / 2 : (DISC_CX - RING_W / 2) * orbW,
+                  width: RING_W * orbW,
+                  top: (RING_TOP * orbW) / ORB_ASPECT,
+                  height: ((RING_FOOT - RING_TOP) * orbW) / ORB_ASPECT,
+                }}
+              />
             </motion.div>
           )}
 
@@ -667,8 +737,8 @@ export function HeroStage() {
               under the name and then jump down as the orb arrived. */}
           <div
             ref={eduRef}
-            className="pointer-events-none relative"
-            style={{ marginTop: group?.underOrb, visibility: orbW > 0 ? "visible" : "hidden" }}
+            className={`pointer-events-none ${side ? "absolute" : "relative"}`}
+            style={{ ...(side ? { left: side.left, width: side.width, top: side.lineTop, "--headline-half": `${side.width / 2}px` } : { marginTop: group?.underOrb }), visibility: orbW > 0 ? "visible" : "hidden" } as React.CSSProperties}
           >
             {/* (Until 2026-12-05: About me, opening over the page — AboutMe,
                 2026-10-16 — and beside it, from 2026-10-22, the resume,
@@ -706,7 +776,7 @@ export function HeroStage() {
                   lower line being the longer, so the pair is centred. */}
               <p
                 data-hero-headline
-                className="-mt-[0.135em] flex sm:relative sm:-left-[0.06em] w-[min(92vw,62rem)] flex-col items-center text-center text-[length:clamp(min(1.84rem,8.2vw),1.09rem+2.38vw,3.06rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-neutral-950"
+                className="-mt-[0.135em] flex sm:relative sm:-left-[0.06em] w-[min(92vw,62rem)] flex-col items-center text-center text-[length:clamp(min(1.84rem,8.2vw),1.09rem+2.38vw,3.06rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-neutral-950 phone-side:w-full"
               >
                 <span className="inline-block whitespace-nowrap" style={{ transform: `translateX(calc(-1 * ${HEADLINE_STEP}))` }}>
                   {SITE.headline.logic}
@@ -729,10 +799,10 @@ export function HeroStage() {
           className="pointer-events-none absolute inset-0"
           style={{ visibility: size && orbW > 0 ? "visible" : "hidden" }}
         >
-          <div ref={sideRef} className="absolute left-4 top-4 flex sm:left-8 sm:top-8 lg:left-[8vw] lg:top-5">
+          <div ref={sideRef} data-guide="about" className="absolute left-4 top-4 flex sm:left-8 sm:top-8 lg:left-[8vw] lg:top-5 phone-side:left-5 phone-side:top-4">
             <AboutMe size="xs" />
           </div>
-          <div className="pointer-events-auto absolute right-4 top-4 flex sm:right-8 sm:top-8 lg:right-[8vw] lg:top-5">
+          <div data-guide="resume" className="pointer-events-auto absolute right-4 top-4 flex sm:right-8 sm:top-8 lg:right-[8vw] lg:top-5 phone-side:right-5 phone-side:top-4">
             <PixelButton side="logic" size="xs" href={SITE.resume} download="Shrey_Singh_Resume.pdf">
               Download Resume <span aria-hidden>↓</span>
             </PixelButton>
@@ -763,7 +833,7 @@ export function HeroStage() {
           <span className="face-logic text-[clamp(1.267rem,3.067vw,2.667rem)] font-bold leading-none tracking-[0.22em] text-neutral-900">
             PORTFOLIO
           </span>
-          <span className="face-logic mt-[0.167rem] text-[clamp(0.667rem,1.333vw,1.067rem)] font-bold leading-none tracking-[0.14em] text-neutral-500">
+          <span className="face-logic mt-[0.167rem] text-[clamp(0.75rem,1.333vw,1.067rem)] font-bold leading-none tracking-[0.14em] text-neutral-500">
             {SITE.edition}
           </span>
         </p>

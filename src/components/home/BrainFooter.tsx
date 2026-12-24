@@ -61,7 +61,7 @@ const EDUCATION_FULL = [
   ["M.Des.", "Visual Communication"],
 ] as const;
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.52rem] tracking-[0.26em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.52rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 
 /** The tools in MyStack's order: design, generate, think & build, capture. */
 const ORDERED: Tool[] = GROUPS.flatMap((g) => g.ids)
@@ -76,13 +76,13 @@ function StackRow() {
         {ORDERED.map((t) => {
           const h = Math.round(24 * (t.scale ?? 1));
           return (
-            <li key={t.id} className="flex min-w-0 items-center gap-2.5">
+            <li key={t.id} className="flex min-w-0 items-center gap-2.5 phone-side:flex-col phone-side:gap-0">
               <span className="grid h-8 w-10 shrink-0 place-items-center short-phone:h-7">
                 <Image src={t.src} alt="" width={Math.round(h * t.aspect)} height={h} style={{ height: h, width: "auto" }} />
               </span>
               <span className="min-w-0 max-sm:hidden [@media(max-height:31.25rem)]:hidden">
-                <span className="block truncate text-[0.78rem] leading-tight text-neutral-900">{t.name}</span>
-                <span className="block truncate text-[0.64rem] leading-snug text-neutral-500 [@media(max-height:40rem)]:hidden">
+                <span className="block truncate text-[0.78rem] leading-tight text-neutral-900 phone-side:whitespace-normal phone-side:text-center phone-side:text-[0.7rem]">{t.name}</span>
+                <span className="block truncate text-[0.64rem] tall-screen:text-[0.75rem] leading-snug text-neutral-500 [@media(max-height:40rem)]:hidden">
                   {ROLE[t.id]}
                 </span>
               </span>
@@ -126,7 +126,7 @@ const MARK = "flex shrink-0 [&_svg]:size-[1.15em] [&_svg]:text-neutral-900";
 
 /** A small action inside a fact — an ink-outlined pill, filled on hover. */
 const CHIP =
-  "pointer-events-auto inline-flex items-center gap-1 rounded-full border border-neutral-900/80 px-2 py-[0.22rem] font-graff text-[0.54rem] uppercase leading-none tracking-[0.16em] text-neutral-900 outline-none transition-colors hover:bg-neutral-950 hover:text-white focus-visible:bg-neutral-950 focus-visible:text-white";
+  "pointer-events-auto inline-flex items-center gap-1 rounded-full border border-neutral-900/80 px-2 py-[0.22rem] font-graff text-[0.54rem] uppercase leading-none tracking-[0.16em] tall-screen:relative tall-screen:py-[0.3rem] tall-screen:text-[clamp(0.62rem,3.1vw,0.72rem)] tall-screen:tracking-[0.02em] tall-screen:after:absolute tall-screen:after:-inset-x-1 tall-screen:after:-inset-y-3 tall-screen:after:content-[''] phone-side:text-[0.75rem] phone-side:tracking-[0.06em] text-neutral-900 outline-none transition-colors hover:bg-neutral-950 hover:text-white focus-visible:bg-neutral-950 focus-visible:text-white";
 
 /** THE GLANCE IN TWO SIDES (owner, 2026-11-17: "on second page, both views,
  *  arrange the "50 + brands" element and Ai film making element on the right
@@ -176,7 +176,7 @@ function glanceFacts(onCertificate: () => void, stacked = false): Fact[] {
       // under the other, each ~12.7em — the type size that kept the one line
       // to a phone's row keeps each to its half now.
       value: (
-        <span className={`whitespace-nowrap ${stacked ? "text-[0.8rem]" : "text-[min(0.8rem,(100vw-2rem)/30.5)]"}`}>
+        <span className={`whitespace-nowrap ${stacked ? "text-[0.8rem]" : "text-[clamp(0.62rem,calc((100vw-2rem)/27.8),0.8rem)]"}`}>
           {EDUCATION_FULL.map(([degree, field], i) => (
             <span key={degree} className={degreeLine}>
               {i > 0 && (
@@ -226,7 +226,7 @@ function FactItem({ f, className = "", big = false }: { f: Fact; className?: str
         <span className={MARK}>{f.mark}</span>
         <span className="truncate">{f.heading}</span>
       </span>
-      <span className={`font-graff flex min-w-0 items-center gap-[0.4em] whitespace-nowrap text-[0.8rem] leading-tight text-neutral-600 max-sm:text-[0.72rem] ${f.right ? "justify-end" : ""}`}>
+      <span className={`font-graff flex min-w-0 items-center gap-[0.4em] whitespace-nowrap text-[0.8rem] leading-tight text-neutral-600 max-sm:text-[clamp(0.62rem,3.3vw,0.8rem)] ${f.right ? "justify-end" : ""}`}>
         {f.value}
       </span>
     </li>

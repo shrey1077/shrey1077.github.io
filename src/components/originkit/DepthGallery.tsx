@@ -65,6 +65,8 @@ interface Props {
   depth?: number;
   /** 0–10: how far off centre a plate stands, left and right in turn. */
   spread?: number;
+  /** Room kept clear inside the frame, as a share of its shorter side. */
+  margin?: number;
   /** Corner radius at focus, px. */
   radius?: number;
   /** Seconds a picture holds before the corridor moves on. */
@@ -213,6 +215,7 @@ export function DepthGallery({
   cardHeight,
   depth = 5,
   spread = 5,
+  margin = MARGIN,
   radius = 16,
   hold = 3.4,
   grain = 3,
@@ -287,7 +290,7 @@ export function DepthGallery({
    *  half the frame must hold its half-width and both. */
   const spreadShare = (clamp(spread, 0, 10) / 10) * SPREAD_RANGE;
   const pointerShare = reduceMotion ? 0 : (clamp(pointer, 0, 10) / 10) * 0.11 * (1 + DEPTH_INFLUENCE);
-  const room = size ? Math.min(size.w, size.h) * MARGIN : 0;
+  const room = size ? Math.min(size.w, size.h) * margin : 0;
   const boxW = cardWidth ?? (size ? Math.max(40, (size.w / 2 - room) / (0.5 + spreadShare + pointerShare)) : 0);
   const boxH = cardHeight ?? (size ? Math.max(40, (size.h - 2 * room) * 0.94) : 0);
 

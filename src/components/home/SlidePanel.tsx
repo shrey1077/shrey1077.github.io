@@ -77,7 +77,7 @@ export function SlidePanel({
             title closes up: the panel's contents need the height. */}
         <div className="mb-3 flex shrink-0 items-start justify-between gap-4 sm:mb-4 [@media(max-height:31.25rem)]:mb-2 [@media(max-height:31.25rem)]:items-center">
           <div className="min-w-0">
-            <p className={`${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em] text-neutral-500 [@media(max-height:31.25rem)]:sr-only`}>{eyebrow}</p>
+            <p className={`${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500 [@media(max-height:31.25rem)]:sr-only`}>{eyebrow}</p>
             <h3
               id={titleId}
               className={`mt-1 truncate text-[clamp(1.2rem,2.6vw,2.2rem)] leading-none text-neutral-900 [@media(max-height:31.25rem)]:mt-0 [@media(max-height:31.25rem)]:text-[1.1rem] ${
