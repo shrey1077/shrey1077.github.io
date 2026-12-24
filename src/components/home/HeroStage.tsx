@@ -127,6 +127,11 @@ const GLANCE_GAP = 12;
  *  margins now — see ORB_TOP.) */
 const BRAIN_SHIFT_X = 27; // px
 
+/** How far each half of the headline steps to its side: a quarter of its own
+ *  width, or as far as the screen lets it — a phone's lines nearly fill it —
+ *  stopping 1rem short of the edge. */
+const HEADLINE_STEP = "max(0px, min(25%, 50vw - 50% - 1rem))";
+
 /** The orb's frame (see PortraitOrb), 1200×606. */
 const ORB_ASPECT = 1200 / 606;
 
@@ -710,13 +715,21 @@ export function HeroStage() {
                   1.6 times that size since the same day (owner: "increase font
                   size by 1.6 multiplier"): too wide for one line in the box, so
                   the halves stack everywhere; on the narrowest phones 9.6vw
-                  keeps "Imagination-led film." (9.2 sizes wide) inside it. */}
+                  keeps "Imagination-led film." (9.2 sizes wide) inside it.
+                  STAGGERED since 2026-12-24 (owner: "move top line 25% to
+                  left and move bottom line 25% right"): each half steps out
+                  by a quarter of its own width, logic to the left as its half
+                  of the photo, imagination to the right (HEADLINE_STEP). */}
               <p
                 data-hero-headline
                 className="w-[min(92vw,62rem)] text-center text-[length:clamp(min(2.16rem,9.6vw),1.28rem+2.8vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-neutral-950"
               >
-                <span className="inline-block whitespace-nowrap">{SITE.headline.logic}</span>{" "}
-                <span className="hero-headline-paint inline-block whitespace-nowrap">{SITE.headline.imagination}</span>
+                <span className="inline-block whitespace-nowrap" style={{ transform: `translateX(calc(-1 * ${HEADLINE_STEP}))` }}>
+                  {SITE.headline.logic}
+                </span>{" "}
+                <span className="hero-headline-paint inline-block whitespace-nowrap" style={{ transform: `translateX(${HEADLINE_STEP})` }}>
+                  {SITE.headline.imagination}
+                </span>
               </p>
             </motion.div>
           </div>
