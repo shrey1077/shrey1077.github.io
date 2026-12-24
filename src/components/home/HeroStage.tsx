@@ -615,7 +615,8 @@ export function HeroStage() {
               both words Light (.digibra-light; "SHREY" was Black until then)
               — at EXACTLY the PORTFOLIO mark's size on the brain slide
               (owner: "font size of Shrey Singh on slide 1 should be same as
-              font size of portfolio on slide 2"). Change one, change both.
+              font size of portfolio on slide 2"). 1.15 times the mark's since
+              2026-12-24 (owner: "make my name a bit bigger"); the mark stayed.
               "Designer" stays Helvetica. Only a hair under it: the paint runs
               to the orb frame's very top edge here.
               ⚠ THE PAGE'S ONE <h1> since 2026-10-13 (Step 4): it reads, to a
@@ -630,7 +631,7 @@ export function HeroStage() {
             {/* Plain again since 2026-10-26 (owner: "Remove the effect we did
                 on name on first slide"); it went through Originkit's Vector
                 Wordmark for a day (NameWordmark — kept, unused). */}
-            <span className="face-logic digibra-light text-[clamp(1.9rem,4.6vw,4rem)] uppercase leading-none text-neutral-900">
+            <span className="face-logic digibra-light text-[length:clamp(min(2.18rem,10.2vw),5.3vw,4.6rem)] uppercase leading-none text-neutral-900">
               {NAME_FIRST} {NAME_REST.join(" ")}
             </span>
             <span className="sr-only"> — Visual Communication </span>
@@ -714,15 +715,18 @@ export function HeroStage() {
                   stays whole, so a narrow screen breaks between them.
                   1.6 times that size since the same day (owner: "increase font
                   size by 1.6 multiplier"): too wide for one line in the box, so
-                  the halves stack everywhere; on the narrowest phones 9.6vw
+                  the halves stack everywhere; on the narrowest phones the vw
                   keeps "Imagination-led film." (9.2 sizes wide) inside it.
+                  0.85 of that since 2026-12-24 (owner: "the text under pic a
+                  bit smaller"): small enough for one line on a wide screen, so
+                  the halves are stacked by the layout, not by the wrap.
                   STAGGERED since 2026-12-24 (owner: "move top line 25% to
                   left and move bottom line 25% right"): each half steps out
                   by a quarter of its own width, logic to the left as its half
                   of the photo, imagination to the right (HEADLINE_STEP). */}
               <p
                 data-hero-headline
-                className="w-[min(92vw,62rem)] text-center text-[length:clamp(min(2.16rem,9.6vw),1.28rem+2.8vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-neutral-950"
+                className="flex w-[min(92vw,62rem)] flex-col items-center text-center text-[length:clamp(min(1.84rem,8.2vw),1.09rem+2.38vw,3.06rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-neutral-950"
               >
                 <span className="inline-block whitespace-nowrap" style={{ transform: `translateX(calc(-1 * ${HEADLINE_STEP}))` }}>
                   {SITE.headline.logic}
