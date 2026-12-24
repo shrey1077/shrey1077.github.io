@@ -12,10 +12,10 @@
  * all of it.
  *
  * Configured here, not in the vendored file (originkit/FormulaStream):
- *   · on the footer's own light ground — the stream's panel transparent, its
- *     equations in the site's near-black at the original's 55% — rather than
- *     the original's near-black panel with pale type, as the logic side and
- *     the creative ground both went light (owner, 2026-10-05 and 2026-10-10).
+ *   · on the footer's own ground — the stream's panel transparent, its
+ *     equations white at the original's 55%, since 2026-12-24, when the footer
+ *     went black (owner; SiteFooter). It was light until then, the equations
+ *     near-black.
  *     The pointer still tints the equations near it in the original's orange;
  *   · the whole layer at 50% (the owner's number);
  *   · as many lanes as suit the band's height (the original's 18 are for an
@@ -77,7 +77,7 @@ export function FooterFormulas() {
       {near && (
         <FormulaStream
           background="transparent"
-          textColor="rgba(23, 23, 23, 0.55)"
+          textColor="rgba(255, 255, 255, 0.55)"
           density={lanes}
           speed={reduceMotion ? 0 : 69}
           hover={reduceMotion ? 0 : 139}
