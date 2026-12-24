@@ -50,6 +50,7 @@ import { BrainHalfShade } from "@/components/home/BrainHalfShade";
 import { AboutMe } from "@/components/home/AboutMe";
 import { PixelButton } from "@/components/home/PixelButton";
 import { useFlight } from "@/components/home/flight";
+import { useFestive } from "@/hooks/useFestive";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { SITE } from "@/constants/site";
 
@@ -381,15 +382,18 @@ export function HeroStage() {
   // take PHONE_RING of the width — or as wide as the room under the name
   // allows for the ring and a little round it; the strip it scrolls in as
   // tall as the frame, or the room (its splatter above and below the ring
-  // trimmed), the ring centred in it.
+  // trimmed), the ring centred in it. With the season's hat on the ring
+  // (SantaHat, until 7 January) the frame's top is never trimmed, and on a
+  // short phone the ring gives up the little the hat needs.
+  const festive = useFestive();
   const phone = (() => {
     if (!phoneUp || !size) return null;
     const room = stackFoot - captionH - PHONE_GAPS;
     const ringH = RING_FOOT - RING_TOP;
-    const fw = Math.max(0, Math.min((PHONE_RING * size.w) / RING_W, (room / (ringH + 0.04)) * ORB_ASPECT));
+    const fw = Math.max(0, Math.min((PHONE_RING * size.w) / RING_W, (room / (festive ? RING_FOOT + 0.02 : ringH + 0.04)) * ORB_ASPECT));
     const fh = fw / ORB_ASPECT;
     const stripH = Math.max(0, Math.min(fh, room));
-    const top = Math.min(0, Math.max(stripH - fh, stripH / 2 - ((RING_TOP + RING_FOOT) / 2) * fh));
+    const top = festive ? 0 : Math.min(0, Math.max(stripH - fh, stripH / 2 - ((RING_TOP + RING_FOOT) / 2) * fh));
     return { fw, fh, stripH, top };
   })();
 

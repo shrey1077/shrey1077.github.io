@@ -29,6 +29,7 @@ import { Flythrough } from "@/components/home/Flythrough";
 import { HOME_TYPE } from "@/constants/faces";
 import { SiteFooter } from "@/components/footer/SiteFooter";
 import { PortraitHint } from "@/components/home/PortraitHint";
+import { Snow } from "@/components/home/Snow";
 import { LandscapeLaptop } from "@/components/home/LandscapeLaptop";
 import { FIT_SCRIPT } from "@/components/home/landscapeFit";
 import { TouchFollow } from "@/components/home/TouchFollow";
@@ -158,6 +159,8 @@ export default function Home() {
         <HeroStage />
       </Flythrough>
       <SiteFooter />
+      {/* A little snow, until 7 January (constants/festive). */}
+      <Snow />
       {/* Phones held upright: turn sideways, or try a laptop (Step 7). */}
       <PortraitHint />
     </main>

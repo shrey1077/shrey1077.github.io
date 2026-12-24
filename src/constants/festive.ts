@@ -1,0 +1,14 @@
+/**
+ * festive — the season's dressing on the home page (owner, 2026-12-24: "can we
+ * have minimal snow fall on our page, will later disable it on jan 7. and a
+ * santa hat over the circle where my pics appear"): the snow (Snow) and the
+ * hat on the photo's ring (SantaHat, in PortraitOrb).
+ *
+ * ⚠ IT TAKES ITSELF OFF: from FESTIVE_UNTIL on — 7 January 2027, midnight in
+ * India — neither is drawn, with nothing to push that day. To take it off
+ * sooner, set FESTIVE_ON to false; to bring it back another year, move the
+ * date. Read it through useFestive: the site is built once and read for weeks,
+ * so the date is the visitor's, never the build's.
+ */
+export const FESTIVE_ON = true;
+export const FESTIVE_UNTIL = Date.parse("2027-01-07T00:00:00+05:30");
