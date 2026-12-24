@@ -2,7 +2,7 @@
 
 /**
  * Since 2026-12-14 the button (AboutMe) is back, small, beside the PORTFOLIO
- * mark on the first slide, and the account shows ONLY in its pop-up (owner:
+ * mark on the first slide (in its top left corner since 2026-12-24), and the account shows ONLY in its pop-up (owner:
  * "keep the text below my pic in the pop up only activated by a button placed
  * in left side of portfolio 2026 text"). From 2026-12-05 to then the first
  * paragraph stood under the photo with "…Read more" opening the pop-up

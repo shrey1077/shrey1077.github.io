@@ -270,7 +270,7 @@ export function PixelButton({
   download?: string;
   onClick?: () => void;
   children: React.ReactNode;
-  /** `xs`: the pair beside the PORTFOLIO mark on the first slide (owner,
+  /** `xs`: the pair on the first slide, in its top corners (owner,
    *  2026-12-14: "keep smaller buttons"). */
   size?: "xs" | "sm" | "md";
   className?: string;

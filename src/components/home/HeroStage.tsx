@@ -156,8 +156,8 @@ const ORB_SIDE = 0.2;
  *  tagline, the photo with its ring, paint and hat, and the headline. The gaps
  *  are between what is SEEN — letters and ink, not their boxes — and the group
  *  stands midway down the white, the screen above the band; on a phone held
- *  upright, where the buttons stand right across under it, midway between the
- *  top and the buttons. ORB_TOP only places the name until the stage is
+ *  upright, where the name is nearly as wide as the screen, midway between the
+ *  buttons in the top corners and the mark at the foot. ORB_TOP only places the name until the stage is
  *  measured.
  *  The photo's ink in its frame, as shares of it (measured off both files,
  *  drops of paint included; the season's hat reaches the same height, so the
@@ -198,23 +198,21 @@ const MARK_TOP = 0.032;
 const MARK_SMALL = 0.75;
 const MARK_GAP_BELOW = 14;
 
-/** THE BUTTONS BESIDE THE MARK (owner, 2026-12-14: "keep the text below my
- *  pic in the pop up only activated by a button placed in left side of
- *  portfolio 2026 text. Also move the download resume button under it, keep
- *  smaller buttons"): About me over Download Resume, small (PixelButton
- *  `xs`), one width.
- *  ⚠ Since 2026-12-15 IN THE LEFT FOOT CORNER (owner: "keep these buttons at
- *  10% margin from left bottom corner"): SIDE_INSET of the width in from the
- *  left edge, their foot SIDE_INSET of the height up from the screen's foot.
- *  Where that would run them into the small mark (a phone held upright,
- *  ~100px left of it), they stand SIDE_GAP px left of the mark instead, their
- *  foot on its foot, as they did the day before. The stack over them keeps
- *  SIDE_CLEAR px off their top. */
-const SIDE_INSET = 0.1;
-const SIDE_GAP = 18;
-/** …and 10px on a phone, where the room left of the mark is ~100px. */
-const SIDE_GAP_PHONE = 10;
+/** THE TWO BUTTONS, small (PixelButton `xs`), IN THE TOP CORNERS since
+ *  2026-12-24 (owner: "put about me in left top corner and download resume
+ *  button on right top corner"): About me on the left, Download Resume on the
+ *  right. Where the code windows show (`lg`) they take the windows' own top
+ *  line and edges (top-5, 8vw), and on the orb slide the windows wait
+ *  CODE_UNDER px below them, riding up to that line as the brain slide comes
+ *  (codeY). On a phone they stand SIDE_TOP_PHONE px (top-4) off the top and
+ *  the sides; the group is centred between them and the foot's line, SIDE_CLEAR
+ *  px clear of both — the top of the word "Scroll" (Flythrough), which stands
+ *  CUE_RISE px higher than the mark. (Beside the mark from 2026-12-14, in the left foot corner
+ *  from 2026-12-15, one over the other.) */
+const SIDE_TOP_PHONE = 16;
 const SIDE_CLEAR = 16;
+const CUE_RISE = 12;
+const CODE_UNDER = 14;
 
 /** ⚠ Split from SITE.name rather than hard-coded, the same way SiteFooter does
  *  it — the two halves take different faces, so they cannot be one string. */
@@ -251,21 +249,6 @@ function useLayoutHeight(ref: React.RefObject<HTMLElement | null>) {
     return () => ro.disconnect();
   }, [ref]);
   return h;
-}
-
-/** An element's layout width (transforms ignored), kept current. */
-function useLayoutWidth(ref: React.RefObject<HTMLElement | null>) {
-  const [w, setW] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const read = () => setW(el.offsetWidth);
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return w;
 }
 
 export function HeroStage() {
@@ -365,13 +348,8 @@ export function HeroStage() {
   // layout, so neither is guessed.
   const markRef = useRef<HTMLDivElement>(null);
   const markH = useLayoutHeight(markRef);
-  // The mark's own width (its words, not the full-width row), and the
-  // buttons' height beside it.
-  const markWordsRef = useRef<HTMLParagraphElement>(null);
-  const markW = useLayoutWidth(markWordsRef);
   const sideRef = useRef<HTMLDivElement>(null);
   const sideH = useLayoutHeight(sideRef);
-  const sideW = useLayoutWidth(sideRef);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const nameH = useLayoutHeight(nameRef);
   // What stands under the orb — the bold headline since 2026-12-14 (the
@@ -387,26 +365,18 @@ export function HeroStage() {
   // middle, FACTS_RISE higher; the facts are in the band's corners now.)
   const markFoot = size ? size.h * (1 - BAND_H) - MARK_GAP_BELOW : 0;
   const markTopSmall = markFoot - MARK_SMALL * markH;
-  // Where the About me / Download Resume pair stands (SIDE_INSET): in the
-  // left foot corner, or beside the mark where the corner would run into it.
-  const sideGap = size && size.w < 640 ? SIDE_GAP_PHONE : SIDE_GAP;
-  const markLeft = size ? size.w / 2 - (markW * MARK_SMALL) / 2 : 0;
-  const sideInCorner = !!size && size.w * SIDE_INSET + sideW + sideGap <= markLeft;
-  const sideLeft = !size ? 0 : sideInCorner ? size.w * SIDE_INSET : Math.max(0, markLeft - sideGap - sideW);
-  const sideFoot = !size ? 0 : sideInCorner ? size.h * (1 - SIDE_INSET) : markFoot;
   // The group (ORB_INK, above): the three, their gaps, and where they stand.
   const group = (() => {
     if (!size) return null;
     const { w, h } = size;
     const inkFoot = phoneUp ? ORB_INK.phoneFoot : ORB_INK.foot;
     const inkShare = (inkFoot - ORB_INK.top) / ORB_ASPECT;
-    const sideTop = sideFoot - sideH;
     // The room it is centred in, and the tallest it may be there: clear of the
-    // mark (CAPTION_CLEAR) and of the pair (SIDE_CLEAR) — in the corner only
-    // the headline's upper line is over the pair, the lower one well right.
-    const area = phoneUp ? sideTop : h * (1 - BAND_H);
-    const floor = Math.min(markTopSmall - CAPTION_CLEAR, sideTop - SIDE_CLEAR + (sideInCorner ? eduH / 2 : 0));
-    const tallest = 2 * floor - area;
+    // mark (CAPTION_CLEAR); on a phone of the buttons over it too (SIDE_CLEAR).
+    const from = phoneUp ? SIDE_TOP_PHONE + sideH : 0;
+    const to = phoneUp ? markTopSmall - CUE_RISE : h * (1 - BAND_H);
+    const area = to - from;
+    const tallest = phoneUp ? area - 2 * SIDE_CLEAR : 2 * (markTopSmall - CAPTION_CLEAR) - area;
     const least = Math.max(GROUP_GAP_MIN, h * GROUP_GAP);
     // As wide as wanted — a phone's ring PHONE_RING of the width, a portrait
     // tablet's frame nearly all of it (720px at most), otherwise ORB_SIDE in
@@ -422,7 +392,7 @@ export function HeroStage() {
     return {
       fw,
       boxH,
-      top: (area - content - 2 * gap) / 2,
+      top: from + (area - content - 2 * gap) / 2,
       overOrb: gap - ORB_INK.top * fh,
       underOrb: gap - (boxH - inkFoot * fh),
       left: phoneUp ? 0 : (0.5 - (ORB_INK.left + ORB_INK.right) / 2) * fw,
@@ -482,6 +452,13 @@ export function HeroStage() {
   }, [size, markTopSmall, markDrop]);
   const markY = useTransform([p, markDrop], ([v, drop]: number[]) => drop * (1 - clamp01(v)));
   const markScale = useTransform(p, (v) => MARK_SMALL + (1 - MARK_SMALL) * clamp01(v));
+  // The code windows wait under the buttons on the orb slide, and ride up to
+  // the top line with the camera.
+  const codeDrop = useMotionValue(0);
+  useLayoutEffect(() => {
+    codeDrop.set(sideH ? sideH + CODE_UNDER : 0);
+  }, [sideH, codeDrop]);
+  const codeY = useTransform([p, codeDrop], ([v, drop]: number[]) => drop * (1 - clamp01(v)));
   // Shown only once its drop is in — derived in the same frame as markY, so
   // it can never paint a frame at the top before it reaches the foot.
   const markShown = useTransform(markDrop, (d) => (d > 0 ? "visible" : "hidden"));
@@ -741,32 +718,25 @@ export function HeroStage() {
             </motion.div>
           </div>
         </div>
-        {/* About me over Download Resume, small, in the left foot corner
-            (SIDE_INSET; beside the mark on a phone) — on the orb slide only: they leave with it, and the
-            mark climbs alone. Laid out from the start (the stack keeps clear
-            of them, and their height is measured from the first layout),
-            shown with the orb, fading in with it. On a phone the resume's
-            reads "Resume ↓": the full words would run off the screen's edge
-            beside the mark. */}
+        {/* About me in the top left corner, Download Resume in the top right
+            (SIDE_TOP_PHONE, above) — on the orb slide only: they leave with
+            it. Laid out from the start (a phone's stack keeps clear of them),
+            shown with the orb, fading in with it. */}
         <motion.div
-          ref={sideRef}
           initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: orbW > 0 && markW > 0 ? 1 : 0 }}
+          animate={{ opacity: orbW > 0 ? 1 : 0 }}
           transition={{ duration: DURATION.verySlow, ease: EASE_OUT }}
-          className="absolute flex flex-col items-stretch gap-1.5"
-          style={{
-            top: sideFoot - sideH,
-            left: sideLeft,
-            visibility: size && orbW > 0 && markW > 0 && sideH > 0 ? "visible" : "hidden",
-          }}
+          className="pointer-events-none absolute inset-0"
+          style={{ visibility: size && orbW > 0 ? "visible" : "hidden" }}
         >
-          <AboutMe size="xs" className="w-full" />
-          <span className="pointer-events-auto inline-block w-full">
-            <PixelButton side="logic" size="xs" className="w-full" href={SITE.resume} download="Shrey_Singh_Resume.pdf">
-              <span className="hidden sm:inline">Download Resume</span>
-              <span className="sm:hidden">Resume</span> <span aria-hidden>↓</span>
+          <div ref={sideRef} className="absolute left-4 top-4 flex sm:left-8 sm:top-8 lg:left-[8vw] lg:top-5">
+            <AboutMe size="xs" />
+          </div>
+          <div className="pointer-events-auto absolute right-4 top-4 flex sm:right-8 sm:top-8 lg:right-[8vw] lg:top-5">
+            <PixelButton side="logic" size="xs" href={SITE.resume} download="Shrey_Singh_Resume.pdf">
+              Download Resume <span aria-hidden>↓</span>
             </PixelButton>
-          </span>
+          </div>
         </motion.div>
       </motion.div>
 
@@ -789,7 +759,7 @@ export function HeroStage() {
         className="pointer-events-none absolute inset-x-0 top-[3.2%] z-30 flex justify-center"
         style={{ y: markY, scale: markScale, originX: 0.5, originY: 0, visibility: markShown }}
       >
-        <p ref={markWordsRef} className="flex flex-col items-end leading-none">
+        <p className="flex flex-col items-end leading-none">
           <span className="face-logic text-[clamp(1.267rem,3.067vw,2.667rem)] font-bold leading-none tracking-[0.22em] text-neutral-900">
             PORTFOLIO
           </span>
@@ -802,9 +772,11 @@ export function HeroStage() {
       {/* The code windows — desktop only. ⚠ HALF SIZE since 2026-10-03
           (owner): one transform on the mount, so width, type and line height
           all halve together. It clears the pins' connector band, which owns
-          0–6vw down the left flank. */}
+          0–6vw down the left flank. Under the two buttons on the orb slide
+          (codeY). */}
       <motion.div
         aria-hidden
+        style={{ y: codeY }}
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: DURATION.settle, ease: EASE_OUT, delay: 0.35 }}
