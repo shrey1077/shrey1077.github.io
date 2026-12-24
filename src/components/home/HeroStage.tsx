@@ -19,7 +19,7 @@
  *
  * Common to both, standing still while the two trade places, then flying off
  * together on the next scroll:
- *   · the PORTFOLIO / 2026 mark — at half size at the foot of the orb slide,
+ *   · the PORTFOLIO / 2026 mark — at three quarters size at the foot of the orb slide,
  *     rising to full size at the top as the brain comes up (owner, 2026-10-03);
  *   · the code window, top left (half size), and the two corner lattices;
  *   · the black band along the foot, with the name.
@@ -186,13 +186,16 @@ const PHONE_RING = 0.8;
 const BAND_H = 0.07;
 
 /** The PORTFOLIO / 2026 mark: full size at the top of the brain slide (where
- *  the wordmark always stood), HALF size at the foot of the orb slide, sitting
+ *  the wordmark always stood), smaller at the foot of the orb slide, sitting
  *  on the band (owner, 2026-10-03). It travels between the two with the
  *  camera.
+ *  ⚠ A THIRD SMALLER on the brain slide since 2026-12-24 (owner: "make
+ *  PORTFOLIO on brain slide 1/3 smaller"). On the orb slide it stayed the size
+ *  it was: half of the old full size, three quarters of this one.
  *  ⚠ The Flythrough stands its scroll cue on the same foot over the orb slide
  *  (bottom: 7% + 14px); change one, change both. */
 const MARK_TOP = 0.032;
-const MARK_SMALL = 0.5;
+const MARK_SMALL = 0.75;
 const MARK_GAP_BELOW = 14;
 
 /** THE BUTTONS BESIDE THE MARK (owner, 2026-12-14: "keep the text below my
@@ -203,7 +206,7 @@ const MARK_GAP_BELOW = 14;
  *  ⚠ Since 2026-12-15 IN THE LEFT FOOT CORNER (owner: "keep these buttons at
  *  10% margin from left bottom corner"): SIDE_INSET of the width in from the
  *  left edge, their foot SIDE_INSET of the height up from the screen's foot.
- *  Where that would run them into the half-size mark (a phone held upright,
+ *  Where that would run them into the small mark (a phone held upright,
  *  ~100px left of it), they stand SIDE_GAP px left of the mark instead, their
  *  foot on its foot, as they did the day before. The stack over them keeps
  *  SIDE_CLEAR px off their top. */
@@ -379,7 +382,7 @@ export function HeroStage() {
   const eduH = useLayoutHeight(eduRef);
   const captionH = nameH + eduH;
 
-  // The orb slide's foot: the mark at half size, sitting on the band. (From
+  // The orb slide's foot: the mark at its small size, sitting on the band. (From
   // 2026-10-11 to 2026-10-13 it sat on the facts tab rising out of the band's
   // middle, FACTS_RISE higher; the facts are in the band's corners now.)
   const markFoot = size ? size.h * (1 - BAND_H) - MARK_GAP_BELOW : 0;
@@ -611,7 +614,8 @@ export function HeroStage() {
               — at EXACTLY the PORTFOLIO mark's size on the brain slide
               (owner: "font size of Shrey Singh on slide 1 should be same as
               font size of portfolio on slide 2"). 1.15 times the mark's since
-              2026-12-24 (owner: "make my name a bit bigger"); the mark stayed.
+              2026-12-24 (owner: "make my name a bit bigger"); the mark stayed,
+              and went a third smaller itself later that day.
               "Designer" stays Helvetica. Only a hair under it: the paint runs
               to the orb frame's very top edge here.
               ⚠ THE PAGE'S ONE <h1> since 2026-10-13 (Step 4): it reads, to a
@@ -769,7 +773,7 @@ export function HeroStage() {
       {/* ── Common, in front of both slides. */}
 
       {/* PORTFOLIO / 2026. At rest it is the brain slide's top line, top
-          centre; on the orb slide it waits at the foot at half size, and the
+          centre; on the orb slide it waits at the foot, smaller, and the
           first scroll carries it up and grows it into place (markY,
           markScale — scaled from its top centre, so its resting box IS the
           brain slide's). Hidden until measured, so it never shows in the
@@ -777,8 +781,8 @@ export function HeroStage() {
           ⚠ Deliberately NOT a heading: the stage already has one h1
           (LeftRightBrain's, on the brain slide), and a second would compete
           with it for what is a wordmark.
-          ⚠ Full size is TWICE the old size (owner, 2026-10-03; 3× was too
-          big). LeftRightBrain's compact headlines are placed under it by the
+          ⚠ Full size was TWICE the old size (owner, 2026-10-03; 3× was too
+          big), and is two thirds of that since 2026-12-24 (MARK_SMALL). LeftRightBrain's compact headlines are placed under it by the
           same numbers; change one, change both. */}
       <motion.div
         ref={markRef}
@@ -786,11 +790,10 @@ export function HeroStage() {
         style={{ y: markY, scale: markScale, originX: 0.5, originY: 0, visibility: markShown }}
       >
         <p ref={markWordsRef} className="flex flex-col items-end leading-none">
-          {/* ⚠ The name over the orb takes this size (owner, 2026-10-11). */}
-          <span className="face-logic text-[clamp(1.9rem,4.6vw,4rem)] font-bold leading-none tracking-[0.22em] text-neutral-900">
+          <span className="face-logic text-[clamp(1.267rem,3.067vw,2.667rem)] font-bold leading-none tracking-[0.22em] text-neutral-900">
             PORTFOLIO
           </span>
-          <span className="face-logic mt-1 text-[clamp(1rem,2vw,1.6rem)] font-bold leading-none tracking-[0.14em] text-neutral-500">
+          <span className="face-logic mt-[0.167rem] text-[clamp(0.667rem,1.333vw,1.067rem)] font-bold leading-none tracking-[0.14em] text-neutral-500">
             {SITE.edition}
           </span>
         </p>

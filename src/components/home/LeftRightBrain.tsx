@@ -691,9 +691,9 @@ export function LeftRightBrain({
           brain, so the headlines sit above it and the reached side's lines
           set under them, still above the brain. A tap on a side reaches it. */}
       {/* ⚠ Placed BELOW the wordmark — its top (3.2%), its size
-          (max(1.9rem, 4.6vw)) and its edition line (~2.4rem), all from HeroStage —
-          so the headlines clear it at every width now that it is twice the
-          size it was. */}
+          (max(1.267rem, 3.067vw)) and its edition line, all from HeroStage — so
+          the headlines clear it at every width. They came up with its foot
+          when it went a third smaller (2026-12-24), as far under it as before. */}
       {/* ⚠ THE LINES SIT UNDER THE HEADLINES, ABOVE THE BRAIN (owner,
           2026-11-17: "the black/colored text of left/right sides is coming
           over the brain artwork, instead make it smaller and shift it up so it
@@ -702,7 +702,7 @@ export function LeftRightBrain({
           brain's lower half; the headlines were 1.6rem and 0.8rem lower. The
           band between the edition line and the brain's top is ~110px on a
           390 × 664 phone: headline row + five lines at 0.74rem fit it. */}
-      <div className="absolute inset-x-0 top-[calc(3.2%+max(1.9rem,4.6vw)+1.6rem)] px-5 sm:px-12 lg:hidden">
+      <div className="absolute inset-x-0 top-[calc(3.2%+max(1.267rem,3.067vw)+1.18rem)] px-5 sm:px-12 lg:hidden">
       <div aria-hidden className="flex items-start justify-between">
         <motion.p
           className="font-lr-grotesk origin-left text-center leading-none text-neutral-900"
