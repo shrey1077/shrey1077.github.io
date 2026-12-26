@@ -70,6 +70,7 @@ import { COMPANY_ABOUT } from "@/constants/companyAbout";
 import { AZOTH_HERO, AZOTH_SPECIES, type AzothSpecies } from "@/constants/azothHero";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useHydrated } from "@/hooks/useHydrated";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 /** The white horizontal lockup, for the slide's top-left (482 × 123 — the
  *  largest on disk; a bigger export would be sharper on high-density
@@ -544,6 +545,9 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
               {AZOTH_HERO.headline}
             </text>
           </svg>
+          {/* The slide's message (2026-12-27); on a phone held sideways beside
+              the lockup, so the words under it stay off the cordyceps. */}
+          {slide && <SlideMessage id="azoth-biotech" light className={`mt-[clamp(0.6rem,2vh,1.1rem)] [text-shadow:0_1px_14px_rgba(0,0,0,0.5)] phone-side:absolute phone-side:left-[calc(100%+1.75rem)] phone-side:top-[0.95rem] phone-side:!mt-0 phone-side:!w-max phone-side:whitespace-nowrap ${upright ? "w-[max(100%,44vw)]" : "w-[max(100%,18rem)]"}`} />}
           {/* On the slide, the company in a paragraph (owner, 2026-10-20 —
               COMPANY_ABOUT), the lockup's width or a little more. */}
           {slide && (

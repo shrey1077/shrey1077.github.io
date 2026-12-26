@@ -30,6 +30,7 @@ import { BrandPlate, PLATE_ABOVE_FOOT, PLATE_ART_RIGHT, PLATE_FOOT, PLATE_PAD, P
 import { COMPANY_ABOUT } from "@/constants/companyAbout";
 import type { Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 const loadGlobe = () => import("@/components/originkit/AsciiGlobe");
 const AsciiGlobe = dynamic(loadGlobe, { ssr: false });
@@ -114,7 +115,7 @@ export function NewsMobileSlide({
         )}
       </div>
       <div className={`slide-frame is-logic pointer-events-none absolute inset-0 flex flex-col justify-center portrait:justify-start ${PLATE_PAD} ${PLATE_TOP}`}>
-        <div ref={wordsRef} className="pointer-events-auto flex max-w-[min(40vw,30rem)] flex-col items-start gap-3.5 portrait:max-w-none phone-up:gap-2.5 short-phone:gap-1.5 phone-side:gap-2.5">
+        <div ref={wordsRef} className="pointer-events-auto flex max-w-[min(40vw,30rem)] phone-side:max-w-[47vw] flex-col items-start gap-3.5 portrait:max-w-none phone-up:gap-2.5 short-phone:gap-1.5 phone-side:gap-2.5">
           {/* The mark, bigger, in a white pill (owner, 2026-10-16: "make
               newsmobile logo bigger and inside a horizontal pill"). */}
           <span className="block rounded-full bg-white px-[clamp(1.1rem,2.4vw,2rem)] py-[clamp(0.55rem,1.2vw,0.95rem)] short-phone:py-1 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.45)] ring-1 ring-neutral-900/12">
@@ -122,10 +123,13 @@ export function NewsMobileSlide({
               <Image src={item.mark ?? ""} alt="NewsMobile" fill sizes="320px" className="object-contain" />
             </span>
           </span>
+          <SlideMessage id="newsmobile" />
           <p className={META}>{item.years} · Gurugram, Haryana</p>
           <p className="font-helv text-[0.86rem] leading-snug text-neutral-600">{COMPANY_ABOUT.newsmobile}</p>
-          {/* Bold Helvetica (owner, 2026-10-16: "this info in bold helvetica"). */}
-          <p className="font-helv text-[clamp(1.25rem,2.6vw,2.3rem)] font-bold leading-[1.08] tracking-[-0.015em] text-neutral-900">
+          {/* Bold Helvetica (owner, 2026-10-16: "this info in bold helvetica");
+              at 1.25–2.3rem until 2026-12-27, when the slide got its message:
+              the role stands under it now, a size down. */}
+          <p className="font-helv text-[clamp(1.02rem,1.3vw,1.25rem)] phone-up:text-[0.95rem] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
             Graphic Designer, Video Editor &amp; Copy Editor
           </p>
           <p className="font-helv text-[0.88rem] leading-snug text-neutral-600">

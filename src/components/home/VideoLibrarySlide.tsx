@@ -28,6 +28,7 @@ import { useContext, useState } from "react";
 import { PixelButton } from "@/components/home/PixelButton";
 import { NearContext } from "@/components/home/nearness";
 import { typeVoiceClass } from "@/constants/typography";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 
@@ -50,9 +51,13 @@ export function VideoLibrarySlide() {
   return (
     <section aria-label="AI Video Library" data-side="creative" className="absolute inset-0 overflow-hidden">
       <div className="slide-frame phone-top absolute inset-0 flex flex-col">
-        <div className="menu-clear mb-3 shrink-0 phone-side:mb-2 [@media(max-height:31.25rem)]:sr-only">
+        <div className="menu-clear mb-3 shrink-0 phone-side:mb-2 phone-side:pr-[9rem] [@media(max-height:31.25rem)]:sr-only">
           <p className={META}>AI Design · 01 / 04</p>
-          <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">AI Video Library</h2>
+          {/* A phone held sideways: the two on one line, for the film's height. */}
+          <div className="phone-side:flex phone-side:items-baseline phone-side:gap-5">
+            <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">AI Video Library</h2>
+            <SlideMessage id="ai-video-library" className="mt-2 phone-up:-mr-14" />
+          </div>
         </div>
         <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden rounded-2xl bg-white p-3 phone-up:gap-2 phone-up:p-2 phone-side:!p-2.5 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)] ring-1 ring-neutral-900/[0.08] sm:p-5 landscape:grid-cols-[minmax(7rem,18%)_minmax(0,1fr)] landscape:grid-rows-1 landscape:gap-5">
           <div className="flex min-h-0 flex-wrap content-start gap-1.5 border-b border-neutral-900/10 pb-3 phone-up:pb-2 landscape:flex-col landscape:flex-nowrap landscape:border-b-0 landscape:border-r landscape:pb-0 landscape:pr-3">

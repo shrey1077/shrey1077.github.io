@@ -78,6 +78,7 @@ import { EXTINCTS_REPORT_PAGES } from "@/constants/extinctsReportPages";
 import { typeVoiceClass } from "@/constants/typography";
 import { placeOnSide } from "@/constants/showcase";
 import CHARACTERS from "../../../public/content/extincts/characters/characters.json";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.24em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em]`;
 const RED = "#e3262b";
@@ -346,7 +347,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
       <div
         className={`slide-frame phone-top absolute inset-0 grid gap-3 phone-up:gap-2.5 phone-side:!pb-[calc(7svh+0.75rem)] ${
           POSTER
-            ? "[grid-template-areas:'p'_'r'_'b'] grid-rows-[minmax(0,1fr)_auto_auto] portrait:[container-type:inline-size] landscape:[grid-template-areas:'p_r'_'p_b']"
+            ? "[grid-template-areas:'p'_'m'_'r'_'b'] grid-rows-[minmax(0,1fr)_auto_auto_auto] portrait:[container-type:inline-size] landscape:[grid-template-areas:'p_r'_'p_b']"
             : `[grid-template-areas:'t'_'.'_'r'_'b'] grid-rows-[auto_minmax(0,1fr)_auto_auto] ${KEY_ART ? "landscape:!pt-[calc(max(2vh,0.75rem)+var(--strip-h,3.75rem)+max((100svh-max(2vh,0.75rem)-var(--strip-h,3.75rem))*0.095,5.35vw)+0.75rem)] landscape:[grid-template-areas:'._r'_'._b']" : "landscape:[grid-template-areas:'t_r'_'._b']"}`
         } grid-cols-[minmax(0,1fr)] landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,30%)] landscape:grid-rows-[minmax(0,1fr)_auto] landscape:gap-y-4 [@media(max-height:31.25rem)]:landscape:grid-cols-[minmax(0,1fr)_minmax(15rem,46%)] [@media(max-height:31.25rem)]:landscape:gap-y-2`}
       >
@@ -387,6 +388,17 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
             An ongoing personal series on what we&apos;ve lost.
           </p>
         </div>
+
+        {/* The slide's message: over the reports on a wide screen, at the top of
+            their column; under the poster on a tall one; beside the poster, on
+            its left, on a phone held sideways (the reports fill the column). */}
+        <SlideMessage
+          id="the-extincts-project"
+          light
+          accentColor={RED_ON_DARK}
+          size="text-[clamp(1.35rem,2.1vw,2.2rem)] phone-side:w-[9.5rem] phone-side:text-[1.35rem] phone-side:[&>span]:whitespace-normal"
+          className="pointer-events-none relative z-[1] phone-side:[text-wrap:wrap] [grid-area:m] portrait:text-center landscape:self-start landscape:justify-self-end landscape:text-right landscape:[grid-area:r] phone-side:!justify-self-start phone-side:!text-left phone-side:![grid-area:p]"
+        />
 
         {/* The three buttons, under the reports — stacked on the right on a
             wide screen; on a tall one, or a short one (a phone on its side,

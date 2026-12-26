@@ -76,6 +76,7 @@ import { useQuietStart } from "@/components/home/quietStart";
 import { COMPANY_ABOUT } from "@/constants/companyAbout";
 import type { Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em]`;
 /** The clients named under the button; ids are their sections' anchors on
@@ -218,6 +219,7 @@ export function ZabrakuSlide({
         <span className="relative block aspect-[4/1] w-[min(36vw,26rem,55svh)] portrait:w-[58vw]">
           <Image src={item.mark ?? ""} alt="Zabraku" fill sizes="(orientation: portrait) 58vw, 36vw" className="object-contain object-left" />
         </span>
+        <SlideMessage id="zabraku" className="portrait:text-white portrait:mix-blend-difference" />
         <p className="font-helv -mt-1 text-[0.86rem] leading-snug text-neutral-700 portrait:text-white/[0.72] portrait:mix-blend-difference">
           <span className="font-bold">{BASED}</span>
           {item.years && (
@@ -229,7 +231,7 @@ export function ZabrakuSlide({
             </>
           )}
         </p>
-        <p className="font-helv max-w-[min(30rem,34vw)] text-[0.86rem] xl:max-w-[min(36rem,40vw)] leading-snug text-neutral-600 portrait:max-w-[calc(100vw-4.5rem)] portrait:text-white/[0.66] portrait:mix-blend-difference">
+        <p className="font-helv max-w-[min(30rem,34vw)] text-[0.86rem] xl:max-w-[min(36rem,40vw)] phone-side:!max-w-[46vw] leading-snug text-neutral-600 portrait:max-w-[calc(100vw-4.5rem)] portrait:text-white/[0.66] portrait:mix-blend-difference">
           {COMPANY_ABOUT.zabraku}
         </p>
         {/* The way in, and the clients — under it on a wide screen, beside it

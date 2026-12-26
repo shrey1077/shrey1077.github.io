@@ -54,6 +54,7 @@ import { usePixelPresence } from "@/components/home/pixelReveal";
 import { COMPANY_ABOUT } from "@/constants/companyAbout";
 import { ABS_BRANDS, type Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 const WORK = "/content/clients/abs/work";
 /** The brands carried, as dark-grey marks lifted from the owner's own posts
@@ -435,16 +436,21 @@ export function AbsSlide({ item, active, live = active, soon = live, reduceMotio
         >
           {/* ABS, big, top left. */}
           <BrandTab brand={abs} on={pick === abs.id} size={sideways ? "18vh" : "min(clamp(4.25rem,17vw,13rem),24vh)"} onPick={() => setPick(abs.id)} />
+          <SlideMessage
+            id="abs"
+            size="text-[clamp(1.2rem,1.75vw,1.95rem)] tall-screen:text-[1.45rem] phone-up:text-[1.3rem] phone-side:whitespace-nowrap phone-side:text-[1.2rem]"
+            className="mt-[clamp(0.6rem,2vh,1.25rem)] phone-side:mt-1.5 portrait:order-last portrait:mt-2.5 portrait:w-full"
+          />
           {/* The company, under the coin; held upright, under the row. */}
-          <p className="font-helv mt-[clamp(0.6rem,2vh,1.25rem)] text-[clamp(0.72rem,0.86vw,0.84rem)] leading-snug text-neutral-600 tall-screen:text-[0.82rem] phone-side:text-[0.8rem] portrait:order-last portrait:w-full">
+          <p className="font-helv mt-[clamp(0.4rem,1.2vh,0.8rem)] text-[clamp(0.72rem,0.86vw,0.84rem)] leading-snug text-neutral-600 tall-screen:text-[0.82rem] phone-side:text-[0.8rem] portrait:order-last portrait:mt-1.5 portrait:w-full">
             {COMPANY_ABOUT.abs}
           </p>
           {/* The brands ABS carried, in dark grey, between the words and the
               brands built there (owner, 2026-10-26: "include dark grey logos
               of brands worked with"); held upright, under the words. */}
-          <div className="mb-auto mt-[clamp(0.9rem,3vh,2rem)] w-full phone-side:mt-2 portrait:order-last portrait:mb-0 portrait:mt-2 [@media(max-height:31.25rem)]:hidden">
+          <div className="mb-auto mt-[clamp(0.9rem,3vh,2rem)] w-full landscape:[@media(max-height:47rem)]:mt-2.5 phone-side:mt-2 portrait:order-last portrait:mb-0 portrait:mt-2 [@media(max-height:31.25rem)]:hidden">
             <p className={`${META} mb-2 portrait:mb-1.5`}>Brands worked with</p>
-            <ul className="grid grid-cols-3 gap-x-[clamp(0.6rem,1.4vw,1.1rem)] gap-y-[clamp(0.45rem,1.4vh,0.9rem)] portrait:grid-cols-9 portrait:gap-x-2 phone-up:grid-cols-5 phone-up:gap-x-3 phone-up:gap-y-1 phone-side:grid-cols-5 phone-side:gap-x-3 phone-side:gap-y-1.5">
+            <ul className="grid grid-cols-3 gap-x-[clamp(0.6rem,1.4vw,1.1rem)] gap-y-[clamp(0.45rem,1.4vh,0.9rem)] landscape:[@media(max-height:47rem)]:gap-y-1 portrait:grid-cols-9 portrait:gap-x-2 phone-up:grid-cols-5 phone-up:gap-x-3 phone-up:gap-y-1 phone-side:grid-cols-5 phone-side:gap-x-3 phone-side:gap-y-1.5">
               {CARRIED.map((b) => (
                 <li key={b.id} className="relative aspect-[2.3/1] phone-up:aspect-[2.6/1]" title={b.name}>
                   <Image src={`/content/clients/abs/brands/${b.id}.png`} alt={b.name} fill sizes="6rem" className="object-contain opacity-90" />

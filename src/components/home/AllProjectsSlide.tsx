@@ -30,6 +30,7 @@ import { ABS_BRANDS, ALL_PROJECTS_ID, LOGIC_SHOWCASE, PAGE_PROJECTS, type Showca
 import type { ProjectStudy } from "@/constants/projectStudies";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { typeVoiceClass } from "@/constants/typography";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 /** An independent commission, with its plates (read on the server). */
 export interface WallStudy {
@@ -184,11 +185,12 @@ export function AllProjectsSlide({ item, wall }: { item: Showcase; wall: Wall })
     <section aria-label={item.name} data-side="logic" className="absolute inset-0 overflow-hidden">
       <div className="slide-frame is-logic phone-top absolute inset-0 flex flex-col">
         <div className="menu-clear mb-3 flex shrink-0 items-end justify-between gap-4 phone-side:mb-2 phone-side:pr-[9rem] [@media(max-height:31.25rem)]:mb-2">
-          <div>
+          <div className="phone-side:grid phone-side:grid-cols-[auto_auto] phone-side:items-baseline phone-side:gap-x-5 phone-side:[&>p:first-child]:col-span-2">
             <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>Brand Designs · AI Design · Everything</p>
             <h2 className="face-logic mt-1 text-[clamp(1.4rem,3vw,2.6rem)] leading-none text-neutral-900 [@media(max-height:31.25rem)]:text-[1.15rem]">
               {item.name}
             </h2>
+            <SlideMessage id="all-projects" className="mt-2 min-[380px]:phone-up:whitespace-nowrap" />
           </div>
           <p className={`${META} shrink-0 tabular-nums`}>{tiles.length} marks</p>
         </div>

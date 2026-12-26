@@ -50,6 +50,7 @@ import { RAINBOW } from "@/components/home/MoodField";
 import { NearContext } from "@/components/home/nearness";
 import { AGENT_ICONS, AGENT_SYSTEM, type AgentStatus, type SystemAgent } from "@/constants/agentSystem";
 import { typeVoiceClass } from "@/constants/typography";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 /** The password gate. Off: the agents are public (see the header). */
 const PRIVATE = false;
@@ -284,7 +285,10 @@ export function AgentsSlide({
         <div className="mb-3 flex shrink-0 items-end justify-between gap-4 phone-side:mb-2 phone-side:pr-[9rem] max-sm:portrait:flex-col max-sm:portrait:items-stretch max-sm:portrait:gap-2 [@media(max-height:31.25rem)]:sr-only">
           <div className="menu-clear">
             <p className={META}>{meta}</p>
-            <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">{title}</h2>
+            <div className="phone-side:flex phone-side:items-baseline phone-side:gap-4">
+              <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900 phone-side:whitespace-nowrap">{title}</h2>
+              <SlideMessage id="ai-agents-apps" size="text-[clamp(1.35rem,2.1vw,2.2rem)] phone-side:whitespace-nowrap phone-side:text-[1.25rem]" className="mt-2 phone-up:-mr-14" />
+            </div>
           </div>
           <div className="flex flex-col items-end gap-2 max-sm:portrait:items-start">
           {tabs}

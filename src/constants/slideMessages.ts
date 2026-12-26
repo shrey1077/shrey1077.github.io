@@ -1,0 +1,33 @@
+/**
+ * The bold line on every slide of the home page from Tata IIS onwards (owner,
+ * 2026-12-27: "All slide should have a 3-5 words heading the bold text message
+ * about the project or design style, on main page from tata onwards") — the
+ * first slide's own bold headline is SITE.headline.
+ *
+ * Three to five words each. `lead` is set in black (white on a dark slide);
+ * `accent`, on the AI Design side, in the site's paint, as the first slide's
+ * second half is. ⚠ Every line rests on what the site already says of the
+ * work (constants/showcase.ts, the slides): nothing is claimed here that is
+ * not there. Edit a line here and its slide follows.
+ */
+export const SLIDE_MESSAGES = {
+  /** The identity is built on one construction grid; 180+ artifacts from it. */
+  "tata-iis": { lead: "One grid. 180+ artifacts." },
+  /** The mark is a mycelial monogram; the company works in mushrooms. */
+  "azoth-biotech": { lead: "Identity grown from mycelium." },
+  /** The wordmark cut into a radial line field, "built to move". */
+  zabraku: { lead: "A wordmark built to move." },
+  /** Luzid, Kartpipe and Himax Distro, "from nothing". */
+  abs: { lead: "Three brands built from scratch." },
+  /** "Formats built for the feed." */
+  newsmobile: { lead: "News designed for the feed." },
+  "ai-video-library": { lead: "Cinematic stories,", accent: "made with AI." },
+  "ai-agents-apps": { lead: "AI that", accent: "works for me." },
+  /** "By hand, away from the screen." */
+  "arts-crafts": { lead: "Made by hand,", accent: "not prompts." },
+  /** "An ongoing personal series on what we've lost." */
+  "the-extincts-project": { lead: "Remembering", accent: "what we’ve lost." },
+  "all-projects": { lead: "One designer, many voices." },
+} as const satisfies Record<string, { lead: string; accent?: string }>;
+
+export type SlideMessageId = keyof typeof SLIDE_MESSAGES;

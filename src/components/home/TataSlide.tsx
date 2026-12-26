@@ -90,6 +90,7 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { TataTurn } from "@/components/home/TataTurn";
 import { leanSrc } from "@/constants/leanPngs";
 import { FILM, FILM_RATIO, FIRST, HOLD_MS, LAST_FRAME, inkOf, layout, loadWrap, paintLetters, wake, type Painted, type Wrap } from "@/components/film/setFree";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 // The Tata page's own files (TATA_GRID, TATA_GUIDELINES.wordmark, TATA_HERO.art
 // in constants/tataExperience and tataStory — named here rather than imported,
@@ -758,9 +759,18 @@ function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: bool
                margin counts from the frame's left padding there (1rem,
                globals.css's .slide-frame.is-logic). */
             head={
+              <div className="phone-up:relative phone-up:w-[calc(100vw-2rem)]">
               <span className="relative block aspect-[1020/257] w-[min(100%,24rem,calc(13vh*1020/257))] portrait:w-[min(100%,18rem,calc(10vh*1020/257))] max-sm:portrait:!w-[70vw] max-sm:portrait:ml-[calc(15vw-1rem)]">
                 <Image src={WORDMARK} alt="TATA IIS — Tata Indian Institute of Skills" fill sizes="24rem" className="object-contain object-left" />
               </span>
+              {/* One element with the wordmark, so the two are centred together.
+                  On a short phone in the white left of the student instead,
+                  over the button, so the student keeps his height. */}
+              <SlideMessage
+                id="tata-iis"
+                className="mt-[clamp(0.5rem,1.6vh,1rem)] phone-up:mt-1.5 phone-up:text-center phone-up:[@media(max-height:44rem)]:absolute phone-up:[@media(max-height:44rem)]:left-0 phone-up:[@media(max-height:44rem)]:top-full phone-up:[@media(max-height:44rem)]:mt-4 phone-up:[@media(max-height:44rem)]:w-[9.5rem] phone-up:[@media(max-height:44rem)]:text-left"
+              />
+              </div>
             }
           />
         </div>

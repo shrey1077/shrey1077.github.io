@@ -28,6 +28,7 @@ import type { ArtThumb } from "@/components/home/ArtSlide";
 import { placeOnSide, type Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { SlideMessage } from "@/components/home/SlideMessage";
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 
@@ -54,17 +55,18 @@ export function ArtsCraftsSlide({ item, thumbs, live, soon, reduceMotion }: { it
     <section aria-label={item.name} data-side="creative" className="absolute inset-0 overflow-hidden">
       <div className="slide-frame phone-top absolute inset-0 flex items-stretch gap-[clamp(0.75rem,2.6vw,2.75rem)] !pb-[calc(7svh+0.75rem)] portrait:flex-col">
         {/* The words, left; held upright, along the top. */}
-        <div className="flex w-[clamp(9rem,21vw,17rem)] shrink-0 flex-col justify-between gap-4 portrait:w-full portrait:gap-2">
+        <div className="flex w-[clamp(9rem,21vw,17rem)] shrink-0 flex-col justify-between gap-4 phone-side:gap-2 portrait:w-full portrait:gap-2">
           <div className="menu-clear">
             <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>AI Design · {placeOnSide(item.id)}</p>
             <h2 className="face-creative mt-1.5 text-[clamp(1.6rem,3.6vw,3.4rem)] font-bold leading-none text-neutral-900">Arts &amp; Crafts</h2>
-            <p className="font-helv mt-3 text-[clamp(0.72rem,0.86vw,0.84rem)] leading-snug text-neutral-600 tall-screen:text-[0.82rem] phone-side:text-[0.8rem] portrait:mt-1.5">{item.sector}.</p>
+            <SlideMessage id="arts-crafts" className="mt-3 phone-side:mt-2 portrait:mt-2 phone-up:-mr-14" />
+            <p className="font-helv mt-2 text-[clamp(0.72rem,0.86vw,0.84rem)] leading-snug text-neutral-600 tall-screen:text-[0.82rem] phone-side:text-[0.8rem] portrait:mt-1.5">{item.sector}.</p>
           </div>
           <div className="[@media(max-height:31.25rem)]:hidden">
-            <p className={`${META} mb-2 portrait:sr-only`}>Collections</p>
-            <ul className="flex flex-col gap-1.5 portrait:flex-row portrait:flex-wrap portrait:gap-x-3 portrait:gap-y-1">
+            <p className={`${META} mb-2 phone-side:mb-1 portrait:sr-only`}>Collections</p>
+            <ul className="flex flex-col gap-1.5 phone-side:gap-0.5 portrait:flex-row portrait:flex-wrap portrait:gap-x-3 portrait:gap-y-1">
               {counts.map(([name, n]) => (
-                <li key={name} className="flex items-baseline justify-between gap-3 border-b border-neutral-900/10 pb-1 portrait:border-0 portrait:pb-0">
+                <li key={name} className="flex items-baseline justify-between gap-3 border-b border-neutral-900/10 pb-1 phone-side:pb-0.5 portrait:border-0 portrait:pb-0">
                   <span className="face-creative text-[clamp(0.8rem,1vw,0.95rem)] font-bold leading-tight text-neutral-900">{name}</span>
                   <span className={`${META} tabular-nums portrait:hidden`}>{String(n).padStart(2, "0")}</span>
                 </li>
