@@ -2,11 +2,14 @@
 
 /**
  * NewsMobileSlide — NewsMobile on the left side (owner, 2026-10-15): an
- * interactive globe on the right — Originkit's Glyph Globe, supplied by the
- * owner (components/originkit/AsciiGlobe, vendored as given) — and on the
- * left the NewsMobile mark and the owner's role in their words: graphic
- * designer, video editor and copy editor, with weekly bylines on beats from
- * sports and the environment to politics.
+ * interactive globe — Originkit's Glyph Globe, supplied by the owner
+ * (components/originkit/AsciiGlobe, vendored as given) — on the LEFT, and on
+ * the right the NewsMobile mark and the owner's role there. The two changed
+ * places and the plate with its red and blue rim went on 2026-12-28 (owner:
+ * "lose the border, just remove it, shift right hand side to left and vice
+ * versa"; BrandPlate is kept, unused), and the role was put better (the same
+ * note: "i was GD, VE and not only a copy editor but wrote weekly articles of
+ * my own, my bylines").
  *
  * The globe turns on its own and parts around the cursor. It is drawn in the
  * left side's graphite on the slide's white, its accents in NewsMobile's red,
@@ -26,7 +29,6 @@ import { useQuietStart } from "@/components/home/quietStart";
 import type { MotionValue } from "framer-motion";
 import { RoomImage as Image } from "@/components/home/nearness";
 import { PixelButton } from "@/components/home/PixelButton";
-import { BrandPlate, PLATE_ABOVE_FOOT, PLATE_ART_RIGHT, PLATE_FOOT, PLATE_PAD, PLATE_RIGHT, PLATE_TOP } from "@/components/home/BrandPlate";
 import { COMPANY_ABOUT } from "@/constants/companyAbout";
 import type { Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
@@ -37,9 +39,6 @@ const AsciiGlobe = dynamic(loadGlobe, { ssr: false });
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 const BEATS = ["Sports", "Environment", "Politics", "& more"];
-/** The logo's two colours (read off newsmobile.png), for the plate's rim. */
-const RED = "#be2126";
-const BLUE = "#2c52a4";
 /** The least room, in px, the globe is drawn in under the words. */
 const MIN_GLOBE = 84;
 
@@ -91,16 +90,11 @@ export function NewsMobileSlide({
   return (
     <section ref={sectionRef} aria-label={item.name} data-side="logic" className="absolute inset-0 overflow-hidden">
       <h2 className="sr-only">{item.name}</h2>
-      {/* The plate under it all (owner, 2026-10-19: "put behind Newsmobile
-          elements with red inside and blue outside on border" — the logo's
-          own red and blue), everything on it. */}
-      <BrandPlate inner={RED} outer={BLUE} />
-      {/* The globe, on the right — under the words on a portrait screen,
-          in the room they leave — within the plate's rim, above the way in
-          at the foot. */}
+      {/* The globe, on the left, down to the band — under the words on a
+          portrait screen, in the room they leave above the way in. */}
       <div
         ref={globeRef}
-        className={`absolute ${PLATE_ART_RIGHT} ${PLATE_ABOVE_FOOT} top-[calc(max(2vh,0.75rem)+var(--strip-h)+1rem)] w-[56%] portrait:left-[1.25rem] portrait:top-[calc(var(--nm-words-end,62svh)+1rem)] phone-up:top-[calc(var(--nm-words-end,62svh)+0.5rem)] portrait:w-auto sm:portrait:left-7`}
+        className="absolute bottom-[calc(7svh+0.75rem)] left-[1vw] top-[max(2vh,0.75rem)] w-[54%] stacked:bottom-[calc(54svh-23vw)] stacked:top-[calc(46svh-23vw)] stacked:w-[46%] phone-side:w-[46%] portrait:inset-x-4 portrait:!bottom-[calc(7svh+0.75rem+2.75rem+0.75rem)] portrait:!top-[calc(var(--nm-words-end,62svh)+0.75rem)] portrait:!w-auto"
       >
         {on && globeRoom && (
           <AsciiGlobe
@@ -114,8 +108,8 @@ export function NewsMobileSlide({
           />
         )}
       </div>
-      <div className={`slide-frame is-logic pointer-events-none absolute inset-0 flex flex-col justify-center portrait:justify-start ${PLATE_PAD} ${PLATE_TOP}`}>
-        <div ref={wordsRef} className="pointer-events-auto flex max-w-[min(40vw,30rem)] phone-side:max-w-[47vw] flex-col items-start gap-3.5 portrait:max-w-none phone-up:gap-2.5 short-phone:gap-1.5 phone-side:gap-2.5">
+      <div className="slide-frame is-logic phone-top pointer-events-none absolute inset-0 flex flex-col items-end justify-center portrait:items-start portrait:justify-start">
+        <div ref={wordsRef} className="pointer-events-auto flex w-[min(40vw,30rem)] portrait:w-auto phone-side:w-auto phone-side:max-w-[47vw] flex-col items-start gap-3.5 portrait:max-w-none phone-up:gap-2.5 short-phone:gap-1.5 phone-side:gap-1.5">
           {/* The mark, bigger, in a white pill (owner, 2026-10-16: "make
               newsmobile logo bigger and inside a horizontal pill"). */}
           <span className="block rounded-full bg-white px-[clamp(1.1rem,2.4vw,2rem)] py-[clamp(0.55rem,1.2vw,0.95rem)] short-phone:py-1 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.45)] ring-1 ring-neutral-900/12">
@@ -129,11 +123,11 @@ export function NewsMobileSlide({
           {/* Bold Helvetica (owner, 2026-10-16: "this info in bold helvetica");
               at 1.25–2.3rem until 2026-12-27, when the slide got its message:
               the role stands under it now, a size down. */}
-          <p className="font-helv text-[clamp(1.02rem,1.3vw,1.25rem)] phone-up:text-[0.95rem] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
-            Graphic Designer, Video Editor &amp; Copy Editor
+          <p className="font-helv text-[clamp(1.02rem,1.3vw,1.25rem)] phone-up:text-[0.95rem] text-balance font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
+            Graphic&nbsp;Designer, Video&nbsp;Editor, Copy&nbsp;Editor &amp;&nbsp;Writer
           </p>
           <p className="font-helv text-[0.88rem] leading-snug text-neutral-600">
-            Weekly bylines on a range of beats, alongside the graphics and the edit.
+            I designed the news graphics, cut the videos and edited the copy. I also wrote articles of my own every week, published under my byline, on beats from sport to politics.
           </p>
           <ul className="flex flex-wrap gap-1.5">
             {BEATS.map((b) => (
@@ -144,7 +138,7 @@ export function NewsMobileSlide({
           </ul>
         </div>
       </div>
-      <div className={`absolute z-10 ${PLATE_FOOT} ${PLATE_RIGHT}`}>
+      <div className="absolute bottom-[calc(7svh+0.75rem)] right-4 z-10 sm:right-8 lg:right-[5vw]">
         <PixelButton side="logic" href={item.report.href}>
           {item.report.label} <span aria-hidden>→</span>
         </PixelButton>

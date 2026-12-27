@@ -263,13 +263,13 @@ export const LOGIC_SHOWCASE: readonly Showcase[] = [
       children: [{ name: "newsmobile.in" }, { name: "newsmobile.asia" }],
     },
     preview: { src: `${PREVIEW}/newsmobile.webp`, url: "shrey107.com/clients/newsmobile" },
-    role: "Graphic Designer · Video Editor · Copy Editor",
+    role: "Graphic Designer · Video Editor · Copy Editor · Writer",
     years: "2017 — 2018",
     points: [
       "Data infographics that made the numbers shareable.",
       "News and quote cards — the soundbite, framed.",
       "Explainers and listicles built to land before the thumb moves on.",
-      "Wrote as well as designed — the bylines are in Writings & Publications.",
+      "Wrote articles of my own every week, published under my byline.",
     ],
     facts: [
       { label: "Website", value: "newsmobile.in", href: "https://newsmobile.in" },
