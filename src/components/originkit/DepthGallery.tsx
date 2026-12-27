@@ -34,6 +34,17 @@
  *     `data-own-scroll` and the wheel its own again, for that one frame;
  *     its parent passes it only where there is a mouse, so a finger's swipe
  *     stays the page's. Arts & Crafts' frame is the same since 2026-12-23;
+ *   · ONE SCROLL, ONE PICTURE (owner, 2026-12-28: "when u scroll single
+ *     time, it shud stop at perfectly on the next image, right now one image
+ *     get jumped over"): the wheel used to carry the corridor by its own
+ *     length, so a firm turn went two slots. Now one turn of the wheel, or
+ *     one flick on a trackpad, however long, is one step; only a pause, a
+ *     change of direction, or a wheel kept turning makes another;
+ *   · `pair` (ABS, the same day: "show two images at a time"): two pictures
+ *     stand side by side — one above the other in an upright frame — and a
+ *     step changes one of them: the older flies past the lens, the other
+ *     stays where it is, and the next arrives in the empty place. It comes
+ *     to rest exactly, on a spring, and a drag goes one picture at most;
  *   · the pictures are fetched a few ahead of the camera, not all at once;
  *   · it draws only while `active` (its slide on screen, the tab seen), and
  *     sets its first frame even when not, so it is there as the camera lands;
@@ -85,6 +96,8 @@ interface Props {
   smoothing?: number;
   /** What a plate shows while its picture loads. */
   mat?: string;
+  /** Two pictures at a time, a step changing one of them. */
+  pair?: boolean;
   /** The wheel over the frame flies the corridor instead of the page
    *  (`data-own-scroll`). Off by default (KEEP_WHEEL). */
   wheel?: boolean;
@@ -141,7 +154,20 @@ const REACH = [-1, 0, 1, 2, 3];
 /** After a drag, the corridor waits this many holds before moving on. */
 const AFTER_DRAG = 1.5;
 /** The wheel has stopped when no turn has come for this long, ms. */
-const WHEEL_IDLE = 160;
+const WHEEL_IDLE = 200;
+/** The turn, px, that makes a step: under one notch of a mouse wheel. */
+const WHEEL_STEP = 24;
+/** A wheel KEPT turning steps again after this long, ms — if its turns are
+ *  this big, px, and not dying away, as a trackpad's glide does. */
+const WHEEL_AGAIN = 650;
+const WHEEL_FIRM = 40;
+/** A scroll this soon after the corridor moved on by itself, ms, is not a
+ *  second step. */
+const JUST_MOVED = 400;
+/** `pair`: the spring's time to the next picture, s; the room between the
+ *  two and round them, as a share of the frame's shorter side. */
+const PAIR_TIME = 0.17;
+const PAIR_GAP = 0.035;
 /** A scroll or drag shorter than this share of a slot goes back where it
  *  began; longer, on to the next picture the way it went. One notch of a
  *  mouse wheel (~0.2 slot) is enough. */
@@ -184,7 +210,11 @@ interface Frame {
   spreadPx: number;
   ease: number;
   dragToSlot: number;
-  wheelToSlot: number;
+  /** Two at a time: each one's place off centre, px (x or y); 0, one. */
+  pairX: number;
+  pairY: number;
+  pair: boolean;
+  still: boolean;
   pointerAmount: number;
   driftAmount: number;
   breathTilt: number;
@@ -199,10 +229,14 @@ interface Motion {
   last: number;
   previous: number;
   velocity: number;
+  /** The pair's spring, slots a second. */
+  spring: number;
   breath: number;
   drift: number;
   pointer: { x: number; y: number };
   nextStep: number;
+  /** When it last moved on by itself. */
+  movedOn: number;
   dragging: boolean;
   /** Where the corridor stood when a scroll or drag began. */
   from: number;
@@ -225,6 +259,7 @@ export function DepthGallery({
   sensitivity = 6.1,
   smoothing = 10,
   mat = "#5c0d16",
+  pair = false,
   wheel = KEEP_WHEEL,
   active = true,
   reduceMotion = false,
@@ -240,10 +275,12 @@ export function DepthGallery({
     last: 0,
     previous: 0,
     velocity: 0,
+    spring: 0,
     breath: 0,
     drift: 0,
     pointer: { x: 0, y: 0 },
     nextStep: 0,
+    movedOn: -Infinity,
     dragging: false,
     from: 0,
     focus: -1,
@@ -291,8 +328,25 @@ export function DepthGallery({
   const spreadShare = (clamp(spread, 0, 10) / 10) * SPREAD_RANGE;
   const pointerShare = reduceMotion ? 0 : (clamp(pointer, 0, 10) / 10) * 0.11 * (1 + DEPTH_INFLUENCE);
   const room = size ? Math.min(size.w, size.h) * margin : 0;
-  const boxW = cardWidth ?? (size ? Math.max(40, (size.w / 2 - room) / (0.5 + spreadShare + pointerShare)) : 0);
-  const boxH = cardHeight ?? (size ? Math.max(40, (size.h - 2 * room) * 0.94) : 0);
+  // Two at a time: side by side or one above the other, whichever leaves a
+  // square picture bigger; each has a cell, and the pointer's push fits in it.
+  const two = pair && count > 2;
+  const pairGap = size ? Math.min(size.w, size.h) * PAIR_GAP : 0;
+  const cell = (() => {
+    if (!two || !size) return null;
+    const row = { w: (size.w - 2 * room - pairGap) / 2, h: size.h - 2 * room };
+    const col = { w: size.w - 2 * room, h: (size.h - 2 * room - pairGap) / 2 };
+    const across = Math.min(row.w, row.h) >= Math.min(col.w, col.h);
+    const c = across ? row : col;
+    const w = Math.max(40, c.w / (1 + 2 * pointerShare));
+    const h = Math.max(40, c.h / (1 + pointerShare));
+    // No further apart than two pictures a little wider than square need.
+    const apart = across ? Math.min(c.w, h * 1.3) : Math.min(c.h, w * 1.3);
+    const off = (apart + pairGap) / 2;
+    return { w, h, x: across ? off : 0, y: across ? 0 : off };
+  })();
+  const boxW = cell ? cell.w : cardWidth ?? (size ? Math.max(40, (size.w / 2 - room) / (0.5 + spreadShare + pointerShare)) : 0);
+  const boxH = cell ? cell.h : cardHeight ?? (size ? Math.max(40, (size.h - 2 * room) * 0.94) : 0);
 
   const perspective = Math.max(boxW, 120) * PERSPECTIVE_RATIO;
   const gap = perspective * (GAP_MIN + (clamp(depth, 0, 10) / 10) * GAP_RANGE);
@@ -310,7 +364,10 @@ export function DepthGallery({
     spreadPx: spreadShare * boxW,
     ease: 0.16 - (clamp(smoothing, 0, 10) / 10) * 0.135,
     dragToSlot,
-    wheelToSlot,
+    pairX: cell?.x ?? 0,
+    pairY: cell?.y ?? 0,
+    pair: !!cell,
+    still: reduceMotion,
     pointerAmount: reduceMotion ? 0 : (clamp(pointer, 0, 10) / 10) * 0.11 * boxW,
     driftAmount: reduceMotion ? 0 : (clamp(drift, 0, 10) / 10) * 0.035 * boxH,
     breathTilt: breathOn * BREATH_TILT_DEG,
@@ -337,8 +394,8 @@ export function DepthGallery({
       const z = -distance * f.gap;
       const influence = opacity * (1 + distance * DEPTH_INFLUENCE);
       const side = wrap(slot, 2) === 0 ? -1 : 1;
-      const x = side * f.spreadPx * f.scaleK + m.pointer.x * f.pointerAmount * influence;
-      const y = m.pointer.y * f.pointerAmount * 0.5 * influence + m.drift * f.driftAmount;
+      const x = side * (f.pair ? f.pairX : f.spreadPx) * f.scaleK + m.pointer.x * f.pointerAmount * influence;
+      const y = side * f.pairY * f.scaleK + m.pointer.y * f.pointerAmount * 0.5 * influence + m.drift * f.driftAmount;
       const lean = m.breath * opacity;
       const tiltX = -m.pointer.y * f.breathTilt * lean;
       const tiltY = m.pointer.x * f.breathTilt * lean;
@@ -360,11 +417,26 @@ export function DepthGallery({
         if (!m.nextStep) m.nextStep = now + f.hold;
         else if (now >= m.nextStep) {
           target.current = Math.round(target.current) + 1;
+          m.movedOn = now;
           m.nextStep = now + f.hold;
         }
       }
 
-      current.current += (target.current - current.current) * lerpOver(f.ease, dt);
+      if (f.pair) {
+        // A spring, critically damped: it starts softly, never overshoots,
+        // and is put exactly on the picture as it comes to rest.
+        const omega = 2 / PAIR_TIME;
+        const t = dt / 1000;
+        const off = current.current - target.current;
+        const k = (m.spring + omega * off) * t;
+        const decay = Math.exp(-omega * t);
+        m.spring = (m.spring - omega * k) * decay;
+        current.current = target.current + (off + k) * decay;
+        if (f.still || (Math.abs(current.current - target.current) < 0.0015 && Math.abs(m.spring) < 0.02)) {
+          current.current = target.current;
+          m.spring = 0;
+        }
+      } else current.current += (target.current - current.current) * lerpOver(f.ease, dt);
 
       // The corridor has no end, so the position is folded back onto a lap
       // — two for an odd list, so no plate changes sides as it folds.
@@ -396,6 +468,7 @@ export function DepthGallery({
       const blend = position - slot;
       const focus = wrap(slot, f.count);
       const following = wrap(slot + 1, f.count);
+      const third = f.pair ? wrap(slot + 2, f.count) : -1;
 
       // The pictures round the new focus are asked for.
       if (focus !== m.focus) {
@@ -404,9 +477,9 @@ export function DepthGallery({
         setWant((had) => (reach.every((i) => had.has(i)) ? had : new Set([...had, ...reach])));
       }
 
-      // Only the pair is painted; the rest are taken out of the compositor.
+      // Only the plates in view are painted; the rest are taken out of the compositor.
       for (let i = 0; i < f.count; i += 1) {
-        if (i === focus || i === following) continue;
+        if (i === focus || i === following || i === third) continue;
         const node = plateNodes.current[i];
         if (!node || node.style.visibility === "hidden") continue;
         node.style.visibility = "hidden";
@@ -414,7 +487,11 @@ export function DepthGallery({
         node.style.opacity = "0";
       }
       place(f, focus, slot, 1 - blend, -blend);
-      place(f, following, slot + 1, blend, 1 - blend);
+      if (f.pair) {
+        // The other of the two stays put while the next one arrives.
+        place(f, following, slot + 1, 1, 0);
+        place(f, third, slot + 2, blend, 1 - blend);
+      } else place(f, following, slot + 1, blend, 1 - blend);
     };
 
     const running = () => !!frame.current?.active && !document.hidden;
@@ -447,9 +524,17 @@ export function DepthGallery({
     const m = motion.current;
     let id: number | null = null;
     let lastY = 0;
-    let idle = 0;
+    // The wheel's turn so far: when it last came, how big, which way, and
+    // whether it has made its step.
+    let turned = -Infinity;
+    let sum = 0;
+    let size0 = 0;
+    let firm = 0;
+    let way = 0;
+    let steppedAt = -Infinity;
+    let done = false;
 
-    /** A scroll or drag begins: the corridor stops moving on by itself. */
+    /** A drag begins: the corridor stops moving on by itself. */
     const begin = () => {
       if (!m.dragging) m.from = target.current;
       m.dragging = true;
@@ -458,6 +543,8 @@ export function DepthGallery({
     const settle = () => {
       m.dragging = false;
       const d = target.current - m.from;
+      if (frame.current?.pair) target.current = m.from + (Math.abs(d) < SETTLE_MIN ? 0 : Math.sign(d));
+      else
       target.current = Math.abs(d) < SETTLE_MIN ? Math.round(m.from) : d > 0 ? Math.ceil(target.current - 1e-6) : Math.floor(target.current + 1e-6);
       const f = frame.current;
       m.nextStep = f?.hold ? performance.now() + f.hold * AFTER_DRAG : 0;
@@ -467,11 +554,34 @@ export function DepthGallery({
       const f = frame.current;
       if (!f || e.ctrlKey) return;
       e.preventDefault();
-      begin();
       const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-      target.current += delta * f.wheelToSlot;
-      window.clearTimeout(idle);
-      idle = window.setTimeout(settle, WHEEL_IDLE);
+      if (!delta || m.dragging) return;
+      const now = performance.now();
+      const big = Math.abs(delta);
+      // A new turn: the other way, or after a pause — a long one, if this is
+      // smaller than what came before it (a trackpad's glide, stuttering).
+      const pause = now - turned;
+      if (pause > WHEEL_IDLE * 2.5 || (pause > WHEEL_IDLE && big >= size0 * 0.9) || Math.sign(delta) !== way) {
+        sum = 0;
+        firm = 0;
+        done = false;
+      } else firm = big >= WHEEL_FIRM && big >= size0 ? firm + 1 : 0;
+      way = Math.sign(delta);
+      turned = now;
+      size0 = big;
+      if (done && firm >= 2 && now - steppedAt > WHEEL_AGAIN) {
+        sum = 0;
+        done = false;
+      }
+      sum += big;
+      // While the wheel turns the corridor doesn't also move on by itself.
+      m.nextStep = f.hold ? now + f.hold * AFTER_DRAG : 0;
+      if (done || sum < WHEEL_STEP) return;
+      done = true;
+      steppedAt = now;
+      // It has just moved on by itself, this way: that was the step.
+      if (way > 0 && now - m.movedOn < JUST_MOVED) return;
+      target.current = Math.round(target.current) + way;
     };
 
     const onDown = (e: PointerEvent) => {
@@ -496,7 +606,9 @@ export function DepthGallery({
       lastY = e.clientY;
       const f = frame.current;
       // Dragging up advances the camera, as a wheel turned down did.
-      if (f) target.current -= dy * f.dragToSlot;
+      if (!f) return;
+      target.current -= dy * f.dragToSlot;
+      if (f.pair) target.current = clamp(target.current, m.from - 1, m.from + 1);
     };
     const onUp = (e: PointerEvent) => {
       if (id !== e.pointerId) return;
@@ -517,7 +629,6 @@ export function DepthGallery({
     node.addEventListener("pointercancel", onUp);
     node.addEventListener("pointerleave", onLeave);
     return () => {
-      window.clearTimeout(idle);
       node.removeEventListener("wheel", onWheel);
       node.removeEventListener("pointerdown", onDown);
       node.removeEventListener("pointermove", onMove);

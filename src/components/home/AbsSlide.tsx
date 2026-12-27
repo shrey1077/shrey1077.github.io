@@ -102,6 +102,15 @@ const plates = (folder: string): Plate[] =>
  *  image for abs slider") — Tyson 2.0's Heavy Weight under the Himax banner. */
 const OPENER = `${WORK}/tyson/03.webp`;
 
+/** Second, beside it: Snoop Dogg's Death Row post, the red one (owner,
+ *  2026-12-28: "add more from abs work, snoop dogg"). */
+const SECOND = `${WORK}/deathrow/02.webp`;
+
+/** Kept out of the wall: the yellow Snoop Dogg post (owner, 2026-12-28:
+ *  "remove snoop dogg yellow image"; its file stays, for ABS's own page),
+ *  and Luzid's New Year logo, white on nothing, which needs its own ground. */
+const LEFT_OUT = [`${WORK}/deathrow/01.webp`, `${WORK}/luzid/05.webp`];
+
 /** Several folders' plates dealt in turn, so the brands mix down the wall. */
 function interleave(lists: Plate[][]): Plate[] {
   const out: Plate[] = [];
@@ -196,7 +205,9 @@ function compose(all: Plate[]): { rows: number; placed: Placed[] } {
  *  wall before it below (TetrisWall). On a computer the wheel over the
  *  panel flies it again (owner, 2026-12-08: "for pc view link it with down
  *  scroll in the red rectangle") — down, on to the next post — and outside
- *  the panel moves the slides; on a phone a swipe stays the page's. */
+ *  the panel moves the slides; on a phone a swipe stays the page's. Since
+ *  2026-12-28 two posts stand in it at a time, and one scroll changes one
+ *  (DepthGallery's `pair`); Luzid's and Kartpipe's posts are in it too. */
 function Wall({ all, shown, live, soon, reduceMotion }: { all: Plate[]; shown: boolean; live: boolean; soon: boolean; reduceMotion: boolean }) {
   const ref = usePixelPresence<HTMLDivElement>(shown, { cell: 12, duration: 0.6, reduceMotion });
   const near = useContext(NearContext);
@@ -213,7 +224,7 @@ function Wall({ all, shown, live, soon, reduceMotion }: { all: Plate[]; shown: b
         <div className="relative h-full overflow-hidden rounded-[calc(clamp(1.25rem,2.4vw,2.25rem)-clamp(6px,0.75vw,11px))] bg-[radial-gradient(ellipse_at_28%_18%,#ae424a_0%,#a42833_34%,#941b22_66%,#6e1018_100%)]">
           <p className="sr-only">ABS Wholesale — {all.length} posts of its work.</p>
           {near && (soon || live) && shown && (
-            <DepthGallery images={all} spread={flat ? 0 : 5} pointer={flat ? 0 : 5} margin={flat ? 0.025 : undefined} mat="#5c0d16" wheel={mouse} active={live && shown} reduceMotion={reduceMotion} />
+            <DepthGallery images={all} pair depth={2} pointer={flat ? 0 : 2} margin={flat ? 0.025 : 0.04} mat="#5c0d16" wheel={mouse} active={live && shown} reduceMotion={reduceMotion} />
           )}
         </div>
       </div>
@@ -388,11 +399,11 @@ export function AbsSlide({ item, active, live = active, soon = live, reduceMotio
       logo: "/content/clients/abs/abs-logo.png",
       ink: { fw: 480, fh: 409, x: 51, y: 46, w: 336, h: 335 },
       href: item.report.href ?? "/clients/abs",
-      // The opener first, then the rest dealt in turn without it.
+      // The opening two first, then the rest dealt in turn without them.
       plates: (() => {
-        const dealt = interleave(["deathrow", "tyson", "abs-house", "puffco", "stiiizy", "himax", "jungo", "polk-a-dot", "shruumz", "misc"].map(plates));
-        const opener = dealt.find((p) => p.src === OPENER);
-        return opener ? [opener, ...dealt.filter((p) => p !== opener)] : dealt;
+        const dealt = interleave(["deathrow", "tyson", "abs-house", "puffco", "stiiizy", "himax", "jungo", "luzid", "polk-a-dot", "kartpipe", "shruumz", "misc"].map(plates)).filter((p) => !LEFT_OUT.includes(p.src));
+        const first = [OPENER, SECOND].flatMap((src) => dealt.filter((p) => p.src === src));
+        return [...first, ...dealt.filter((p) => !first.includes(p))];
       })(),
     },
     {
