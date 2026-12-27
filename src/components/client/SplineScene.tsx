@@ -112,6 +112,10 @@ export function SplineScene({
    *  The scene sits left-of-centre in its own frame, so this is what puts the
    *  robot clear of the wordmark rather than behind it. */
   offsetX = "14%",
+  /** The same, downwards, as a percentage of the layer's height. */
+  offsetY = "0%",
+  /** How far in from the shown corner Spline's badge stands, in pixels. */
+  badgeGap = 20,
   /** Kept for as long as it is mounted, on screen or not — for a slide that
    *  decides that itself (ZabrakuSlide). */
   keep = false,
@@ -124,6 +128,8 @@ export function SplineScene({
   opacity?: number;
   scale?: number;
   offsetX?: string;
+  offsetY?: string;
+  badgeGap?: number;
   keep?: boolean;
   /** Called once the scene has loaded and is drawing. */
   onReady?: () => void;
@@ -171,9 +177,10 @@ export function SplineScene({
       const h = host.offsetHeight;
       if (!logo || !w || !h) return;
       const tx = (parseFloat(offsetX) / 100) * w;
-      const m = 20;
+      const ty = (parseFloat(offsetY) / 100) * h;
+      const m = badgeGap;
       logo.style.right = `${w / 2 - (w / 2 - m - tx) / scale}px`;
-      logo.style.bottom = `${h / 2 - (h / 2 - m) / scale}px`;
+      logo.style.bottom = `${h / 2 - (h / 2 - m - ty) / scale}px`;
       logo.style.transformOrigin = "100% 100%";
       logo.style.transform = `scale(${1 / scale})`;
     };
@@ -207,7 +214,7 @@ export function SplineScene({
       ro.disconnect();
       host.replaceChildren();
     };
-  }, [url, show, reduceMotion, scale, offsetX]);
+  }, [url, show, reduceMotion, scale, offsetX, offsetY, badgeGap]);
 
   if (reduceMotion) return null;
 
@@ -232,7 +239,7 @@ export function SplineScene({
       <div
         ref={hostRef}
         className="h-full w-full"
-        style={{ transform: `translateX(${offsetX}) scale(${scale})`, transformOrigin: "center" }}
+        style={{ transform: `translate(${offsetX}, ${offsetY}) scale(${scale})`, transformOrigin: "center" }}
       />
     </div>
   );

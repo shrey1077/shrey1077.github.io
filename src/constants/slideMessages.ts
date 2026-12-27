@@ -15,8 +15,6 @@ export const SLIDE_MESSAGES = {
   "tata-iis": { lead: "One grid. 180+ artifacts." },
   /** The mark is a mycelial monogram; the company works in mushrooms. */
   "azoth-biotech": { lead: "Identity grown from mycelium." },
-  /** The wordmark cut into a radial line field, "built to move". */
-  zabraku: { lead: "A wordmark built to move." },
   /** Luzid, Kartpipe and Himax Distro, "from nothing". */
   abs: { lead: "Three brands built from scratch." },
   /** "Formats built for the feed." */
@@ -28,6 +26,11 @@ export const SLIDE_MESSAGES = {
   /** "An ongoing personal series on what we've lost." */
   "the-extincts-project": { lead: "Remembering", accent: "what we’ve lost." },
   "all-projects": { lead: "One designer, many voices." },
-} as const satisfies Record<string, { lead: string; accent?: string }>;
+  /** The owner's own line (2026-12-28), set as a poster around the robot by
+   *  the slide itself (ZabrakuSlide): `big` right across, the rest at the
+   *  robot's two sides. The studio's 2021 portfolio: "Zabraku — universal
+   *  slang for awesome". Until then "A wordmark built to move." */
+  zabraku: { big: "Awesome", before: "has a", after: "new name" },
+} as const satisfies Record<string, { lead: string; accent?: string } | { big: string; before: string; after: string }>;
 
-export type SlideMessageId = keyof typeof SLIDE_MESSAGES;
+export type SlideMessageId = Exclude<keyof typeof SLIDE_MESSAGES, "zabraku">;
