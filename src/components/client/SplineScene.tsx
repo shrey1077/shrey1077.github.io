@@ -179,9 +179,9 @@ export function SplineScene({
       const tx = (parseFloat(offsetX) / 100) * w;
       const ty = (parseFloat(offsetY) / 100) * h;
       const m = badgeGap;
-      // …and higher where the page asks for it (--spline-badge-lift, in px), or
+      // …and higher where the page asks for it (--spline-badge-lift, in % of the height), or
       // further in (--spline-badge-in, in % of the width).
-      const lift = parseFloat(getComputedStyle(host).getPropertyValue("--spline-badge-lift")) || 0;
+      const lift = ((parseFloat(getComputedStyle(host).getPropertyValue("--spline-badge-lift")) || 0) / 100) * h;
       const inward = ((parseFloat(getComputedStyle(host).getPropertyValue("--spline-badge-in")) || 0) / 100) * w;
       logo.style.right = `${w / 2 - (w / 2 - m - inward - tx) / scale}px`;
       logo.style.bottom = `${h / 2 - (h / 2 - m - lift - ty) / scale}px`;

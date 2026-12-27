@@ -20,34 +20,31 @@
  * the camera leaves. Until it is drawing, the box says so: "Sending Robot
  * from future…" (owner's words).
  *
- * THE POSTER (owner, 2026-12-28: "remove the binding box of yellow and black
- * strokes, and make robot final position align perfectly with the zabraku
- * media all rights reserved band, the heading should say "Awesome has a new
- * name" … awesome will occupy all width of screen with total 10 % margin,
- * center aligned. keep robot in middle horizontally, so will be zabraku logo,
- * 2x bigger above the robot, clients on lower right corner, small heading in
- * left lower corner just above small text"; then: ""SO" in between will be in
- * yellow like logo, and use a cursive font for awesome"): the logo over it
- * all; "Awesome" right across, 5% clear at either side, its "so" in the logo's
- * yellow; the robot in the middle, as tall as the room between the logo and
- * the rights strip, standing ON that strip, IN FRONT OF EVERYTHING (owner,
- * 2026-12-28: "zabraku one third smaller, and robot at the top most layer") —
- * so the word's small letters run at the height of its head, the narrowest of
- * it, and it hides as little of them as it can; "has a" and "new name" at the
- * robot's two sides; the words lower left, the clients lower right. The word
- * is drawn (constants/awesomeScript.ts), so it fills its width in any
- * browser. Zabraku's own 2021 portfolio says the name is "universal slang for
- * awesome". The plate behind it all (BrandPlate) is gone from this slide.
- * ⚠ On a phone held sideways the word is as wide as the height allows
- * (150svh), not 90% of the width: at that it would leave nothing for the
- * words under it.
+ * THE POSTER (owner, 2026-12-28, over a day of notes; the last of them:
+ * "remove pixel effect from robot, keep it aligned to lower band of copyright
+ * info. make awesome half as smaller"; before it, ""has a new name all to
+ * left" now, and zabraku logo group at bottom right corner , clients at left
+ * corner"; and of the word, "do as you did first time, font i mean, thats the
+ * best yet"):
+ *  · "Awesome" at the top, in the middle, 45% of the slide wide (it was 90%),
+ *    its "so" in the logo's yellow, drawn (constants/awesomeScript.ts), so it
+ *    fills its width in any browser. Zabraku's own 2021 portfolio says the
+ *    name is "universal slang for awesome";
+ *  · "has a new name" under it, from its left;
+ *  · the robot in the middle, IN FRONT OF EVERYTHING ("robot at the top most
+ *    layer"), standing on the rights strip, whole; once it is drawing,
+ *    "← Drag here" and "to interact →" at the two sides of its head;
+ *  · lower right ONE GROUP as wide as the logo ("grouping zabraku, enhance
+ *    ..line, and small text(3lines for small text always, in all screens), and
+ *    the button and address as one"); lower left the clients.
+ * On a wide screen the robot's hands stay left of the group; in a window near
+ * to square (`stacked:`, globals.css) they pass above it. ⚠ Nearer still, or
+ * held upright (`towered:`), there is no room at the robot's side for the group: it stands between the
+ * headline and the robot there, and the clients keep the lower left.
  * ⚠ The robot's box is half again as wide as it is tall: its hands reach out
  * past a square, which cut them off (owner, the same day: "left side is
  * getting cut"). The links stand above that box (z), or it would take their
- * clicks; the words lower left keep clear of the hands.
- * Held upright, or in a window near to square (`stacked:`, globals.css),
- * there is no room beside the robot for the words: they stand
- * under the logo, and the poster — the robot, the word — takes the rest.
+ * clicks.
  *
  * THE ROBOT'S BOX KEEPS THE WHEEL AND THE FINGER (owner, 2026-11-17: "when
  * we move or scroll inside the bounded box it shud not scroll up or down to
@@ -67,8 +64,6 @@
  * keeps neither the wheel nor the drag — a firm one over it moves the slide
  * as anywhere else (OWN_SCROLL, kept). The box is still `touch-none`, so a
  * finger still turns the robot; a long drag goes on to the next slide.
- * Once the robot is drawing, a faint "← Drag here / to interact →" stands at
- * its two sides.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -94,20 +89,49 @@ const CLIENTS = [
 ] as const;
 /** The yellow of the logo's "RA" (read off zabraku-logo.png). */
 const YELLOW = "#ffdb3b";
-/** The top of the rights strip, from the slide's foot: the robot's ground.
+/** The top of the rights strip, from the slide's foot.
  *  ⚠ The slide's frame already ends the strip's height above the screen's foot
  *  (Flythrough), so what is left between them is the lower band's own height. */
 const GROUND = `${BAND_SVH}svh`;
 /** The headline: a word right across, and the line the robot breaks in two. */
 const { big: BIG, before: BEFORE, after: AFTER } = SLIDE_MESSAGES.zabraku;
-/** The poster's measures, all from these: --zb-ground, the rights strip's top;
- *  --zb-logo, the logo's width; --zb-top, where the robot's box begins (held
- *  upright, under the words — measured); --zb-tall, its height; --zb-word, the
- *  big word's width. On a wide screen the word begins beside the
- *  logo, held upright with the robot's box: its small letters pass behind the
- *  robot's head and neck. */
-const MEASURES =
-  "[--zb-logo:min(36vw,34.67rem,64svh)] [--zb-word:min(90vw,165svh)] [--zb-tall:calc(100svh-var(--zb-rights)-var(--zb-ground)-var(--zb-top))] abreast:[--zb-top:calc(max(2.4svh,0.9rem)+var(--zb-logo)*0.1275+1.2svh)] stacked:[--zb-top:calc(var(--zb-words-end,46svh)+0.5rem)] stacked:[--zb-logo:min(56vw,30.67rem)] phone-side:[--zb-logo:24vw] phone-side:[--zb-word:min(90vw,150svh)] abreast:[--zb-word-top:calc(var(--zb-top)-1.2svh-var(--zb-word)*0.015)] stacked:[--zb-word:min(90vw,calc(var(--zb-tall)*1.55))] stacked:[--zb-word-top:calc(var(--zb-top)+0.4rem)]";
+/** The poster's measures. --zb-word: the big word's width; --zb-top: where it
+ *  begins; --zb-letters: the foot of its small letters; --zb-under: the foot of
+ *  the line under it (all from the slide's top). --zb-logo: the logo's width,
+ *  and the group's, whose type is sized by it (stacked, no wider than clears the
+ *  robot's feet, and no higher than its hands). --zb-line: that line's size,
+ *  short of the robot's head. --zb-from: what the robot's
+ *  head may come up to: the small letters, or, held upright, the group's foot
+ *  (its height, --zb-group, is measured). --zb-tall: the robot's box, its head
+ *  5% down it and its foot on the rights strip; no taller than keeps its hands
+ *  off the group, or on the screen. */
+const MEASURES = [
+  "[--zb-pad:clamp(0.6rem,1.7svh,1.5rem)] stacked:[--zb-pad:0.5rem]",
+  "[--zb-logo:min(max(24vw,20.5rem),52svh)] stacked:[--zb-logo:min(18rem,calc(45vw-var(--zb-tall)*0.205))] towered:[--zb-logo:19rem] tall-screen:![--zb-logo:52vw] phone-up:![--zb-logo:90vw] phone-side:![--zb-logo:17rem]",
+  "[--zb-word:45vw] phone-side:[--zb-word:min(45vw,64svh)]",
+  "[--zb-top:max(1.4svh,0.6rem)] towered:[--zb-top:max(2.2svh,1.1rem)]",
+  "[--zb-letters:calc(var(--zb-top)+var(--zb-word)*0.2674)]",
+  "[--zb-line:min(calc(var(--zb-word)*0.055),calc((var(--zb-word)*0.5-var(--zb-tall)*0.1-0.6rem)/7.05))] towered:[--zb-line:max(calc(var(--zb-word)*0.055),1.15rem)]",
+  "[--zb-under:calc(var(--zb-top)+var(--zb-word)*0.2907+min(1svh,0.6rem)+var(--zb-line)*0.95)]",
+  "[--zb-from:calc(var(--zb-letters)-var(--zb-word)*0.03)] towered:[--zb-from:calc(var(--zb-under)+max(1.6svh,0.7rem)+var(--zb-group,15rem)+0.3rem)]",
+  "[--zb-most:calc((45vw-var(--zb-logo))/0.47)] stacked:[--zb-most:104vw]",
+  "[--zb-tall:min(calc((100svh-var(--zb-rights)-var(--zb-ground)-var(--zb-from))/0.95),var(--zb-most))]",
+].join(" ");
+
+/** The words in three lines, on every screen: broken after a comma if
+ *  that keeps them near even, else where the longest comes out shortest. */
+const THREE_LINES = (() => {
+  const w = COMPANY_ABOUT.zabraku.split(" ");
+  let best: string[] = [];
+  let least = Infinity;
+  for (let i = 1; i < w.length - 1; i++)
+    for (let j = i + 1; j < w.length; j++) {
+      const lines = [w.slice(0, i), w.slice(i, j), w.slice(j)].map((l) => l.join(" "));
+      const longest = Math.max(...lines.map((l) => l.length)) + 6 * lines.slice(0, 2).filter((l) => !l.endsWith(",")).length;
+      if (longest < least) [best, least] = [lines, longest];
+    }
+  return best;
+})();
 
 /** Where the studio is (owner, 2026-10-18: "Zabraku is based in Malviya
  *  Nagar, New Delhi"). */
@@ -118,9 +142,7 @@ const ENHANCE = "Enhance your brand experience with Zabraku.";
  *  2026-12-02 (see the head); true brings it back. */
 const OWN_SCROLL = false;
 
-/** Grown and lowered in its box so its head begins at the box's top and the
- *  scene's own cut across the legs falls just BELOW the box's foot, which
- *  clips it: the robot meets the rights strip with no gap, however it sways. */
+/** Grown and lowered in its box, so its head begins near the box's top. */
 const ROBOT_X = "0%";
 const ROBOT_Y = "2%";
 const ROBOT_SCALE = 1.25;
@@ -150,21 +172,18 @@ export function ZabrakuSlide({
   // since 2026-12-02 (OWN_SCROLL).
   const boxRef = useRef<HTMLDivElement>(null);
 
-  // Held upright, the poster begins under the words: their foot, on the
-  // slide, as --zb-words-end.
+  // The group's height, as --zb-group: held upright, the robot begins under it.
   const sectionRef = useRef<HTMLElement>(null);
-  const wordsRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const sec = sectionRef.current;
-    const words = wordsRef.current;
-    if (!sec || !words) return;
-    const place = () => {
-      // Offsets, not the drawn boxes: the slide may be on its way in, moved.
-      sec.style.setProperty("--zb-words-end", `${words.offsetTop + words.offsetHeight}px`);
-    };
+    const group = groupRef.current;
+    if (!sec || !group) return;
+    // Offsets, not the drawn box: the slide may be on its way in, moved.
+    const place = () => sec.style.setProperty("--zb-group", `${group.offsetHeight}px`);
     place();
     const ro = new ResizeObserver(place);
-    ro.observe(words);
+    ro.observe(group);
     return () => ro.disconnect();
   }, []);
 
@@ -181,12 +200,12 @@ export function ZabrakuSlide({
   return (
     <section ref={sectionRef} aria-label={item.name} data-side="logic" className={`absolute inset-0 isolate overflow-hidden ${MEASURES}`} style={{ "--zb-ground": GROUND, "--zb-rights": RIGHTS_H } as React.CSSProperties}>
       <h2 className="sr-only">{item.name}</h2>
-      {/* The robot: in the middle, its picture's foot on the rights strip. */}
+      {/* The robot, standing on the rights strip. */}
       <div
         ref={boxRef}
         data-zabraku-robot
         data-own-scroll={OWN_SCROLL || undefined}
-        className="absolute z-[5] bottom-[var(--zb-ground)] stacked:[--spline-badge-lift:68px] stacked:sm:[--spline-badge-lift:76px] left-1/2 h-[var(--zb-tall)] w-[min(100vw,calc(var(--zb-tall)*1.5))] abreast:[--spline-badge-in:20%] phone-side:[--spline-badge-in:3%] -translate-x-1/2 touch-none"
+        className="absolute z-[5] bottom-[var(--zb-ground)] left-1/2 h-[var(--zb-tall)] w-[min(100vw,calc(var(--zb-tall)*1.5))] -translate-x-1/2 touch-none [--spline-badge-in:2%] [--spline-badge-lift:60%] phone-side:[--spline-badge-lift:68%] towered:[--spline-badge-lift:69%] short-phone:![--spline-badge-lift:65%]"
       >
         {on && (
           <SplineScene
@@ -204,104 +223,103 @@ export function ZabrakuSlide({
         {live && !ready && (
           <p
             aria-live="polite"
-            className="font-graff pointer-events-none absolute inset-x-0 bottom-[14%] text-center text-[clamp(0.7rem,1.2vw,0.95rem)] uppercase tracking-[0.24em] text-neutral-500"
+            className="font-graff pointer-events-none absolute inset-x-0 top-[45%] text-center text-[clamp(0.7rem,1.2vw,0.95rem)] uppercase tracking-[0.24em] text-neutral-500"
           >
             <span className="animate-pulse">Sending Robot from future…</span>
           </p>
         )}
-        {ready && (
-          <p
-            aria-hidden
-            className="font-graff pointer-events-none absolute inset-x-[25%] top-[11%] flex phone-side:-inset-x-[36%] items-center justify-between stacked:left-auto stacked:right-[5vw] stacked:top-0 stacked:flex-col stacked:items-end stacked:!gap-0.5 gap-3 whitespace-nowrap text-[clamp(0.56rem,0.85vw,0.72rem)] uppercase leading-none tracking-[0.2em] text-neutral-500 tall-screen:text-[0.75rem] tall-screen:tracking-[0.08em] phone-side:text-[0.7rem] phone-side:tracking-[0.08em]"
-          >
-            <span className="flex items-center gap-2">
-              <span className="text-[1.6em] tracking-normal stacked:text-[1.15em]">←</span> Drag here
-            </span>
-            <span className="flex items-center gap-2">
-              to interact <span className="text-[1.6em] tracking-normal stacked:text-[1.15em]">→</span>
-            </span>
-          </p>
-        )}
       </div>
-      {/* The headline, behind the robot: the word, and the line it breaks. */}
-      <p aria-label={`${BIG} ${BEFORE} ${AFTER}`} className="font-helv pointer-events-none font-extrabold text-neutral-950">
-        <svg
-          aria-hidden
-          viewBox={AWESOME.viewBox}
-          className="absolute left-1/2 w-[var(--zb-word)] -translate-x-1/2"
-          style={{ top: "var(--zb-word-top)" }}
-        >
+      {/* The headline, behind the robot, and the hint at the two sides of its
+          head. */}
+      <p aria-label={`${BIG} ${BEFORE} ${AFTER}`} className="font-helv pointer-events-none absolute left-1/2 top-[var(--zb-top)] w-[var(--zb-word)] -translate-x-1/2 font-extrabold text-neutral-950">
+        <svg aria-hidden viewBox={AWESOME.viewBox} className="block w-full">
           <path d={AWESOME.awe} fill="currentColor" />
           <path d={AWESOME.me} fill="currentColor" />
           <path d={AWESOME.so} fill={YELLOW} />
         </svg>
-        <span
-          aria-hidden
-          className="absolute left-[5vw] right-[5vw] flex items-end justify-between whitespace-nowrap text-[min(5vw,7.3svh)] leading-[0.8] tracking-[-0.045em] abreast:top-[var(--zb-line)] stacked:bottom-[calc(var(--zb-ground)+0.9rem)] stacked:text-[5.6vw] phone-up:!text-[6.6vw]"
-          style={{ "--zb-line": `calc(var(--zb-word-top) + var(--zb-word) / ${AWESOME.ratio} * 0.97 + 1svh)` } as React.CSSProperties}
-        >
-          <span>{BEFORE}</span>
-          {/* On a phone in two lines, clear of the robot's leg. */}
-          <span className="phone-up:w-min phone-up:whitespace-normal phone-up:text-right phone-up:leading-[0.9]">{AFTER}</span>
+        <span aria-hidden className="mt-[min(1svh,0.6rem)] block w-max text-[length:var(--zb-line)] leading-[0.92] tracking-[-0.045em]">
+          {BEFORE} {AFTER}
         </span>
       </p>
-      {/* The logo, a third larger than it was before the poster, and the words. On a wide screen each
-          has its own corner; held upright they stand in one block on top. */}
-      <div
-        ref={wordsRef}
-        className="pointer-events-none abreast:contents stacked:absolute stacked:inset-x-0 stacked:top-0 stacked:grid stacked:grid-cols-[auto_auto] stacked:items-end stacked:justify-between stacked:gap-x-4 stacked:px-[5vw] stacked:pt-[1.7rem]"
+      <p
+        aria-hidden
+        data-drag-hint
+        className={`font-graff pointer-events-none absolute left-1/2 top-[max(calc(var(--zb-under)+0.35rem),calc(100svh-var(--zb-rights)-var(--zb-ground)-var(--zb-tall)*0.84))] towered:top-[calc(100svh-var(--zb-rights)-var(--zb-ground)-var(--zb-tall)*0.87)] short-phone:!top-[calc(100svh-var(--zb-rights)-var(--zb-ground)-var(--zb-tall)*0.93)] flex -translate-x-1/2 items-center gap-[calc(var(--zb-tall)*0.25)] whitespace-nowrap text-[clamp(0.6rem,0.85vw,0.8rem)] uppercase leading-none tracking-[0.2em] text-neutral-500 transition-opacity duration-500 tall-screen:text-[0.75rem] tall-screen:tracking-[0.08em] phone-side:text-[0.7rem] phone-side:tracking-[0.08em] ${ready ? "opacity-100" : "opacity-0"}`}
       >
-        <span className="pointer-events-none block aspect-[1200/153] w-[var(--zb-logo)] abreast:absolute abreast:left-1/2 abreast:top-[max(2.4svh,0.9rem)] abreast:-translate-x-1/2 stacked:relative stacked:col-span-2 stacked:justify-self-center">
-          <Image src={item.mark ?? ""} alt="Zabraku" fill sizes="(max-aspect-ratio: 7/5) 56vw, 48vw" className="object-contain" />
+        <span className="flex items-center gap-2">
+          <span className="text-[1.6em] tracking-normal phone-up:text-[1.15em]">←</span> Drag here
         </span>
-        {/* Lower left: the small heading, the words, the way in. */}
-        <div className="pointer-events-none flex abreast:max-w-[min(26rem,calc(45vw-var(--zb-tall)*0.49))] phone-side:!max-w-[30vw] flex-col items-start gap-[min(1.4svh,0.8rem)] abreast:absolute abreast:bottom-[calc(var(--zb-ground)+clamp(0.5rem,1.5svh,2rem))] abreast:left-[5vw] stacked:contents">
-          <div className="flex flex-col gap-1.5 stacked:col-span-2 stacked:mt-[max(2.8svh,1.4rem)]">
-            <p className="font-helv text-[clamp(0.92rem,1.05vw,1.5rem)] font-extrabold leading-[1.12] tracking-[-0.02em] text-neutral-950 [text-wrap:balance] tall-screen:text-[max(1.15rem,2.6vw)] phone-side:text-[0.85rem]">
-              {ENHANCE}
-            </p>
-            <p className="font-helv text-[clamp(0.8rem,0.9vw,1.1rem)] leading-snug text-neutral-700 tall-screen:text-[max(0.82rem,1.9vw)]">{COMPANY_ABOUT.zabraku}</p>
-          </div>
-          <span className="pointer-events-auto relative z-[6] stacked:mt-[1.6svh]">
-            <PixelButton side="logic" href={item.report.href}>
-              {item.report.label} <span aria-hidden>→</span>
-            </PixelButton>
-          </span>
-        </div>
-        {/* Lower right: the clients (owner, 2026-10-17: "include Clients:
-            Casa Playa and RKB dark grey logos"): the two marks in one dark
-            grey (scripts/prepare-zabraku-clients.mjs), each a way to its
-            section on the Zabraku page. */}
-        <div
-          className="pointer-events-none flex flex-col items-end gap-2 abreast:absolute abreast:bottom-[calc(var(--zb-ground)+clamp(0.5rem,1.5svh,2rem))] abreast:right-[5vw] stacked:mt-[1.6svh] stacked:gap-1.5"
-        >
-          <p className={`${META} text-neutral-500`}>Clients</p>
-          <ul className="pointer-events-auto relative z-[6] flex items-center gap-[clamp(0.9rem,2vw,1.75rem)]">
-            {CLIENTS.map((c) => (
-              <li key={c.id}>
-                <Link
-                  href={`${item.report.href ?? "/clients/zabraku-media"}#${c.id}`}
-                  prefetch={false}
-                  aria-label={`${c.name} — on the Zabraku page`}
-                  className="block rounded-md opacity-90 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-neutral-900/40"
-                >
-                  <span className="relative block h-[clamp(2.9rem,9svh,6.5rem)] stacked:h-[clamp(2.4rem,5svh,4rem)]" style={{ aspectRatio: String(c.aspect) }}>
-                    <Image src={c.logo} alt="" fill sizes="10rem" className="object-contain" />
-                  </span>
-                </Link>
-              </li>
+        <span className="flex items-center gap-2">
+          to interact <span className="text-[1.6em] tracking-normal phone-up:text-[1.15em]">→</span>
+        </span>
+      </p>
+      {/* The group, lower right (upright, under the headline): the logo, the
+          line, the words, the way in and the address. */}
+      <div
+        ref={groupRef}
+        className="font-helv pointer-events-none absolute bottom-[calc(var(--zb-ground)+var(--zb-pad))] right-[5vw] flex w-[var(--zb-logo)] flex-col towered:bottom-auto towered:left-1/2 towered:right-auto towered:top-[calc(var(--zb-under)+max(1.6svh,0.7rem))] towered:z-[6] towered:-translate-x-1/2"
+      >
+        <span className="relative block aspect-[1200/153] w-full">
+          <Image src={item.mark ?? ""} alt="Zabraku" fill sizes="(orientation: portrait) 90vw, 36vw" className="object-contain" />
+        </span>
+        <p className="mt-[calc(var(--zb-logo)*0.035)] whitespace-nowrap text-[length:calc(var(--zb-logo)*0.0472)] font-extrabold leading-[1.15] tracking-[-0.02em] text-neutral-950">
+          {ENHANCE}
+        </p>
+        <p className="mt-[calc(var(--zb-logo)*0.012)] whitespace-nowrap text-[length:calc(var(--zb-logo)*0.0435)] leading-[1.3] text-neutral-700">
+          {THREE_LINES.map((l, i) => (
+            <span key={l} className="block">
+              {l}
+              {i < 2 && " "}
+            </span>
+          ))}
+        </p>
+        <div className="mt-[max(0.6rem,calc(var(--zb-logo)*0.03))] flex items-center gap-2.5 phone-up:mt-6 phone-up:justify-end">
+          <span className="pointer-events-auto relative z-[6] shrink-0">
+            {/* The small one where the group must stay under the hands. */}
+            {(["md", "xs"] as const).map((size) => (
+              <span key={size} className={size === "md" ? "stacked:hidden towered:!block" : "hidden stacked:block towered:!hidden"}>
+                <PixelButton side="logic" size={size} href={item.report.href}>
+                  {item.report.label} <span aria-hidden>→</span>
+                </PixelButton>
+              </span>
             ))}
-          </ul>
+          </span>
           {/* The sector, the place, the years. */}
-          <p className="font-helv text-right text-[0.75rem] leading-snug text-neutral-500 stacked:hidden">
+          <p className="whitespace-nowrap text-[0.66rem] leading-[1.3] text-neutral-500 stacked:whitespace-normal stacked:text-[0.6rem] stacked:leading-[1.2] towered:!whitespace-nowrap towered:!text-[0.66rem] phone-up:hidden phone-side:hidden">
             {item.sector}
             <br />
-            {[BASED, item.years].filter(Boolean).join(" · ")}
+            {BASED}
+            <br />
+            {item.years}
           </p>
         </div>
-        <p className="font-helv text-[0.75rem] leading-snug text-neutral-500 abreast:hidden stacked:col-span-2 stacked:mt-2">
+        <p className="mt-2 hidden whitespace-nowrap phone-up:text-center text-[0.75rem] leading-none text-neutral-500 phone-up:block phone-side:block phone-side:whitespace-normal phone-side:leading-tight">
           {[item.sector, BASED, item.years].filter(Boolean).join(" · ")}
         </p>
+      </div>
+      {/* Lower left: the clients (owner, 2026-10-17: "include Clients: Casa
+          Playa and RKB dark grey logos"): the two marks in one dark grey
+          (scripts/prepare-zabraku-clients.mjs), each a way to its section on
+          the Zabraku page. On a phone held upright, beside the group's
+          button, over the robot's hands. */}
+      <div className="pointer-events-none absolute bottom-[calc(var(--zb-ground)+var(--zb-pad))] left-[5vw] z-[6] flex flex-col items-start gap-2 phone-up:gap-1 phone-up:bottom-auto phone-up:top-[calc(var(--zb-under)+max(1.6svh,0.7rem)+var(--zb-group,15rem)-1.25rem)] phone-up:-translate-y-full">
+        <p className={`${META} text-neutral-500 phone-up:!text-[0.65rem]`}>Clients</p>
+        <ul className="pointer-events-auto relative flex items-center gap-[clamp(0.9rem,2vw,1.75rem)]">
+          {CLIENTS.map((c) => (
+            <li key={c.id}>
+              <Link
+                href={`${item.report.href ?? "/clients/zabraku-media"}#${c.id}`}
+                prefetch={false}
+                aria-label={`${c.name} — on the Zabraku page`}
+                className="block rounded-md opacity-90 outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-neutral-900/40"
+              >
+                <span className="relative block h-[clamp(2.9rem,9svh,6.5rem)] phone-up:h-[2.4rem]" style={{ aspectRatio: String(c.aspect) }}>
+                  <Image src={c.logo} alt="" fill sizes="10rem" className="object-contain" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
