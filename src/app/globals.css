@@ -8,6 +8,11 @@
 @custom-variant phone-up (@media (max-width: 639.98px) and (orientation: portrait));
 @custom-variant phone-side (@media (orientation: landscape) and (pointer: coarse) and (max-height: 44rem));
 @custom-variant short-phone (@media (orientation: portrait) and (max-height: 46rem));
+/* ROOM BESIDE A TALL FIGURE, or not (2026-12-28, the Zabraku slide): a window
+ * wider than 7:5 has a column free at either side of it (`abreast:`); one
+ * nearer to square, or upright, has none, and stacks (`stacked:`). */
+@custom-variant stacked (@media (max-aspect-ratio: 7/5));
+@custom-variant abreast (@media (min-aspect-ratio: 7001/5000));
 
 /*
  * Global base styles.
