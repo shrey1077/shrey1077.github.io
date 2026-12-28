@@ -67,6 +67,7 @@ import { IDLE_MS, SWEEP_PERIOD } from "@/components/home/idleSweep";
 import { markPhotoShown, PHONE_MEDIA } from "@/components/home/nearness";
 import { hash, smooth } from "@/components/home/pixelDissolve";
 import { SantaHat } from "@/components/home/SantaHat";
+import { HAT_ON } from "@/constants/festive";
 import { useFestive } from "@/hooks/useFestive";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
@@ -128,8 +129,8 @@ const FOLLOW = 9;
 
 export function PortraitOrb({ className = "" }: { className?: string }) {
   const reduceMotion = useReducedMotion();
-  /** The season's hat, one on each half, until 7 January (SantaHat). */
-  const festive = useFestive();
+  /** The season's hat, one on each half (SantaHat); off, see constants/festive. */
+  const hat = useFestive() && HAT_ON;
   // ⚠ The orb first renders after the page's code has run (it waits for the
   // stage's measure), never while hydrating, so this is the device's answer.
   const src = useMediaQuery(PHONE_MEDIA) ? ORB_SRC_PHONE : ORB_SRC;
@@ -322,7 +323,7 @@ export function PortraitOrb({ className = "" }: { className?: string }) {
           fetchPriority="high"
           onLoad={onHalfIn}
         />
-        {festive && <SantaHat half="line" />}
+        {hat && <SantaHat half="line" />}
       </div>
 
       {/* Creative half — paint ring, colour portrait. */}
@@ -340,7 +341,7 @@ export function PortraitOrb({ className = "" }: { className?: string }) {
           fetchPriority="high"
           onLoad={onHalfIn}
         />
-        {festive && <SantaHat half="paint" />}
+        {hat && <SantaHat half="paint" />}
       </div>
     </div>
   );

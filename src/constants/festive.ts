@@ -3,6 +3,8 @@
  * have minimal snow fall on our page, will later disable it on jan 7. and a
  * santa hat over the circle where my pics appear"): the snow (Snow) and the
  * hat on the photo's ring (SantaHat, in PortraitOrb).
+ * ⚠ THE HAT IS OFF since 2026-12-28 (owner: "remove the santa cap from main
+ * page, keep the snow fall"): HAT_ON, kept.
  *
  * ⚠ IT TAKES ITSELF OFF: from FESTIVE_UNTIL on — 7 January 2027, midnight in
  * India — neither is drawn, with nothing to push that day. To take it off
@@ -11,4 +13,5 @@
  * so the date is the visitor's, never the build's.
  */
 export const FESTIVE_ON = true;
+export const HAT_ON = false;
 export const FESTIVE_UNTIL = Date.parse("2027-01-07T00:00:00+05:30");
