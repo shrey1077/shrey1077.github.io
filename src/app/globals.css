@@ -11,8 +11,8 @@
 /* NO ROOM BESIDE A TALL FIGURE (2026-12-28, the Zabraku slide): a window
  * nearer to square than 31:20, or upright. */
 @custom-variant stacked (@media (max-aspect-ratio: 31/20));
-/* …and no room there at all: nearer than 5:4, or upright. */
-@custom-variant towered (@media (max-aspect-ratio: 5/4));
+/* …and no room there at all: held upright. */
+@custom-variant towered (@media (max-aspect-ratio: 1/1));
 
 /*
  * Global base styles.
