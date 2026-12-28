@@ -15,8 +15,9 @@ export const SLIDE_MESSAGES = {
   "tata-iis": { lead: "One grid. 180+ artifacts." },
   /** The mark is a mycelial monogram; the company works in mushrooms. */
   "azoth-biotech": { lead: "Identity grown from mycelium." },
-  /** Luzid, Kartpipe and Himax Distro, "from nothing". */
-  abs: { lead: "Three brands built from scratch." },
+  /** ABS sells to shops, not to shoppers: its posts were made for retailers
+   *  (owner, 2026-12-28). Until then "Three brands built from scratch." */
+  abs: { lead: "B2B ads that sell." },
   /** "Formats built for the feed." */
   newsmobile: { lead: "News designed for the feed." },
   "ai-video-library": { lead: "Cinematic stories,", accent: "made with AI." },

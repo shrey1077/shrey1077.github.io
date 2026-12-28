@@ -22,7 +22,7 @@ export const COMPANY_ABOUT = {
   "azoth-biotech":
     "Azoth Biotech is a Noida-based biotech house growing medicine, materials and market-ready brands out of mushrooms — from nootropics and supplements to mycelium packaging and vegan leather.",
   abs:
-    "ABS Wholesale, of Santa Fe Springs, California, distributes vape, smoke-shop and convenience product to thousands of storefronts across six states, and builds house brands of its own.",
+    "ABS Wholesale, of Santa Fe Springs, California, is a one-stop supplier to smoke shops, liquor stores, gas stations and 7\u2060-\u2060Eleven stores: drinks, chocolate, candles, glassware, accessories, tobacco and vapes, and brands of its own.",
   zabraku:
     "We bring brands to life with AR/VR, AI robotics, RFID, touch maps, interactive mirrors, LED installations and immersive projection.",
   newsmobile:

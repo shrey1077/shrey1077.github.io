@@ -443,40 +443,46 @@ export function AbsSlide({ item, active, live = active, soon = live, reduceMotio
         <div
           role="tablist"
           aria-label="Brands"
-          className="flex w-[clamp(8rem,19vw,16rem)] phone-side:w-[30vw] shrink-0 flex-col items-start justify-between portrait:w-full portrait:flex-row portrait:flex-wrap portrait:items-end"
+          className="flex w-[clamp(9.2rem,20.4vw,22.75rem)] phone-side:w-[30vw] shrink-0 flex-col items-start justify-between portrait:w-full portrait:flex-row portrait:flex-wrap portrait:items-end"
         >
-          {/* ABS, big, top left. */}
-          <BrandTab brand={abs} on={pick === abs.id} size={sideways ? "18vh" : "min(clamp(4.25rem,17vw,13rem),24vh)"} onPick={() => setPick(abs.id)} />
+          {/* ABS, big, top left; the heading under it three times what it was
+              (owner, 2026-12-28), as wide as the column in two lines. ⚠ On a low, wide
+              screen the coin gives way (its last measure is what the rest of
+              the column leaves), so the brands' last row clears the band:
+              .perf-tools/tmp/abscol.mjs measures it. */}
+          <BrandTab brand={abs} on={pick === abs.id} size={sideways ? "18vh" : "min(clamp(4.25rem,17vw,13rem),21vh,max(4.25rem,calc(100vh - max(36vw + 9rem,37rem))))"} onPick={() => setPick(abs.id)} />
           <SlideMessage
             id="abs"
-            size="text-[clamp(1.2rem,1.75vw,1.95rem)] tall-screen:text-[1.45rem] phone-up:text-[1.3rem] phone-side:whitespace-nowrap phone-side:text-[1.2rem]"
+            size="!leading-[0.94] !tracking-[-0.045em] text-[min(clamp(2.4rem,5.25vw,5.85rem),9.6vh)] tall-screen:whitespace-nowrap tall-screen:text-[min(4.35rem,11.6vw)] phone-side:text-[3.6rem]"
             className="mt-[clamp(0.6rem,2vh,1.25rem)] phone-side:mt-1.5 portrait:order-last portrait:mt-2.5 portrait:w-full"
           />
           {/* The company, under the coin; held upright, under the row. */}
           <p className="font-helv mt-[clamp(0.4rem,1.2vh,0.8rem)] text-[clamp(0.72rem,0.86vw,0.84rem)] leading-snug text-neutral-600 tall-screen:text-[0.82rem] phone-side:text-[0.8rem] portrait:order-last portrait:mt-1.5 portrait:w-full">
             {COMPANY_ABOUT.abs}
           </p>
-          {/* The brands ABS carried, in dark grey, between the words and the
-              brands built there (owner, 2026-10-26: "include dark grey logos
-              of brands worked with"); held upright, under the words. */}
-          <div className="mb-auto mt-[clamp(0.9rem,3vh,2rem)] w-full landscape:[@media(max-height:47rem)]:mt-2.5 phone-side:mt-2 portrait:order-last portrait:mb-0 portrait:mt-2 [@media(max-height:31.25rem)]:hidden">
+          {/* The two brands built there, over the brands worked with (owner,
+              2026-12-28); held upright, beside the coin. */}
+          <div className="my-auto flex flex-col gap-2 py-2 landscape:[@media(max-height:47rem)]:gap-1 portrait:my-0 portrait:items-end portrait:py-0 max-sm:portrait:mr-14">
+            <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>Built at ABS</p>
+            <div className="flex items-center gap-[clamp(0.25rem,1vw,0.75rem)]">
+              {built.map((b) => (
+                <BrandTab key={b.id} brand={b} on={pick === b.id} size="min(clamp(2.4rem,4.6vw,4.4rem),7.2vh)" onPick={() => setPick(b.id)} />
+              ))}
+            </div>
+          </div>
+          {/* The brands ABS carried, in dark grey, at the column's foot (owner,
+              2026-10-26: "include dark grey logos of brands worked with"; under
+              the brands built there since 2026-12-28); held upright, under the
+              words. */}
+          <div className="w-full phone-side:mt-2 portrait:order-last portrait:mt-2 [@media(max-height:31.25rem)]:hidden">
             <p className={`${META} mb-2 portrait:mb-1.5`}>Brands worked with</p>
-            <ul className="grid grid-cols-3 gap-x-[clamp(0.6rem,1.4vw,1.1rem)] gap-y-[clamp(0.45rem,1.4vh,0.9rem)] landscape:[@media(max-height:47rem)]:gap-y-1 portrait:grid-cols-9 portrait:gap-x-2 phone-up:grid-cols-5 phone-up:gap-x-3 phone-up:gap-y-1 phone-side:grid-cols-5 phone-side:gap-x-3 phone-side:gap-y-1.5">
+            <ul className="grid grid-cols-3 gap-x-[clamp(0.6rem,1.4vw,1.1rem)] gap-y-[clamp(0.35rem,0.9vh,0.7rem)] landscape:[@media(max-height:47rem)]:gap-y-1 portrait:grid-cols-9 portrait:gap-x-2 phone-up:grid-cols-5 phone-up:gap-x-3 phone-up:gap-y-1 phone-side:grid-cols-5 phone-side:gap-x-3 phone-side:gap-y-1.5">
               {CARRIED.map((b) => (
-                <li key={b.id} className="relative aspect-[2.3/1] phone-up:aspect-[2.6/1]" title={b.name}>
+                <li key={b.id} className="relative aspect-[2.9/1] portrait:aspect-[2.3/1] phone-up:aspect-[2.6/1]" title={b.name}>
                   <Image src={`/content/clients/abs/brands/${b.id}.png`} alt={b.name} fill sizes="6rem" className="object-contain opacity-90" />
                 </li>
               ))}
             </ul>
-          </div>
-          {/* The two brands built there, bottom left, on the band. */}
-          <div className="flex flex-col gap-2 portrait:items-end max-sm:portrait:mr-14">
-            <p className={`${META} [@media(max-height:31.25rem)]:hidden`}>Built at ABS</p>
-            <div className="flex items-center gap-[clamp(0.25rem,1vw,0.75rem)]">
-              {built.map((b) => (
-                <BrandTab key={b.id} brand={b} on={pick === b.id} size="min(clamp(2.4rem,4.6vw,4.4rem),9vh)" onPick={() => setPick(b.id)} />
-              ))}
-            </div>
           </div>
         </div>
 
