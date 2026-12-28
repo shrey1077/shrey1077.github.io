@@ -52,8 +52,9 @@ const ParticleDrift = dynamic(() => import("@/components/originkit/ParticleDrift
 });
 
 /** How far the field is held back so the ground still leads. A touch more than
- *  the 0.45 it was over the dark board: grey on white carries less. */
-const PARTICLE_OPACITY = 0.6;
+ *  the 0.45 it was over the dark board: grey on white carries less. 0.6 until
+ *  2026-12-28 (owner: "needs to be 30 % more transparent than now"). */
+const PARTICLE_OPACITY = 0.42;
 /** The field's greys (neutral-600, and neutral-800 near the pointer). */
 const NODE = "#525252";
 /** How many nodes fall: HALF the component's own 400 since 2026-10-15
@@ -62,26 +63,30 @@ const NODE = "#525252";
 const DENSITY = 200;
 const NODE_LIT = "#262626";
 
-/** `active`: the logic track can be seen. Set up ahead of need and kept
+/** `shown`: the camera is on one of the slides that have it (NODE_SLIDES in
+ *  Flythrough: Zabraku and ABS alone since 2026-12-28); it fades in and out
+ *  between them and the rest.
+ *  `active`: the logic track can be seen. Set up ahead of need and kept
  *  (Flythrough's groundsReady), the field only RUNS while active — its loop
  *  held still otherwise (ParticleDrift's change 4). Until 2026-10-15 it ran
  *  for the life of the page once set up, unseen, on every screen. */
-export function SectionParticles({ active = true }: { active?: boolean } = {}) {
+export function SectionParticles({ active = true, shown = true }: { active?: boolean; shown?: boolean } = {}) {
   const reduceMotion = useReducedMotion();
   if (reduceMotion) return null;
 
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0"
-      style={{ opacity: PARTICLE_OPACITY }}
+      data-falling-nodes
+      className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+      style={{ opacity: shown ? PARTICLE_OPACITY : 0 }}
     >
       <ParticleDrift
         background="transparent"
         baseColor={NODE}
         accentColor={NODE_LIT}
         density={DENSITY}
-        paused={!active}
+        paused={!active || !shown}
       />
     </div>
   );

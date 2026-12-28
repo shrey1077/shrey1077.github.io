@@ -212,6 +212,9 @@ export type Track = "logic" | "creative";
 
 /** The two columns, top room first. */
 const LOGIC = LOGIC_SHOWCASE;
+/** The slides with the falling, joined nodes behind them (owner, 2026-12-28:
+ *  "should only be at zabraku and abs slide"). */
+const NODE_SLIDES: readonly string[] = ["zabraku", "abs"];
 const CREATIVE = CREATIVE_SHOWCASE;
 const roomsOf = (t: Track) => (t === "logic" ? LOGIC : CREATIVE);
 /** The landing takes the first HERO_SLIDES (the orb, then the brain); the
@@ -1308,7 +1311,7 @@ export function Flythrough({
             · LOGIC: the landing's own — white, the faint circuit film, a
               lattice in each corner, with its drifting field of falling
               nodes in dark grey (SectionParticles; half as many since
-              2026-10-15).
+              2026-10-15; on Zabraku and ABS alone since 2026-12-28).
             · CREATIVE: the Mood Field — rainbow veins drifting over white,
               stirred by the pointer (MoodField). */}
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-white">
@@ -1319,7 +1322,7 @@ export function Flythrough({
             <Corner3DGrid corner="tr" />
             <Corner3DGrid corner="br" />
           </div>
-          {groundsReady && <SectionParticles active={circuitLive} />}
+          {groundsReady && <SectionParticles active={circuitLive} shown={NODE_SLIDES.includes(here?.item.id ?? "")} />}
         </div>
         <div
           ref={creativeGroundRef}
