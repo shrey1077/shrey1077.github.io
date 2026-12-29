@@ -29,6 +29,16 @@
  * the words, is the first frame's and stands still. On a slide wider than the
  * film his side is drawn whole, top to foot, against the right edge — filling
  * the width would cut his head or his arms.
+ *
+ * `clear`: the slide's words, as boxes he may not cover (owner, 2026-12-29, of
+ * a narrow window: "the video is coming below text, making it unreadable, can
+ * make it smaller for low width screens, so text is readable"). Where he would
+ * reach one of them at any point in the film (`cut.pan.reach`) he is drawn
+ * smaller, standing on the slide's floor at its right edge, as large as leaves
+ * them all clear. Where he covers none, nothing changes.
+ *
+ * `rest`: the slide's left part, a share of its width, over which the pointer
+ * holds the first frame; the film runs over the rest of it.
  */
 
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
@@ -64,6 +74,9 @@ export interface FilmCut {
     path: readonly (readonly [number, number])[];
     right: number;
     left: number;
+    /** …and at each height: the furthest left he comes on the slide, slid, in
+     *  equal bands from the frame's top to its foot (for `clear`). */
+    reach: readonly number[];
     /** A corner of the ground with words in it, top right, that he never
      *  comes to: it stands still, so they do not slide out of the slide. Its
      *  left edge and its foot; the words' box on the first frame (left, top,
@@ -73,10 +86,28 @@ export interface FilmCut {
   };
 }
 
+/** Words he must keep clear of: their right edge, top and foot, px on the
+ *  slide; and the slide's floor, which he stands on. */
+export interface ClearOf {
+  boxes: readonly { right: number; top: number; foot: number }[];
+  floor: number;
+}
+/** The least room between him and the words once he is made smaller, px; and
+ *  the room at the slide's right edge, a share of the film's width. */
+const CLEAR_GAP = 16;
+const CLEAR_RIGHT = 0.01;
+/** The smaller picture's soft top, a share of its height. */
+const CLEAR_TOP = 0.03;
+
 /** The slid picture's soft left edge, a share of its width. */
 const PAN_FADE = 0.05;
 /** How much of the first frame, from its left, is empty of the figure. */
 const PAN_GROUND = 0.5;
+
+/** …and the part of that with neither the grid nor the lines beside him, from
+ *  and to: the ground under the words when he is smaller (the grid's dots fell
+ *  on them). */
+const PLAIN = [0.19, 0.45] as const;
 
 /** The still corner's soft edge, a share of the picture's width; and the
  *  least width, px, that its words are drawn at. */
@@ -115,6 +146,13 @@ function panAt(pan: readonly (readonly [number, number])[], u: number) {
   return pan[pan.length - 1][1];
 }
 
+/** Whether he covers any of the words with the frame at (fx, fy), `fw` wide;
+ *  `short`: how much less than the whole slide the picture slides. */
+function covers(pan: NonNullable<FilmCut["pan"]>, clear: ClearOf, fx: number, fy: number, fw: number, fh: number, short: number, gap: number) {
+  const band = fh / pan.reach.length;
+  return clear.boxes.some((b) => pan.reach.some((r, j) => fy + (j + 1) * band > b.top && fy + j * band < b.foot && fx + (r - short) * fw < b.right + gap));
+}
+
 export function FilmScrub({
   cut,
   live,
@@ -126,6 +164,8 @@ export function FilmScrub({
   rightKeep,
   passMs = PASS_MS,
   lift,
+  clear,
+  rest = 0,
   className = "",
 }: {
   cut: FilmCut;
@@ -148,6 +188,11 @@ export function FilmScrub({
   /** Lightens the picture until its near-white ground is white (color-dodge,
    *  0 … 255), so no box shows round the figure on a white slide. */
   lift?: number;
+  /** With fit "cover" and a `cut.pan`: the words he keeps clear of. */
+  clear?: ClearOf | null;
+  /** With span "full": the share of the slide, from its left, where the
+   *  pointer holds the first frame. */
+  rest?: number;
   className?: string;
 }) {
   const { dir, frames: FRAMES, w: SRC_W, h: SRC_H } = cut;
@@ -158,6 +203,42 @@ export function FilmScrub({
   const shown = useRef(0); // the frame on the canvas, as a float
   const drawn = useRef(-1);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
+  const words = useRef<ClearOf | null>(null);
+  /** The film's width where he had to be made smaller; 0, not; null, not yet
+   *  worked out for this size and these words. */
+  const smaller = useRef<number | null>(null);
+
+  /** The figure smaller, on the slide's floor at its right, clear of the
+   *  words: his side of the frame alone, its edges soft, over the first
+   *  frame's plain ground filling the slide. */
+  const drawSmaller = (ctx: CanvasRenderingContext2D, img: HTMLImageElement, k: number, fw: number) => {
+    const pan = cut.pan!;
+    const { w, h } = size.current;
+    const fh = (fw * SRC_H) / SRC_W;
+    const fx = w - (pan.right + panAt(pan.path, 1) + CLEAR_RIGHT) * fw;
+    const fy = (words.current?.floor ?? h) - fh;
+    ctx.drawImage(img, fx + panAt(pan.path, k / (FRAMES - 1)) * fw, fy, fw, fh);
+    ctx.globalCompositeOperation = "destination-in";
+    const side = ctx.createLinearGradient(fx + (pan.left - PAN_FADE) * fw, 0, fx + pan.left * fw, 0);
+    const top = ctx.createLinearGradient(0, fy, 0, fy + CLEAR_TOP * fh);
+    for (const g of [side, top]) {
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, "#000");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+    if (pan.corner) {
+      // The film's own small words: too small to read here, so left out.
+      ctx.globalCompositeOperation = "destination-out";
+      const soft = 2 * CORNER_FADE * fw;
+      softRect(ctx, fx + pan.corner.x * fw, fy - 2 * soft, w + 2 * soft, fy + pan.corner.y * fh, soft, "0,0,0");
+    }
+    const first = imgs.current[0] ?? img;
+    const iw = first.naturalWidth * (PLAIN[1] - PLAIN[0]);
+    const s = Math.max(w / iw, h / first.naturalHeight);
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.drawImage(first, first.naturalWidth * PLAIN[0], 0, w / s, h / s, 0, 0, w, h);
+  };
 
   const draw = (force = false) => {
     const c = canvasRef.current;
@@ -214,6 +295,22 @@ export function FilmScrub({
       const fw = wide ? (h * SRC_W) / SRC_H : dw;
       const fx = wide ? w - fw : x0;
       const most = Math.min(full, Math.max(0, (w - fx) / fw - pan.right));
+      if (smaller.current === null) {
+        smaller.current = 0;
+        const of = fit === "cover" ? words.current : null;
+        if (of && covers(pan, of, fx, wide ? 0 : y, fw, (fw * SRC_H) / SRC_W, full - most, 0)) {
+          let s = Math.min(fw, (of.floor * SRC_W) / SRC_H);
+          const at = (v: number) => [w - (pan.right + full + CLEAR_RIGHT) * v, of.floor - (v * SRC_H) / SRC_W, v, (v * SRC_H) / SRC_W] as const;
+          while (s > w * 0.4 && covers(pan, of, ...at(s), 0, CLEAR_GAP)) s -= 4;
+          smaller.current = s;
+        }
+      }
+      if (smaller.current) {
+        drawSmaller(ctx, img, k, smaller.current);
+        ctx.restore();
+        drawn.current = k;
+        return;
+      }
       const slid = (panAt(pan.path, k / (FRAMES - 1)) / full) * most;
       const fy = wide ? 0 : y;
       const fh = (fw * SRC_H) / SRC_W;
@@ -281,6 +378,7 @@ export function FilmScrub({
       const w = c.clientWidth;
       const h = c.clientHeight;
       size.current = { w, h, dpr };
+      smaller.current = null;
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
       draw(true);
@@ -291,6 +389,14 @@ export function FilmScrub({
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- draw reads refs
   }, [fit, focus.x, focus.y, rightKeep]);
+
+  // The words he keeps clear of.
+  useLayoutEffect(() => {
+    words.current = clear ?? null;
+    smaller.current = null;
+    draw(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- draw reads refs
+  }, [clear]);
 
   // The frames: when near, the first; a step away, the rest in order.
   useEffect(() => {
@@ -350,7 +456,7 @@ export function FilmScrub({
         const u = Math.max(0, Math.min(1, (x - box.left) / box.width));
         return (1 - Math.abs(2 * u - 1)) * (FRAMES - 1);
       }
-      const from = span === "right-half" ? box.left + box.width / 2 : box.left;
+      const from = box.left + box.width * (span === "right-half" ? 0.5 : rest);
       const f = (x - from) / (box.right - from);
       return Math.max(0, Math.min(1, f)) * (FRAMES - 1);
     };
@@ -396,7 +502,7 @@ export function FilmScrub({
       window.removeEventListener("touchmove", onTouch);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- draw reads refs
-  }, [live, reduceMotion, span, passMs]);
+  }, [live, reduceMotion, span, rest, passMs]);
 
   return <canvas ref={canvasRef} aria-hidden className={`block h-full w-full ${className}`} />;
 }

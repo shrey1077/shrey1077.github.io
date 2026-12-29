@@ -88,6 +88,7 @@ import type { Showcase } from "@/constants/showcase";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useHydrated } from "@/hooks/useHydrated";
 import { TataTurn } from "@/components/home/TataTurn";
+import type { ClearOf } from "@/components/home/FilmScrub";
 import { leanSrc } from "@/constants/leanPngs";
 import { FILM, FILM_RATIO, FIRST, HOLD_MS, LAST_FRAME, inkOf, layout, loadWrap, paintLetters, wake, type Painted, type Wrap } from "@/components/film/setFree";
 import { SlideMessage } from "@/components/home/SlideMessage";
@@ -192,6 +193,9 @@ const POSITION_GAP = 0.75;
  *  2026-10-20: "animation bigger") — out to the right, where the slide has
  *  room; a phone, which has none, keeps it the column's width. */
 const FILM_GROW = 1.5;
+/** How much of the film, from its left, the boy and his cage take; the birds
+ *  beyond may fly over the student. */
+const BOY = 0.42;
 
 /** ⚠ ON A PHONE HELD UPRIGHT, THE TWO COLUMNS SIDEWAYS (2026-12-25; owner:
  *  "optimize for each screen so that the image is max size possible, and text
@@ -224,6 +228,7 @@ function FilmWrap({
   campuses,
   position,
   groundRef,
+  onWords,
 }: {
   live: boolean;
   reduceMotion: boolean;
@@ -237,6 +242,9 @@ function FilmWrap({
   position?: { label: string; value: string };
   /** A marker at the band's top edge, in the same frame as this box. */
   groundRef: React.RefObject<HTMLDivElement | null>;
+  /** On a wide screen: told where the words stand, for the student to keep
+   *  clear of; null on a tall one. */
+  onWords?: (at: ClearOf | null) => void;
 }) {
   const near = useContext(NearContext);
   const reached = useContext(ReachContext);
@@ -246,7 +254,7 @@ function FilmWrap({
   const filmRef = useRef<HTMLVideoElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const pool = useRef<Painted[]>([]);
-  const [box, setBox] = useState({ w: 0, h: 0, head: 0, mark: 0, strip: 0, ground: 0, spare: 0, tall: false, phone: false, side: false, left: 0, frameW: 0, rem: 16 });
+  const [box, setBox] = useState({ w: 0, h: 0, head: 0, mark: 0, strip: 0, ground: 0, spare: 0, tall: false, phone: false, side: false, left: 0, top: 0, floor: 0, frameW: 0, rem: 16 });
   const [wrap, setWrap] = useState<Wrap | null>(null);
   const [frame, setFrame] = useState(0);
   // The type: read off the probe (the slide's own CSS), measured on a canvas.
@@ -285,6 +293,9 @@ function FilmWrap({
         phone: window.matchMedia("(max-width: 639.98px) and (orientation: portrait)").matches,
         side: window.matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 44rem)").matches,
         left: el.offsetLeft,
+        top: el.offsetTop,
+        // The band's top edge, whatever the marker's lift (FootBand: 7svh).
+        floor: (frame?.clientHeight ?? 0) - 0.07 * window.innerHeight,
         frameW: frame ? frame.clientWidth : el.clientWidth,
         rem,
       });
@@ -509,6 +520,30 @@ function FilmWrap({
   }, [planKey, wrap, type, measure, width, room, filmW, filmH, filmAt, columnsAt, feet, inkTop, posRoom, pages, across, copy, box.rem]);
   const ready = plan && plan.key === planKey ? plan : null;
 
+  /** The wordmark's top on a wide screen, midway between the strip and the
+   *  words. */
+  const headTop = !box.tall && ready ? Math.max(0, (box.ground - ready.reach - box.strip) / 2 - box.mark / 2) : null;
+
+  // Where the words stand, for the student (TataTurn): the wordmark and its
+  // line, the columns down to the second's foot, and the boy with his cage.
+  const lineH = type?.lineH ?? 0;
+  useEffect(() => {
+    if (!onWords) return;
+    if (box.tall) return onWords(null);
+    if (!ready || headTop === null) return;
+    const mark = headRef.current?.querySelector("img")?.offsetWidth ?? 0;
+    const block = box.top + box.ground - ready.reach;
+    const boyTop = ready.filmY + inkTop * filmH;
+    onWords({
+      floor: box.floor,
+      boxes: [
+        { right: box.left + mark, top: box.top + headTop, foot: box.top + headTop + box.mark },
+        { right: box.left + width, top: block, foot: block + (pages ? ready.first : boyTop + TOUCHED_LINES * lineH) },
+        { right: box.left + filmAt + BOY * filmW, top: block + boyTop, foot: block + ready.reach },
+      ],
+    });
+  }, [onWords, box, ready, headTop, inkTop, filmH, filmW, filmAt, width, pages, lineH]);
+
   // Reduced motion: the last frame, still, and the words round it.
   const shown = reduceMotion ? (wrap ? wrap.frames.length - 1 : 0) : frame;
   // …the still in the film's place only once the page has hydrated: the
@@ -572,7 +607,7 @@ function FilmWrap({
       <div
         ref={headRef}
         className="absolute inset-x-0 top-0 pb-[clamp(0.75rem,4.5vh,2.75rem)] max-sm:portrait:pb-2"
-        style={!box.tall && ready ? { top: Math.max(0, (box.ground - ready.reach - box.strip) / 2 - box.mark / 2) } : undefined}
+        style={headTop !== null ? { top: headTop } : undefined}
       >
         {head}
       </div>
@@ -707,6 +742,7 @@ function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: bool
   const href = item.report.href ?? "/clients/tata-iis";
   const groundRef = useRef<HTMLDivElement>(null);
   const tall = useMediaQuery("(orientation: portrait)");
+  const [words, setWords] = useState<ClearOf | null>(null);
   return (
     <>
       {/* The ground. On a wide screen: the student turning to the camera,
@@ -724,7 +760,7 @@ function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: bool
         </div>
       ) : (
         <div aria-hidden className="pointer-events-none absolute inset-0 [container-type:size]">
-          <TataTurn live={live} reduceMotion={reduceMotion} fit="cover" />
+          <TataTurn live={live} reduceMotion={reduceMotion} fit="cover" clear={words} />
         </div>
       )}
 
@@ -745,6 +781,7 @@ function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: bool
             live={live}
             reduceMotion={reduceMotion}
             groundRef={groundRef}
+            onWords={setWords}
             campuses={<CampusMarks />}
             position={{ label: "Position:", value: item.role }}
             middle={

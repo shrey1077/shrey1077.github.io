@@ -31,6 +31,10 @@
  * (The scrubbing lived here until 2026-10-18, when the Extincts slide took a
  * cut of its own.)
  *
+ * Since 2026-12-29, on a wide screen, the slide's left quarter holds the first
+ * frame and the film runs over the rest (owner: "in left 25 % screen width the
+ * animation will stick to first frame and no movement") — REST.
+ *
  * `fit`: "cover" fills the box with the whole frame (the slide's ground on a
  * wide screen); "student" shows the frame's right part — the student — as
  * tall as the box, against its right edge (a tall screen's middle; owner,
@@ -41,7 +45,7 @@
  * and below him.
  */
 
-import { FilmScrub, type FilmCut } from "@/components/home/FilmScrub";
+import { FilmScrub, type ClearOf, type FilmCut } from "@/components/home/FilmScrub";
 
 /** How far he has walked left, measured frame by frame off his right edge:
  *  0.93 of the frame's width on the first, 0.72 on the last. */
@@ -62,8 +66,14 @@ const PAN: readonly (readonly [number, number])[] = [
  *  slid out of the slide with his side of the picture, cut; they stand still
  *  now, whole or not at all (2026-12-29). */
 const WORDS = { x: 0.898, y: 0.262, words: [0.9135, 0.139, 0.9915, 0.24], ground: "252,251,252" } as const;
+/** The furthest left he comes at each height, slid, over all the frames, in
+ *  twenty bands from the top (measured off his outline): his hair, his face,
+ *  then his folded arms. */
+const REACH = [0.63, 0.592, 0.557, 0.554, 0.562, 0.578, 0.562, 0.566, 0.571, 0.573, 0.578, 0.581, 0.546, 0.545, 0.532, 0.506, 0.485, 0.475, 0.472, 0.472] as const;
+/** The left share of a wide slide where the pointer holds the first frame. */
+const REST = 0.25;
 /** The whole film: 4 s, every second frame and the last. */
-const TURN: FilmCut = { dir: "/content/clients/tata-iis/hero/helmet", frames: 49, w: 1920, h: 1080, big: 1600, small: 960, pan: { path: PAN, right: 0.73, left: 0.46, corner: WORDS } };
+const TURN: FilmCut = { dir: "/content/clients/tata-iis/hero/helmet", frames: 49, w: 1920, h: 1080, big: 1600, small: 960, pan: { path: PAN, right: 0.73, left: 0.46, reach: REACH, corner: WORDS } };
 /** Touch screens: the film at about its own speed. */
 const PASS_MS = 3600;
 /** The share of the frame the student mode keeps, from its right edge. */
@@ -76,7 +86,20 @@ const STUDENT_KEEP = 0.14;
  *  grey box round him. */
 const STUDENT_LIFT = 11;
 
-export function TataTurn({ live, reduceMotion, fit, className = "" }: { live: boolean; reduceMotion: boolean; fit: "cover" | "student"; className?: string }) {
+export function TataTurn({
+  live,
+  reduceMotion,
+  fit,
+  clear,
+  className = "",
+}: {
+  live: boolean;
+  reduceMotion: boolean;
+  fit: "cover" | "student";
+  /** The words he keeps clear of (fit "cover"). */
+  clear?: ClearOf | null;
+  className?: string;
+}) {
   return (
     <FilmScrub
       cut={TURN}
@@ -84,6 +107,8 @@ export function TataTurn({ live, reduceMotion, fit, className = "" }: { live: bo
       reduceMotion={reduceMotion}
       fit={fit === "cover" ? "cover" : "right"}
       span="full"
+      rest={fit === "cover" ? REST : 0}
+      clear={clear}
       passMs={PASS_MS}
       rightFrom={STUDENT_FROM}
       rightKeep={fit === "student" ? STUDENT_KEEP : undefined}
