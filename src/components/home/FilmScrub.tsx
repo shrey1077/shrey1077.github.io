@@ -21,6 +21,13 @@
  * where the box is too narrow for it, but never past `rightKeep` of its
  * width (where its ink starts); narrower than that, it shrinks to fit.
  * The frames wait for the slide to be near, the first one first.
+ *
+ * `cut.pan`: for a film whose figure walks across the frame, the picture
+ * slides along with him so he keeps his place on the slide, clear of the
+ * words (TataTurn, 2026-12-29). Only his side of it: the ground beyond, under
+ * the words, is the first frame's and stands still. On a slide wider than the
+ * film his side is drawn whole, top to foot, against the right edge — filling
+ * the width would cut his head or his arms.
  */
 
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
@@ -45,6 +52,29 @@ export interface FilmCut {
    *  1100 device px, else the small. */
   big: number;
   small: number;
+  /** A figure who walks across the frame, kept in place — in shares of the
+   *  frame's width:
+   *  `path`, how far the picture slides right as the cut runs: [how far
+   *  through the cut, how far slid], in order;
+   *  `right`, his right edge on the last frame (on a narrow slide the picture
+   *  slides only until this meets the slide's edge);
+   *  `left`, the furthest left he reaches on the slide, slid. */
+  pan?: { path: readonly (readonly [number, number])[]; right: number; left: number };
+}
+
+/** The slid picture's soft left edge, a share of its width. */
+const PAN_FADE = 0.05;
+/** How much of the first frame, from its left, is empty of the figure. */
+const PAN_GROUND = 0.5;
+
+/** The slide at `u` (0 … 1) through the cut. */
+function panAt(pan: readonly (readonly [number, number])[], u: number) {
+  for (let i = 1; i < pan.length; i++) {
+    const [b, y] = pan[i];
+    const [a, x] = pan[i - 1];
+    if (u <= b) return x + ((y - x) * (u - a)) / (b - a);
+  }
+  return pan[pan.length - 1][1];
 }
 
 export function FilmScrub({
@@ -56,6 +86,7 @@ export function FilmScrub({
   focus = { x: 0.5, y: 0.5 },
   rightFrom = 0.4,
   rightKeep,
+  passMs = PASS_MS,
   className = "",
 }: {
   cut: FilmCut;
@@ -73,6 +104,8 @@ export function FilmScrub({
   /** With fit "right": fill the box's height, cutting the part's left as far
    *  as this share of its width before shrinking (TataTurn on a phone). */
   rightKeep?: number;
+  /** Touch screens: one pass by itself, there or back (ms). */
+  passMs?: number;
   className?: string;
 }) {
   const { dir, frames: FRAMES, w: SRC_W, h: SRC_H } = cut;
@@ -103,23 +136,62 @@ export function FilmScrub({
     const { w, h, dpr } = size.current;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    // Where the whole frame stands: its left edge, its top, its width.
+    let x0: number;
+    let y: number;
+    let dw: number;
     if (fit === "cover") {
-      const s = Math.max(w / SRC_W, h / SRC_H);
-      const dw = SRC_W * s;
-      const dh = SRC_H * s;
-      ctx.drawImage(img, (w - dw) * focus.x, (h - dh) * focus.y, dw, dh);
+      dw = SRC_W * Math.max(w / SRC_W, h / SRC_H);
+      x0 = (w - dw) * focus.x;
+      y = (h - (dw * SRC_H) / SRC_W) * focus.y;
     } else {
-      const sx = SRC_W * rightFrom;
-      const sw = SRC_W - sx;
-      const fill = rightKeep !== undefined;
-      const s = fill ? Math.min(h / SRC_H, w / (sw * (1 - rightKeep))) : Math.min(w / sw, h / SRC_H);
-      const dw = sw * s;
-      const dh = SRC_H * s;
-      const scale = img.naturalWidth / SRC_W;
       // Against the right edge. Filling, a part wider than the box loses its
       // left (the canvas clips it), and it stands at the box's top.
-      ctx.drawImage(img, sx * scale, 0, sw * scale, SRC_H * scale, w - dw, fill ? 0 : (h - dh) / 2, dw, dh);
+      const sw = SRC_W * (1 - rightFrom);
+      const fill = rightKeep !== undefined;
+      const s = fill ? Math.min(h / SRC_H, w / (sw * (1 - rightKeep))) : Math.min(w / sw, h / SRC_H);
+      dw = SRC_W * s;
+      x0 = w - dw;
+      y = fill ? 0 : (h - SRC_H * s) / 2;
     }
+    const dh = (dw * SRC_H) / SRC_W;
+    ctx.save();
+    if (fit === "right") {
+      ctx.beginPath();
+      ctx.rect(Math.max(0, x0 + rightFrom * dw), 0, w, h);
+      ctx.clip();
+    }
+    const pan = cut.pan;
+    const full = pan ? panAt(pan.path, 1) : 0;
+    if (!pan || !full) ctx.drawImage(img, x0, y, dw, dh);
+    else {
+      // The figure's side of the frame, slid; the rest of the slide's ground
+      // is the first frame's, standing still under it.
+      const wide = fit === "cover" && w / h > SRC_W / SRC_H;
+      const fw = wide ? (h * SRC_W) / SRC_H : dw;
+      const fx = wide ? w - fw : x0;
+      const most = Math.min(full, Math.max(0, (w - fx) / fw - pan.right));
+      const slid = (panAt(pan.path, k / (FRAMES - 1)) / full) * most;
+      ctx.drawImage(img, fx + slid * fw, wide ? 0 : y, fw, (fw * SRC_H) / SRC_W);
+      const first = imgs.current[0];
+      if (first) {
+        const edge = fx + (pan.left - (full - most) * (most ? slid / most : 0)) * fw;
+        const fade = ctx.createLinearGradient(edge - PAN_FADE * fw, 0, edge, 0);
+        fade.addColorStop(0, "rgba(0,0,0,0)");
+        fade.addColorStop(1, "#000");
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.fillStyle = fade;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = "destination-over";
+        if (wide) {
+          // Its empty part alone, filling the room beside him.
+          const gw = Math.max(fw, edge / PAN_GROUND);
+          const gh = (gw * SRC_H) / SRC_W;
+          ctx.drawImage(first, 0, (h - gh) / 2, gw, gh);
+        } else ctx.drawImage(first, x0, y, dw, dh);
+      }
+    }
+    ctx.restore();
     drawn.current = k;
   };
 
@@ -220,12 +292,12 @@ export function FilmScrub({
       last = now;
       if (!mouse && now - dragAt > DRAG_REST_MS) {
         // There and back, by itself — from where the finger left it.
-        if (dragAt > 0 && now - dragAt - DRAG_REST_MS < dt * 1000 + 1) t0 = now - (shown.current / (FRAMES - 1)) * PASS_MS;
-        const cycle = 2 * (PASS_MS + REST_MS);
+        if (dragAt > 0 && now - dragAt - DRAG_REST_MS < dt * 1000 + 1) t0 = now - (shown.current / (FRAMES - 1)) * passMs;
+        const cycle = 2 * (passMs + REST_MS);
         const t = (now - t0) % cycle;
         const ease = (u: number) => u * u * (3 - 2 * u);
         target =
-          t < PASS_MS ? ease(t / PASS_MS) : t < PASS_MS + REST_MS ? 1 : t < 2 * PASS_MS + REST_MS ? 1 - ease((t - PASS_MS - REST_MS) / PASS_MS) : 0;
+          t < passMs ? ease(t / passMs) : t < passMs + REST_MS ? 1 : t < 2 * passMs + REST_MS ? 1 - ease((t - passMs - REST_MS) / passMs) : 0;
         target *= FRAMES - 1;
       }
       shown.current += (target - shown.current) * (1 - Math.exp(-dt * FOLLOW));
@@ -244,7 +316,7 @@ export function FilmScrub({
       window.removeEventListener("touchmove", onTouch);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- draw reads refs
-  }, [live, reduceMotion, span]);
+  }, [live, reduceMotion, span, passMs]);
 
   return <canvas ref={canvasRef} aria-hidden className={`block h-full w-full ${className}`} />;
 }

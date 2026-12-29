@@ -175,10 +175,14 @@ const TOUCHED_LINES = 2;
 /** The film's foot, faded: since 2026-11-03 the block stands clear of the
  *  band on a desktop screen (TataSlide), and the frame's lower edge — which
  *  crops the boy as the camera moves in — would show as a line across his
- *  legs. */
+ *  legs. Its top and right edges too, since 2026-12-29: the last birds fly
+ *  out over the student's folded arms, where the frame cut them in a line. */
+const FILM_MASK = "linear-gradient(to bottom, transparent, #000 5%, #000 84%, transparent 99%), linear-gradient(to right, #000 86%, transparent 99%)";
 const FILM_FOOT_FADE: React.CSSProperties = {
-  maskImage: "linear-gradient(to bottom, #000 84%, transparent 99%)",
-  WebkitMaskImage: "linear-gradient(to bottom, #000 84%, transparent 99%)",
+  maskImage: FILM_MASK,
+  maskComposite: "intersect",
+  WebkitMaskImage: FILM_MASK,
+  WebkitMaskComposite: "source-in",
 };
 
 /** The gap above the line under the first column ("Position: …"), in

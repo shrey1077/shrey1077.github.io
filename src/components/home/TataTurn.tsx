@@ -2,13 +2,24 @@
 
 /**
  * TataTurn — the student turning to face the camera, scrubbed by the
- * pointer, for the Tata slide (owner, 2026-10-16: "use the zero to this point
+ * pointer, for the Tata slide.
+ *
+ * Since 2026-12-29 the owner's own film of it, whole ("replace tata slide
+ * interaction with this video, end to end no cutting, start frame at leftmost
+ * side, and end frame at right most side of mouse position"): he turns, a
+ * white helmet comes down on him, and he folds his arms, the CNC and the 3D
+ * printer in his shirt (scripts/prepare-tata-helmet.mjs). In the film he also
+ * walks from the right of the frame to its middle, where the slide's words
+ * are; his side of the picture slides with him (PAN), so he turns where he stands,
+ * and the words and the grid behind them stay as they are.
+ *
+ * Until then it was the first second of an earlier film (owner, 2026-10-16: "use the zero to this point
  * footage to replace the background and image of student … and the movement
  * of mouse in the right half of screen horizontally to correspond to the cut
  * video, with initial frame linked to left most position (in right half of
  * the slide) and final to right most").
  *
- * The cut's frames are stills (scripts/prepare-tata-turn.mjs), scrubbed by
+ * The film's frames are stills, scrubbed by
  * FilmScrub across the WHOLE slide, left to right (owner, 2026-12-05: "the
  * boy artwork animation should be linked to mouse movement from left most
  * (original frame) to right most position of mouse on screen horizontally"):
@@ -32,13 +43,31 @@
 
 import { FilmScrub, type FilmCut } from "@/components/home/FilmScrub";
 
-/** Frames 0 … 29 of the film (the owner's cut; scripts/prepare-tata-turn.mjs). */
-const TURN: FilmCut = { dir: "/content/clients/tata-iis/hero/turn", frames: 30, w: 1920, h: 1080, big: 1600, small: 960 };
+/** How far he has walked left, measured frame by frame off his right edge:
+ *  0.93 of the frame's width on the first, 0.72 on the last. */
+const PAN: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0.16, 0.008],
+  [0.26, 0.022],
+  [0.37, 0.039],
+  [0.47, 0.067],
+  [0.58, 0.112],
+  [0.68, 0.162],
+  [0.76, 0.202],
+  [0.84, 0.228],
+  [0.92, 0.235],
+  [1, 0.235],
+];
+/** The whole film: 4 s, every second frame and the last. */
+const TURN: FilmCut = { dir: "/content/clients/tata-iis/hero/helmet", frames: 49, w: 1920, h: 1080, big: 1600, small: 960, pan: { path: PAN, right: 0.73, left: 0.46 } };
+/** Touch screens: the film at about its own speed. */
+const PASS_MS = 3600;
 /** The share of the frame the student mode keeps, from its right edge. */
 const STUDENT_FROM = 0.4;
 /** How much of that part, from its left, may be cut away so the student fills
- *  a narrow box's height — his face starts at about 0.28 of it. */
-const STUDENT_KEEP = 0.2;
+ *  a narrow box's height — his face starts at about 0.28 of it, his
+ *  folded arms at the end at about 0.17. */
+const STUDENT_KEEP = 0.14;
 
 export function TataTurn({ live, reduceMotion, fit, className = "" }: { live: boolean; reduceMotion: boolean; fit: "cover" | "student"; className?: string }) {
   return (
@@ -48,6 +77,7 @@ export function TataTurn({ live, reduceMotion, fit, className = "" }: { live: bo
       reduceMotion={reduceMotion}
       fit={fit === "cover" ? "cover" : "right"}
       span="full"
+      passMs={PASS_MS}
       rightFrom={STUDENT_FROM}
       rightKeep={fit === "student" ? STUDENT_KEEP : undefined}
       className={className}
