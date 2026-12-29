@@ -102,6 +102,9 @@ const syne = Syne({
   weight: ["600", "700", "800"],
   variable: "--font-syne",
   display: "swap",
+  // Fetched only where a page uses it: the home page draws it from the second
+  // slide on (2026-12-29).
+  preload: false,
 });
 
 const michroma = Michroma({

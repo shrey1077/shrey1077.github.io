@@ -289,6 +289,8 @@ export function HeroStage() {
   // changes: the orb still appears, and fades in, exactly when it did.
   // A phone preloads its own pair, a smaller one (2026-12-01): `media` picks,
   // by the same query the orb picks its pictures by (PortraitOrb).
+  // The name's face, the first words painted (2026-12-29).
+  preload("/fonts/digibra.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   preload(ORB_SRC.line, { as: "image", fetchPriority: "high", media: NOT_PHONE_MEDIA });
   preload(ORB_SRC.paint, { as: "image", fetchPriority: "high", media: NOT_PHONE_MEDIA });
   preload(ORB_SRC_PHONE.line, { as: "image", fetchPriority: "high", media: PHONE_MEDIA });

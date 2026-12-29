@@ -21,8 +21,21 @@ import { RelatedLinks } from "@/components/experience/RelatedLinks";
 import { Reveal } from "@/components/experience/Reveal";
 import { VideoWall } from "@/components/experience/VideoWall";
 import { typeVoiceClass } from "@/constants/typography";
+import { MAX_VISIBLE } from "@/constants/gallery";
 
 const META = typeVoiceClass("logic", "meta");
+
+/** The section of the client's page a room's way back lands on: #catalogue
+ *  wherever the page has one. Azoth's and Tata's pages name their sections
+ *  themselves: Azoth's work starts at #work, Tata's at #mockups — and the rooms
+ *  Tata's Digital Platforms band opens go back to that band. */
+const WORK_SECTION: Record<string, string> = {
+  "azoth-biotech": "work",
+  "tata-iis": "mockups",
+  "tata-iis/presentations": "digital",
+  "tata-iis/socials-and-screens": "digital",
+  "tata-iis/website-banners": "digital",
+};
 
 interface CategoryPageProps {
   params: Promise<{ slug: string; category: string }>;
@@ -71,6 +84,16 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     (a) => a.kind !== "image" && a.kind !== "video",
   );
 
+  // What the room shows — every film and file, and the gallery's plates up to
+  // its cap — against what the category holds (a film's poster is not a piece
+  // of its own), so the line under the title never claims more than is there.
+  const held = data.category.assetCount - (images.length - galleryImages.length);
+  const drawn =
+    videos.length +
+    files.length +
+    (data.revealStep ? galleryImages.length : Math.min(galleryImages.length, data.maxVisible ?? MAX_VISIBLE));
+  const piece = videos.length > 0 ? "piece" : "page";
+
   // Prev/next through the catalogue's own order — the archive as one walk.
   const catalogue = readCatalogue(slug);
   const at = catalogue.findIndex((c) => c.id === data.category.id);
@@ -91,6 +114,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       } as React.CSSProperties)
     : undefined;
 
+  const back = WORK_SECTION[`${slug}/${category}`] ?? WORK_SECTION[slug] ?? "catalogue";
+
   return (
     <main
       className="min-h-dvh w-full bg-gallery px-6 py-14 sm:px-10"
@@ -98,7 +123,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     >
       <div className="mx-auto w-full max-w-5xl">
         <Link
-          href={`/clients/${slug}#catalogue`}
+          href={`/clients/${slug}#${back}`}
           className={`${META} group inline-flex items-center gap-2 rounded-full text-[0.65rem] text-neutral-500 outline-none transition-colors duration-300 hover:text-neutral-900 focus-visible:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-2`}
         >
           <span
@@ -143,9 +168,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <span className={`${META} mt-5 block text-[0.6rem] text-neutral-500`}>
             {data.category.assetCount === 0
               ? "Awaiting assets"
-              : data.revealStep || galleryImages.length >= data.category.assetCount
-                ? `${data.category.assetCount} page${data.category.assetCount === 1 ? "" : "s"} · shown in full`
-                : `${data.category.assetCount} asset${data.category.assetCount === 1 ? "" : "s"} in the archive · showing the selected few`}
+              : drawn >= held
+                ? `${held} ${piece}${held === 1 ? "" : "s"} · shown in full`
+                : `${held} asset${held === 1 ? "" : "s"} in the archive · showing the selected few`}
           </span>
         </header>
 

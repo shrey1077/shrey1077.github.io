@@ -55,7 +55,7 @@ import { SlideMessage } from "@/components/home/SlideMessage";
 /** The password gate. Off: the agents are public (see the header). */
 const PRIVATE = false;
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.62rem] tracking-[0.22em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 /** A pill's width, and where each depth's column starts, in % of the tree —
  *  wider on a narrow screen, where the names need it. */
 const WIDE = { w: 28.5, cols: [0, 35.75, 71.5] };

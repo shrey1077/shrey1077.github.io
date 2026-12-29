@@ -457,6 +457,13 @@ html:has(.type-home) body {
   font-display: swap;
 }
 
+/* "Sending Robot from future…" (ZabrakuSlide): it goes by itself after 25 s,
+ * should the robot's own host never answer. */
+@keyframes robot-waits {
+  to { opacity: 0; visibility: hidden; }
+}
+.robot-waits { animation: robot-waits 600ms ease 25s forwards; }
+
 /* ── Azoth hero ─────────────────────────────────────────────────────────────
  * Ported from the client's Bolt export. The entrance animations are theirs;
  * the drift is added for touch devices, which have no cursor to carry the

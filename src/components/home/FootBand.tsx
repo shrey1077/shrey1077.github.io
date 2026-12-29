@@ -219,18 +219,19 @@ function Part({ part, side, major, minor }: { part: BandPart; side: "left" | "ri
   if (!part.title && !part.sub) return null;
   // The narrow part beside the pills: on a phone, only which way.
   const inner = (
-    <span className={`flex min-w-0 max-w-full flex-col items-center gap-[0.2em] px-3 text-center leading-none ${minor ? "max-sm:px-1" : ""} ${major ? "" : "transition-transform duration-200 group-hover:scale-[1.04]"}`}>
+    <span className={`flex min-w-0 max-w-full flex-col items-center gap-[0.38em] px-3 text-center leading-none ${minor ? "max-sm:px-1" : ""} ${major ? "" : "transition-transform duration-200 group-hover:scale-[1.04]"}`}>
       {part.sub && (
         <span
           className={`max-w-full truncate text-[clamp(0.5rem,0.75vw,0.66rem)] uppercase tracking-[0.24em] ${logic ? "text-white/55" : "text-white/85"} ${
-            minor ? `max-sm:text-[0.7rem] max-sm:leading-[1.1] max-sm:tracking-[0em] max-sm:text-white ${logic ? "max-sm:whitespace-normal" : "max-sm:overflow-visible"}` : ""
+            minor ? `max-sm:text-[0.7rem] max-sm:leading-[1.1] max-sm:tracking-[0em] max-sm:whitespace-normal max-sm:text-white` : ""
           } [@media(max-height:31.25rem)]:hidden`}
         >
           {part.sub}
         </span>
       )}
       <span
-        className={`max-w-full truncate text-white ${face} ${
+        // The clip reaches past the line: Digibra's capitals stand taller than it.
+        className={`-my-[0.3em] max-w-full truncate py-[0.3em] text-white ${face} ${
           // The way into each side (the brain slide, the footer): the
           // creative name in Syne's heaviest, a size up so it stands as tall
           // as Digibra's "Brand Designs" beside it, over a mild shadow (owner,

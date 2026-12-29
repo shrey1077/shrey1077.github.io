@@ -30,8 +30,10 @@ export interface ScreenSet {
   plates: readonly TataPlate[];
 }
 
-/** Posts shown in the grid; the rest are a click away. */
+/** Posts shown in the grid at most; the rest are a click away. */
 const GRID = 16;
+/** Posts in a row, at every width (the list's `grid-cols-4`). */
+const COLS = 4;
 /** ms between a frame's turns. */
 const TURN_MS = 3200;
 
@@ -89,7 +91,10 @@ export function ScreenWall({ socials, banners, decks }: { socials: ScreenSet; ba
     return () => window.clearInterval(t);
   }, [inView, reduceMotion, hold, nb, nd]);
 
-  const shown = socials.plates.slice(0, GRID);
+  // Whole rows only, so the grid never ends on a lone tile; what is left over
+  // is counted on the last one.
+  const most = Math.min(GRID, socials.plates.length);
+  const shown = socials.plates.slice(0, most < COLS ? most : most - (most % COLS));
   const more = socials.plates.length - shown.length;
 
   /** A frame that turns through a set: the picture, and a dot per piece. */

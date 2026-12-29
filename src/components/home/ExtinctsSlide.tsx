@@ -80,7 +80,7 @@ import { placeOnSide } from "@/constants/showcase";
 import CHARACTERS from "../../../public/content/extincts/characters/characters.json";
 import { SlideMessage } from "@/components/home/SlideMessage";
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.24em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em]`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.62rem] tracking-[0.22em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em]`;
 const RED = "#e3262b";
 /** The red, lifted, where it stands on the dark art. */
 const RED_ON_DARK = "#ff5a5f";
@@ -415,7 +415,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
             large as the cell allows (a container query) — standing on the
             buttons, so the two read as one. */}
         <ul
-          className={`flex min-h-0 items-end justify-end gap-3 [--labels:2.6rem] phone-up:justify-between phone-up:[--labels:3.9rem] phone-side:[--labels:3.9rem] [container-type:size] [grid-area:r] ${POSTER ? "portrait:h-[min(24svh,15rem,calc((100cqw-2.25rem)/var(--covers-wide)+var(--labels)))]" : "portrait:h-[min(24svh,15rem)]"} sm:gap-4 [@media(max-height:31.25rem)]:[--labels:0rem]`}
+          className={`flex min-h-0 items-end justify-end gap-3 [--labels:3.9rem] phone-up:justify-between [container-type:size] [grid-area:r] ${POSTER ? "portrait:h-[min(24svh,15rem,calc((100cqw-2.25rem)/var(--covers-wide)+var(--labels)))]" : "portrait:h-[min(24svh,15rem)]"} sm:gap-4 [@media(max-height:31.25rem)]:[--labels:0rem]`}
           // Held upright under the poster, no taller than the covers need — the
           // three fill the width before the height, and the room they left over
           // is the poster's since 2026-12-02 (the frame is the container).
@@ -455,7 +455,7 @@ export function ExtinctsSlide({ reduceMotion, live = true }: { reduceMotion: boo
                     <span className={`${META} flex justify-center whitespace-nowrap phone-side:!tracking-[0.02em]`} style={{ color: RED_ON_DARK }}>
                       Report {pad(i + 1)}
                     </span>
-                    <span className="font-graff block truncate text-[0.72rem] font-bold leading-tight text-white sm:text-[0.82rem] phone-up:-mx-2 phone-up:line-clamp-2 phone-up:h-[2.5em] phone-up:whitespace-normal phone-up:text-[0.75rem] phone-side:-mx-2 phone-side:line-clamp-2 phone-side:h-[2.5em] phone-side:whitespace-normal phone-side:text-[0.72rem]">
+                    <span className="font-graff -mx-2 line-clamp-2 h-[2.5em] text-balance text-[0.72rem] font-bold leading-tight text-white sm:text-[0.82rem] lg:max-xl:-mx-3 lg:max-xl:text-[0.74rem] phone-up:text-[0.75rem] phone-side:text-[0.72rem]">
                       {r.title}
                     </span>
                   </span>

@@ -16,6 +16,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { PixelButton } from "@/components/home/PixelButton";
 import { usePixelPresence } from "@/components/home/pixelReveal";
+import { useTabTrap } from "@/hooks/useTabTrap";
 import { typeVoiceClass } from "@/constants/typography";
 
 export function SlidePanel({
@@ -38,6 +39,7 @@ export function SlidePanel({
   const ref = usePixelPresence<HTMLDivElement>(open, { cell: 10, duration: 0.5, reduceMotion });
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  useTabTrap(open, dialogRef);
   // Its contents mount on the first open — nothing in them downloads before.
   const [ever, setEver] = useState(open);
   if (open && !ever) setEver(true);

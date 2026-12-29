@@ -82,7 +82,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, u
 import { flushSync } from "react-dom";
 import type { MotionValue } from "framer-motion";
 import { TataTabs, type TataSection } from "@/components/home/TataTabs";
-import { RoomImage as Image, NearContext } from "@/components/home/nearness";
+import { RoomImage as Image, NearContext, ReachContext } from "@/components/home/nearness";
 import { PixelButton } from "@/components/home/PixelButton";
 import type { Showcase } from "@/constants/showcase";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -239,6 +239,7 @@ function FilmWrap({
   groundRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const near = useContext(NearContext);
+  const reached = useContext(ReachContext);
   const boxRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
@@ -350,7 +351,7 @@ function FilmWrap({
       cancelAnimationFrame(raf);
       v.pause();
     };
-  }, [live, reduceMotion, wrap]);
+  }, [live, reduceMotion, wrap, reached]);
 
   // The canvas the letters are measured on, and each one's width, kept.
   const measure = useMemo(() => {
@@ -609,11 +610,11 @@ function FilmWrap({
         ) : (
           <video
             ref={filmRef}
-            src={near ? FILM : undefined}
+            src={near && reached ? FILM : undefined}
             poster={near ? FIRST : undefined}
             muted
             playsInline
-            preload={near ? "auto" : "none"}
+            preload={near && reached ? "auto" : "none"}
             disablePictureInPicture
             className="absolute mix-blend-multiply"
             style={{ left: filmAt, top: ready?.filmY ?? 0, width: filmW, height: filmH, ...FILM_FOOT_FADE }}

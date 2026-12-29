@@ -63,7 +63,7 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
         <ExperienceTransition>
           <nav className="py-8">
             <Link
-              href="/#publications"
+              href="/writings/"
               className={`${META} group inline-flex items-center gap-2 text-neutral-500 transition-colors duration-200 hover:text-neutral-900`}
             >
               <span aria-hidden className="inline-block transition-transform duration-200 group-hover:-translate-x-1">

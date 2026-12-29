@@ -48,6 +48,7 @@ import type { ProjectStudy } from "@/constants/projectStudies";
 import { DURATION, EASE_OUT } from "@/constants/motion";
 import { Z_INDEX } from "@/constants/design";
 import { typeVoiceClass } from "@/constants/typography";
+import { useTabTrap } from "@/hooks/useTabTrap";
 
 const META = typeVoiceClass("logic", "meta");
 
@@ -74,8 +75,10 @@ export function ProjectPreview({
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   const open = study !== null;
+  useTabTrap(open, boxRef);
 
   // The handler lives in a ref so the key effect can depend on OPEN/CLOSED
   // alone and never tears itself down mid-dialog.
@@ -106,6 +109,7 @@ export function ProjectPreview({
     <AnimatePresence>
       {study && (
         <motion.div
+          ref={boxRef}
           role="dialog"
           aria-modal="true"
           aria-label={study.name}

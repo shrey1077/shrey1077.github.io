@@ -130,11 +130,13 @@ export function CaseStudyExperience({ config }: { config: CaseStudyConfig }) {
             </div>
           </header>
 
-          {/* The index — one line per category. */}
+          {/* The index — one line per category. #catalogue is where the way
+              back from the client's catalogue rooms lands. */}
           {(config.showIndex ?? true) ? (
           <nav
+            id="catalogue"
             aria-label="Index"
-            className="flex flex-col gap-px border-b border-neutral-200 py-8"
+            className="flex scroll-mt-8 flex-col gap-px border-b border-neutral-200 py-8"
           >
             {categories.map((c, i) => (
               <a

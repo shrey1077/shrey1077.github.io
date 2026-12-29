@@ -61,28 +61,32 @@ const EDUCATION_FULL = [
   ["M.Des.", "Visual Communication"],
 ] as const;
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.52rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.62rem] tracking-[0.22em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 
 /** The tools in MyStack's order: design, generate, think & build, capture. */
 const ORDERED: Tool[] = GROUPS.flatMap((g) => g.ids)
   .map((id) => TOOLS.find((t) => t.id === id))
   .filter((t): t is Tool => !!t);
 
+/** Nine across on a computer, each tool's name and use UNDER its mark, as a
+ *  phone held sideways has them (2026-12-29): beside it, the names were cut to
+ *  "Adobe Crea…", at 1024 to "Ado…". On a tablet, beside it, in two lines
+ *  where they need them. HeroStage fits the brain over whatever this takes. */
 function StackRow() {
   return (
     <div className="flex h-full flex-col justify-end gap-2">
       <p className={META}>My Stack</p>
-      <ul className="grid grid-cols-5 gap-x-3 gap-y-2.5 short-phone:gap-y-1 lg:grid-cols-9 lg:gap-x-4 [@media(max-height:31.25rem)]:grid-cols-9">
+      <ul className="grid grid-cols-5 gap-x-3 gap-y-2.5 short-phone:gap-y-1 lg:grid-cols-9 lg:gap-x-4 xl:flex xl:justify-between [@media(max-height:31.25rem)]:grid-cols-9 phone-side:!grid">
         {ORDERED.map((t) => {
           const h = Math.round(24 * (t.scale ?? 1));
           return (
-            <li key={t.id} className="flex min-w-0 items-center gap-2.5 phone-side:flex-col phone-side:gap-0">
-              <span className="grid h-8 w-10 shrink-0 place-items-center short-phone:h-7">
+            <li key={t.id} className="flex min-w-0 items-center gap-2.5 lg:flex-col lg:items-start lg:gap-0.5 xl:whitespace-nowrap phone-side:!whitespace-normal phone-side:flex-col phone-side:!items-center phone-side:!gap-0">
+              <span className="grid h-8 w-10 shrink-0 place-items-center short-phone:h-7 lg:h-7 lg:w-auto xl:h-6 phone-side:!h-8 phone-side:!w-10">
                 <Image src={t.src} alt="" width={Math.round(h * t.aspect)} height={h} style={{ height: h, width: "auto" }} />
               </span>
               <span className="min-w-0 max-sm:hidden [@media(max-height:31.25rem)]:hidden">
-                <span className="block truncate text-[0.78rem] leading-tight text-neutral-900 phone-side:whitespace-normal phone-side:text-center phone-side:text-[0.7rem]">{t.name}</span>
-                <span className="block truncate text-[0.64rem] tall-screen:text-[0.75rem] leading-snug text-neutral-500 [@media(max-height:40rem)]:hidden">
+                <span className="block text-[0.78rem] leading-tight text-neutral-900 phone-side:text-center phone-side:text-[0.7rem]">{t.name}</span>
+                <span className="block text-balance text-[0.68rem] tall-screen:text-[0.75rem] leading-snug text-neutral-500 [@media(max-height:40rem)]:hidden">
                   {ROLE[t.id]}
                 </span>
               </span>
@@ -126,7 +130,7 @@ const MARK = "flex shrink-0 [&_svg]:size-[1.15em] [&_svg]:text-neutral-900";
 
 /** A small action inside a fact — an ink-outlined pill, filled on hover. */
 const CHIP =
-  "pointer-events-auto inline-flex items-center gap-1 rounded-full border border-neutral-900/80 px-2 py-[0.22rem] font-graff text-[0.54rem] uppercase leading-none tracking-[0.16em] tall-screen:relative tall-screen:py-[0.3rem] tall-screen:text-[clamp(0.62rem,3.1vw,0.72rem)] tall-screen:tracking-[0.02em] tall-screen:after:absolute tall-screen:after:-inset-x-1 tall-screen:after:-inset-y-3 tall-screen:after:content-[''] phone-side:text-[0.75rem] phone-side:tracking-[0.06em] text-neutral-900 outline-none transition-colors hover:bg-neutral-950 hover:text-white focus-visible:bg-neutral-950 focus-visible:text-white";
+  "pointer-events-auto inline-flex items-center gap-1 rounded-full border border-neutral-900/80 px-2 py-[0.22rem] font-graff text-[0.62rem] uppercase leading-none tracking-[0.16em] tall-screen:relative tall-screen:py-[0.3rem] tall-screen:text-[clamp(0.62rem,3.1vw,0.72rem)] tall-screen:tracking-[0.02em] tall-screen:after:absolute tall-screen:after:-inset-x-1 tall-screen:after:-inset-y-3 tall-screen:after:content-[''] phone-side:text-[0.75rem] phone-side:tracking-[0.06em] text-neutral-900 outline-none transition-colors hover:bg-neutral-950 hover:text-white focus-visible:bg-neutral-950 focus-visible:text-white";
 
 /** THE GLANCE IN TWO SIDES (owner, 2026-11-17: "on second page, both views,
  *  arrange the "50 + brands" element and Ai film making element on the right

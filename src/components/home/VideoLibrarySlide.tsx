@@ -30,7 +30,7 @@ import { NearContext } from "@/components/home/nearness";
 import { typeVoiceClass } from "@/constants/typography";
 import { SlideMessage } from "@/components/home/SlideMessage";
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.62rem] tracking-[0.22em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 
 type Film = { title: string; note?: string } & ({ youtube: string } | { src: string; poster: string });
 
@@ -124,7 +124,8 @@ export function VideoLibrarySlide() {
                       <img src={film.poster} alt="" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
                     )
                   )}
-                  <span className="relative grid size-16 place-items-center rounded-full bg-white/90 text-neutral-950 shadow-lg transition-transform group-hover:scale-105">
+                  {/* Above the middle: the poster's title begins there. */}
+                  <span className="relative -top-[15%] grid size-16 place-items-center rounded-full bg-white/90 text-neutral-950 shadow-lg transition-transform group-hover:scale-105">
                     <span aria-hidden className="ml-1 text-xl">▶</span>
                   </span>
                   {film.note && <span className="font-helv absolute bottom-3 left-4 right-4 text-xs text-white/80 [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">{film.note}</span>}

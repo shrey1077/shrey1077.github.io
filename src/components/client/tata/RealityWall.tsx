@@ -90,7 +90,7 @@ export function RealityWall({ tiles }: { tiles: readonly RealityTile[] }) {
                   onClick={() => open(t)}
                   aria-label={`${t.caption}, ${t.kind.toLowerCase()}${t.design ? ", with its design" : ""} — open full size`}
                   style={{ "--ar": ar } as React.CSSProperties}
-                  className="group relative block aspect-[4/5] min-w-0 cursor-zoom-in overflow-hidden bg-neutral-900 outline-none ring-1 ring-black/10 focus-visible:ring-2 focus-visible:ring-neutral-900/50 lg:aspect-[var(--ar)] lg:[flex:var(--ar)_1_0%]"
+                  className="group relative block aspect-[4/5] min-w-0 cursor-zoom-in overflow-hidden bg-neutral-200 outline-none ring-1 ring-black/10 focus-visible:ring-2 focus-visible:ring-neutral-900/50 lg:aspect-[var(--ar)] lg:[flex:var(--ar)_1_0%]"
                 >
                   {/* The photograph. With a design, it trades places with it
                       under the pointer. */}

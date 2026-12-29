@@ -58,8 +58,12 @@ const PAN: readonly (readonly [number, number])[] = [
   [0.92, 0.235],
   [1, 0.235],
 ];
+/** The film's own small words, top right — PEOPLE SKILLS INDUSTRY INDIA. They
+ *  slid out of the slide with his side of the picture, cut; they stand still
+ *  now, whole or not at all (2026-12-29). */
+const WORDS = { x: 0.898, y: 0.262, words: [0.9135, 0.139, 0.9915, 0.24], ground: "252,251,252" } as const;
 /** The whole film: 4 s, every second frame and the last. */
-const TURN: FilmCut = { dir: "/content/clients/tata-iis/hero/helmet", frames: 49, w: 1920, h: 1080, big: 1600, small: 960, pan: { path: PAN, right: 0.73, left: 0.46 } };
+const TURN: FilmCut = { dir: "/content/clients/tata-iis/hero/helmet", frames: 49, w: 1920, h: 1080, big: 1600, small: 960, pan: { path: PAN, right: 0.73, left: 0.46, corner: WORDS } };
 /** Touch screens: the film at about its own speed. */
 const PASS_MS = 3600;
 /** The share of the frame the student mode keeps, from its right edge. */
@@ -68,6 +72,9 @@ const STUDENT_FROM = 0.4;
  *  a narrow box's height — his face starts at about 0.28 of it, his
  *  folded arms at the end at about 0.17. */
 const STUDENT_KEEP = 0.14;
+/** The film's ground is 243–253; on the white of a tall screen it showed as a
+ *  grey box round him. */
+const STUDENT_LIFT = 11;
 
 export function TataTurn({ live, reduceMotion, fit, className = "" }: { live: boolean; reduceMotion: boolean; fit: "cover" | "student"; className?: string }) {
   return (
@@ -80,6 +87,7 @@ export function TataTurn({ live, reduceMotion, fit, className = "" }: { live: bo
       passMs={PASS_MS}
       rightFrom={STUDENT_FROM}
       rightKeep={fit === "student" ? STUDENT_KEEP : undefined}
+      lift={fit === "student" ? STUDENT_LIFT : undefined}
       className={className}
     />
   );

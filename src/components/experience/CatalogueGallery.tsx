@@ -21,12 +21,17 @@ import type { ContentAsset } from "@/content/catalogue";
 import type { CollectionAsset } from "@/types/experience";
 import { MediaViewer } from "@/components/experience/MediaViewer";
 import { typeVoiceClass } from "@/constants/typography";
+// Curation discipline: a section shows at most seven artifacts. The meta's
+// caption order decides WHICH seven (readCatalogueCategory sorts by it).
+import { MAX_VISIBLE } from "@/constants/gallery";
 
-/** Curation discipline: a section shows at most seven artifacts. The meta's
- *  caption order decides WHICH seven (readCatalogueCategory sorts by it). */
-const MAX_VISIBLE = 7;
 /** How many load eagerly (above the fold on a category page). */
 const EAGER = 3;
+/** Where a tile outgrows its picture's small copy (640 px) and takes the full
+ *  file: a wide window — the site's rem grows past 1600 px, and the tiles with
+ *  it — or a laptop's window, on a screen dense enough to show it. */
+const OUTGROWN =
+  "(min-width: 1740px) and (min-resolution: 1.7dppx), (min-width: 2280px) and (min-resolution: 1.42dppx), (min-width: 1024px) and (min-resolution: 2.2dppx)";
 
 interface CatalogueGalleryProps {
   assets: CollectionAsset[];
@@ -48,7 +53,7 @@ export function CatalogueGallery({
   // Index rather than the asset itself, so the viewer can walk the set.
   const [at, setAt] = useState<number | null>(null);
   const [shown, setShown] = useState(revealStep ?? Number.MAX_SAFE_INTEGER);
-  const sentinel = useRef<HTMLDivElement>(null);
+  const sentinel = useRef<HTMLLIElement>(null);
 
   // `images` is the WHOLE collection when revealStep is set — the cap only
   // applies to curated selections. `visible` is the scroll window over it, and
@@ -60,7 +65,7 @@ export function CatalogueGallery({
   const visible = images.slice(0, shown);
   const more = visible.length < images.length;
 
-  // Reveal the next batch when the end of the grid comes into view. The
+  // Reveal the next batch when the first empty place comes into view. The
   // observer's callback is not effect-body state, which this repo lints as an
   // error — it fires from the browser, the way a resize handler does.
   useEffect(() => {
@@ -76,12 +81,13 @@ export function CatalogueGallery({
       // Deliberately small. At 400px the tripwire was already inside the
       // viewport on first paint — three rows are shorter than that — so the
       // second batch arrived before the reader had scrolled at all, and
-      // eighteen plates rendered where nine were asked for.
-      { rootMargin: "100px 0px" },
+      // eighteen plates rendered where nine were asked for. Above the window
+      // there is no limit: a jump past an empty place still fills it.
+      { rootMargin: "1000000px 0px 100px 0px" },
     );
     io.observe(node);
     return () => io.disconnect();
-  }, [more, revealStep, images.length]);
+  }, [more, shown, revealStep, images.length]);
 
   if (images.length === 0) return null;
 
@@ -102,15 +108,20 @@ export function CatalogueGallery({
               className="group block w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/50 focus-visible:ring-offset-2"
             >
               <span className="relative block aspect-[4/3] overflow-hidden border border-neutral-200 bg-neutral-50 transition-colors duration-300 group-hover:border-neutral-500 group-focus-visible:border-neutral-900">
-                <Image
-                  src={image.url}
-                  alt={image.caption ?? image.name}
-                  fill
-                  priority={i < EAGER}
-                  loading={i < EAGER ? "eager" : "lazy"}
-                  sizes="(max-width: 640px) 50vw, 320px"
-                  className="object-contain p-3 transition-transform duration-700 group-hover:scale-[1.02]"
-                />
+                <picture>
+                  {image.thumb && <source media={OUTGROWN} srcSet={image.url} />}
+                  <Image
+                    src={image.thumb ?? image.url}
+                    alt={image.caption ?? image.name}
+                    fill
+                    // Not `priority`: its preload would fetch the small copy
+                    // where the full file is the one shown.
+                    fetchPriority={i < EAGER ? "high" : undefined}
+                    loading={i < EAGER ? "eager" : "lazy"}
+                    sizes="(max-width: 640px) 50vw, 320px"
+                    className="object-contain p-3 transition-transform duration-700 group-hover:scale-[1.02]"
+                  />
+                </picture>
               </span>
               {showCaptions && image.caption && (
                 <span
@@ -122,12 +133,18 @@ export function CatalogueGallery({
             </button>
           </li>
         ))}
+        {/* The plates still to come hold their places, so the page is its full
+            length from the start and never jumps under the reader. The first of
+            them is the tripwire: its batch arrives when it reaches the fold. */}
+        {images.slice(shown).map((image, i) => (
+          <li key={image.url} ref={i === 0 ? sentinel : undefined} aria-hidden className="invisible">
+            <span className="block aspect-[4/3] border" />
+            {showCaptions && image.caption && (
+              <span className={`${typeVoiceClass("logic", "meta")} mt-2 block text-left text-[0.6rem] leading-relaxed`}>{image.caption}</span>
+            )}
+          </li>
+        ))}
       </ul>
-
-      {/* The tripwire — the next batch arrives when this reaches the fold. */}
-      {more && (
-        <div ref={sentinel} aria-hidden className="h-px w-full" />
-      )}
       {revealStep && (
         <p
           className={`${typeVoiceClass("logic", "meta")} mt-8 text-center text-[0.55rem] tabular-nums text-neutral-400`}

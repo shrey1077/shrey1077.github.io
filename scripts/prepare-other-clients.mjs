@@ -101,7 +101,7 @@ const VIDEOS = [
     "uid/catalogue/Nirvaan — Body and Space/trailer.mp4",
     "scale=-2:720",
     23,
-    3,
+    12.6, // the title card — at 3s the film is still black
   ],
   [
     "UID/NIRVAAN- BODY AND SPACE/GEET MALHAR KE Teaser.mp4",

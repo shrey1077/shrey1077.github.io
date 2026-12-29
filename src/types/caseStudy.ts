@@ -20,6 +20,8 @@ export interface CasePlate {
   w: number;
   h: number;
   name: string;
+  /** A smaller copy, for the coverflow's cards (CoverflowGallery). */
+  thumb?: string;
 }
 
 /** One categorised case study within a client page. */

@@ -424,7 +424,7 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
     <section
       ref={rootRef}
       aria-label="Azoth Biotech — inspired by nature"
-      className={`azoth-hero relative w-full overflow-hidden bg-black ${slide ? "h-full" : "h-[100svh] min-h-[560px]"}`}
+      className={`azoth-hero relative w-full overflow-hidden bg-black ${slide ? "h-full" : "h-[100svh] min-h-[560px] [@media(max-height:31.25rem)]:min-h-[18rem]"}`}
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") setHovering(true);
       }}
@@ -496,7 +496,8 @@ export function AzothHero({ variant = "page", live = true }: { variant?: "page" 
                 }),
               }}
             >
-              <Image src={s.image} alt={s.name} fill sizes="16vw" className="object-contain object-bottom" />
+              {/* The home page's slide takes its own, lighter copies (scripts/prepare-azoth-home.mjs). */}
+              <Image src={slide ? s.image.replace("/solid/", "/home/") : s.image} alt={s.name} fill sizes="16vw" className="object-contain object-bottom" />
             </div>
           ))}
         </div>

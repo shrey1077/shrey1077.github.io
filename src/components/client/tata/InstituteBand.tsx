@@ -66,7 +66,7 @@ export function InstituteBand({ walls: { Theme } }: { walls: TataWalls }) {
         {TATA_WHO.rail ? <Rail words={TATA_WHO.rail} /> : <span aria-hidden />}
       </div>
 
-      <div className={`${SHELL} grid grid-cols-1 gap-10 pb-4 md:grid-cols-2 md:gap-10 lg:pb-6 lg:pt-6`}>
+      <div className={`${SHELL} grid grid-cols-1 gap-10 pb-4 pt-8 md:grid-cols-2 md:gap-10 lg:pb-6 lg:pt-6`}>
         {TATA_CAMPUS_PROFILES.map((campus) => (
           <article key={campus.label}>
             {/* Each column runs its own film, then its own photographs.

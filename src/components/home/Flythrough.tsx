@@ -166,6 +166,7 @@
  */
 
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   animate,
   motion,
@@ -185,7 +186,6 @@ import { SectionParticles } from "@/components/home/SectionParticles";
 import { CircuitBackdrop } from "@/components/home/CircuitBackdrop";
 import { MOOD_BG, MoodField } from "@/components/home/MoodField";
 import { Corner3DGrid } from "@/components/home/Corner3DGrid";
-import { ProjectSlide } from "@/components/home/ProjectSlide";
 import { TataSlide } from "@/components/home/TataSlide";
 import type { TataSection } from "@/components/home/TataTabs";
 import { AllProjectsSlide, type Wall } from "@/components/home/AllProjectsSlide";
@@ -194,19 +194,26 @@ import { AbsSlide } from "@/components/home/AbsSlide";
 import { ZabrakuSlide } from "@/components/home/ZabrakuSlide";
 import { NewsMobileSlide } from "@/components/home/NewsMobileSlide";
 import { ExtinctsSlide } from "@/components/home/ExtinctsSlide";
-import { ArtSlide, type ArtThumb } from "@/components/home/ArtSlide";
+import type { ArtThumb } from "@/components/home/ArtSlide";
 import { ArtsCraftsSlide } from "@/components/home/ArtsCraftsSlide";
 import { AgentsAppsSlide } from "@/components/home/AgentsAppsSlide";
 import { AiSlide } from "@/components/home/AiSlide";
-import { WritingsSlide, type WritingPage } from "@/components/home/WritingsSlide";
+import type { WritingPage } from "@/components/home/WritingsSlide";
 import { VideoLibrarySlide } from "@/components/home/VideoLibrarySlide";
-import { AppsSlide } from "@/components/home/AppsSlide";
-import { PersonalProjectsSlide } from "@/components/home/PersonalProjectsSlide";
 import { ShowcaseStrip } from "@/components/home/ShowcaseStrip";
 import { SectionMenu } from "@/components/home/SectionMenu";
-import { EagerContext, NearContext, useFirstScreenUp, useOnPhone, usePageSettled } from "@/components/home/nearness";
+import { EagerContext, NearContext, ReachContext, useFirstScreenUp, useOnPhone, usePageSettled } from "@/components/home/nearness";
 import { ALL_PROJECTS_ID, CREATIVE_SHOWCASE, LOGIC_SHOWCASE, type Showcase } from "@/constants/showcase";
 import { typeVoiceClass } from "@/constants/typography";
+import { leanSrc } from "@/constants/leanPngs";
+
+// Kept, but on no slide now: their code comes only if one is put back
+// (2026-12-29, "fast loading").
+const ProjectSlide = dynamic(() => import("@/components/home/ProjectSlide").then((m) => m.ProjectSlide));
+const ArtSlide = dynamic(() => import("@/components/home/ArtSlide").then((m) => m.ArtSlide));
+const WritingsSlide = dynamic(() => import("@/components/home/WritingsSlide").then((m) => m.WritingsSlide));
+const AppsSlide = dynamic(() => import("@/components/home/AppsSlide").then((m) => m.AppsSlide));
+const PersonalProjectsSlide = dynamic(() => import("@/components/home/PersonalProjectsSlide").then((m) => m.PersonalProjectsSlide));
 
 export type Track = "logic" | "creative";
 
@@ -535,6 +542,7 @@ const RoomBody = memo(function RoomBody({
   soon,
   near,
   eager,
+  reached,
   moving,
   reduceMotion,
   artThumbs,
@@ -550,6 +558,8 @@ const RoomBody = memo(function RoomBody({
   near: boolean;
   /** Its pictures come down in the background round (EagerContext). */
   eager: boolean;
+  /** The visitor has come within a step of it: its films too (ReachContext). */
+  reached: boolean;
   moving: MotionValue<number>;
   reduceMotion: boolean;
   artThumbs: ArtThumb[];
@@ -611,13 +621,15 @@ const RoomBody = memo(function RoomBody({
   return (
     <NearContext.Provider value={near}>
       <EagerContext.Provider value={eager}>
-        {logic && item.rights ? (
-          <div className="absolute inset-x-0 top-0" style={{ bottom: RIGHTS_H }}>
-            {body}
-          </div>
-        ) : (
-          body
-        )}
+        <ReachContext.Provider value={reached}>
+          {logic && item.rights ? (
+            <div className="absolute inset-x-0 top-0" style={{ bottom: RIGHTS_H }}>
+              {body}
+            </div>
+          ) : (
+            body
+          )}
+        </ReachContext.Provider>
       </EagerContext.Provider>
     </NearContext.Provider>
   );
@@ -760,6 +772,20 @@ export function Flythrough({
   const firstScreenUp = useFirstScreenUp();
   const pageSettled = usePageSettled();
   const phone = useOnPhone();
+  // The band's marks (ShowcaseStrip, which mounts in the rooms), some 40 KB:
+  // as soon as the first screen is up — a phone, once the visitor leaves the
+  // orb. They came behind every other picture, and whoever went straight to a
+  // room met blank buttons for some seconds (2026-12-29).
+  const wantMarks = leftOrb || (firstScreenUp && !phone);
+  useEffect(() => {
+    if (!wantMarks) return;
+    for (const it of LOGIC) {
+      if (!it.mark) continue;
+      const im = new window.Image();
+      im.fetchPriority = "high";
+      im.src = leanSrc(it.mark);
+    }
+  }, [wantMarks]);
 
   // ── The band's split (FootBand): its black part's share of the width —
   //    half on the landing and at the footer, three quarters in a logic room,
@@ -1376,6 +1402,7 @@ export function Flythrough({
                 soon={current >= BRAIN && Math.abs(current - index) <= 1}
                 near={(pageSettled && !phone) || reach.has(index)}
                 eager={pageSettled && !phone}
+                reached={reach.has(index)}
                 moving={movingMV}
                 reduceMotion={reduceMotion}
                 artThumbs={artThumbs}

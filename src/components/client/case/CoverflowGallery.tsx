@@ -169,8 +169,9 @@ export function CoverflowGallery({
                   boxShadow: isActive ? "0 24px 60px -20px rgba(0,0,0,0.55)" : undefined,
                 }}
               >
+                {/* The small copy, 900 px: a card is never over 420 (above). */}
                 <Image
-                  src={p.url}
+                  src={p.thumb ?? p.url}
                   alt={`${p.name} — ${i + 1} of ${n}`}
                   fill
                   sizes="(min-width: 1024px) 30vw, 60vw"

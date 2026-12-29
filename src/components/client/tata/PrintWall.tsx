@@ -113,10 +113,13 @@ export function PrintWall({ band, tiles }: { band: TataBand; tiles: readonly Pri
                   onMouseEnter={() => setHeld({ key: t.key, at })}
                   onMouseLeave={() => setHeld(null)}
                   aria-label={`${t.label} — ${t.plates.length} ${t.plates.length === 1 ? "piece" : "pieces"}, open full size`}
-                  className="group relative block h-full w-full cursor-zoom-in overflow-hidden bg-white/85 text-left outline-none ring-1 ring-neutral-200 transition-[box-shadow,background-color] duration-500 hover:bg-white hover:ring-neutral-400 focus-visible:ring-2 focus-visible:ring-neutral-900/40"
+                  className="group relative flex h-full w-full cursor-zoom-in flex-col overflow-hidden bg-white/85 text-left outline-none ring-1 ring-neutral-200 transition-[box-shadow,background-color] duration-500 hover:bg-white hover:ring-neutral-400 focus-visible:ring-2 focus-visible:ring-neutral-900/40 sm:block"
                 >
-                  {/* The piece, standing in the tile like a specimen. */}
-                  <span className={`absolute inset-x-[9%] top-[8%] block ${large ? "bottom-[17%]" : "bottom-[27%]"}`}>
+                  {/* The piece, standing in the tile like a specimen. On a phone
+                      every tile is one small cell and a label can take two or
+                      three lines, so there the piece stands over the label
+                      rather than behind it (2026-12-29). */}
+                  <span className={`relative mx-[9%] mt-[8%] block min-h-0 flex-1 sm:absolute sm:inset-x-[9%] sm:top-[8%] sm:m-0 ${large ? "sm:bottom-[17%]" : "sm:bottom-[27%]"}`}>
                     {plate && (
                       <TataFader
                         src={plate.thumb}
@@ -125,10 +128,10 @@ export function PrintWall({ band, tiles }: { band: TataBand; tiles: readonly Pri
                       />
                     )}
                   </span>
-                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-2.5 pb-2">
+                  <span className="relative flex min-h-[27%] shrink-0 items-end justify-between gap-2 px-2.5 pb-2 pt-1 sm:absolute sm:inset-x-0 sm:bottom-0 sm:min-h-0 sm:pt-0">
                     <span
                       className={`tata-body uppercase leading-[1.25] tracking-[0.12em] text-neutral-800 ${
-                        large ? "text-[0.66rem]" : "text-[0.56rem]"
+                        large ? "text-[0.56rem] sm:text-[0.66rem]" : "text-[0.56rem]"
                       }`}
                     >
                       {t.label}

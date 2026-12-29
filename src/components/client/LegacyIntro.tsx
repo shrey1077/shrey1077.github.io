@@ -25,6 +25,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { DURATION, EASE_OUT } from "@/constants/motion";
 import { Z_INDEX } from "@/constants/design";
 import { typeVoiceClass } from "@/constants/typography";
+import { useTabTrap } from "@/hooks/useTabTrap";
 
 const STORAGE_KEY = "tata-iis-legacy-played";
 const BASE = "/content/clients/tata-iis/intro";
@@ -54,6 +55,7 @@ export function LegacyIntro() {
   const [step, setStep] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const skipRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   /** Record that the sequence was actually seen — write the once-only flag,
    *  clear any pending timers, and release. Called on natural completion,
@@ -103,6 +105,7 @@ export function LegacyIntro() {
   }, [reducedMotion, leave]);
 
   // Move focus into the dialog and let Escape dismiss it.
+  useTabTrap(phase === "playing", boxRef);
   useEffect(() => {
     if (phase !== "playing") return;
     skipRef.current?.focus();
@@ -119,6 +122,7 @@ export function LegacyIntro() {
     <AnimatePresence onExitComplete={() => setPhase("done")}>
       {phase !== "leaving" && (
         <motion.div
+          ref={boxRef}
           role="dialog"
           aria-modal="true"
           aria-label="Tata legacy — the founders behind the institute"

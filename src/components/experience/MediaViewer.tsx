@@ -20,6 +20,7 @@ import type { ContentAsset } from "@/content/catalogue";
 import { DURATION, EASE_OUT } from "@/constants/motion";
 import { Z_INDEX } from "@/constants/design";
 import { typeVoiceClass } from "@/constants/typography";
+import { useTabTrap } from "@/hooks/useTabTrap";
 
 interface MediaViewerProps {
   /** The asset being viewed, or null when closed. */
@@ -54,6 +55,8 @@ export function MediaViewer({
   // it on `asset` would tear down and rebuild on every step of the slider —
   // re-locking scroll and yanking focus back to Close between pictures.
   const open = asset !== null;
+  const boxRef = useRef<HTMLDivElement>(null);
+  useTabTrap(open, boxRef);
 
   // While open: Escape closes, arrows walk, background scroll is locked, focus
   // moves to the close control and is restored to the opener on dismiss.
@@ -95,6 +98,7 @@ export function MediaViewer({
     <AnimatePresence>
       {asset && (
         <motion.div
+          ref={boxRef}
           role="dialog"
           aria-modal="true"
           aria-label={asset.name}

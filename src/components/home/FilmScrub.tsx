@@ -20,7 +20,8 @@
  * or, given `rightKeep`, as tall as the box, from its top, its left cut away
  * where the box is too narrow for it, but never past `rightKeep` of its
  * width (where its ink starts); narrower than that, it shrinks to fit.
- * The frames wait for the slide to be near, the first one first.
+ * The first frame waits for the slide to be near, the rest for the visitor to
+ * come within a step of it (ReachContext).
  *
  * `cut.pan`: for a film whose figure walks across the frame, the picture
  * slides along with him so he keeps his place on the slide, clear of the
@@ -31,7 +32,7 @@
  */
 
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { NearContext } from "@/components/home/nearness";
+import { NearContext, ReachContext } from "@/components/home/nearness";
 
 /** How quickly the shown frame closes on the pointer's, per second. */
 const FOLLOW = 7;
@@ -59,13 +60,50 @@ export interface FilmCut {
    *  `right`, his right edge on the last frame (on a narrow slide the picture
    *  slides only until this meets the slide's edge);
    *  `left`, the furthest left he reaches on the slide, slid. */
-  pan?: { path: readonly (readonly [number, number])[]; right: number; left: number };
+  pan?: {
+    path: readonly (readonly [number, number])[];
+    right: number;
+    left: number;
+    /** A corner of the ground with words in it, top right, that he never
+     *  comes to: it stands still, so they do not slide out of the slide. Its
+     *  left edge and its foot; the words' box on the first frame (left, top,
+     *  right, foot); the ground's colour under them. The words are left out
+     *  where they would be cut, or too small to read (WORDS_FROM). */
+    corner?: { x: number; y: number; words: readonly [number, number, number, number]; ground: string };
+  };
 }
 
 /** The slid picture's soft left edge, a share of its width. */
 const PAN_FADE = 0.05;
 /** How much of the first frame, from its left, is empty of the figure. */
 const PAN_GROUND = 0.5;
+
+/** The still corner's soft edge, a share of the picture's width; and the
+ *  least width, px, that its words are drawn at. */
+const CORNER_FADE = 0.01;
+const WORDS_FROM = 1100;
+
+/** A rectangle whose edges fade out over `s`, on whole pixels: its middle, its
+ *  four sides, its four corners. */
+function softRect(ctx: CanvasRenderingContext2D, left: number, top: number, right: number, foot: number, soft: number, rgb: string) {
+  const k = ctx.getTransform().a || 1;
+  const px = (v: number) => Math.round(v * k) / k;
+  const [l, t, r, b, s] = [left, top, right, foot, soft].map(px);
+  const paint = (g: CanvasGradient, x: number, y: number, w: number, h: number) => {
+    g.addColorStop(0, `rgba(${rgb},1)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+  };
+  ctx.fillStyle = `rgb(${rgb})`;
+  ctx.fillRect(l, t, r - l, b - t);
+  if (s <= 0) return;
+  paint(ctx.createLinearGradient(l, 0, l - s, 0), l - s, t, s, b - t);
+  paint(ctx.createLinearGradient(r, 0, r + s, 0), r, t, s, b - t);
+  paint(ctx.createLinearGradient(0, t, 0, t - s), l, t - s, r - l, s);
+  paint(ctx.createLinearGradient(0, b, 0, b + s), l, b, r - l, s);
+  for (const [cx, cy, x, y] of [[l, t, l - s, t - s], [r, t, r, t - s], [l, b, l - s, b], [r, b, r, b]]) paint(ctx.createRadialGradient(cx, cy, 0, cx, cy, s), x, y, s, s);
+}
 
 /** The slide at `u` (0 … 1) through the cut. */
 function panAt(pan: readonly (readonly [number, number])[], u: number) {
@@ -87,6 +125,7 @@ export function FilmScrub({
   rightFrom = 0.4,
   rightKeep,
   passMs = PASS_MS,
+  lift,
   className = "",
 }: {
   cut: FilmCut;
@@ -106,10 +145,14 @@ export function FilmScrub({
   rightKeep?: number;
   /** Touch screens: one pass by itself, there or back (ms). */
   passMs?: number;
+  /** Lightens the picture until its near-white ground is white (color-dodge,
+   *  0 … 255), so no box shows round the figure on a white slide. */
+  lift?: number;
   className?: string;
 }) {
   const { dir, frames: FRAMES, w: SRC_W, h: SRC_H } = cut;
   const near = useContext(NearContext);
+  const reached = useContext(ReachContext);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgs = useRef<(HTMLImageElement | null)[]>(Array.from({ length: FRAMES }, () => null));
   const shown = useRef(0); // the frame on the canvas, as a float
@@ -119,7 +162,7 @@ export function FilmScrub({
   const draw = (force = false) => {
     const c = canvasRef.current;
     const ctx = c?.getContext("2d");
-    if (!c || !ctx || !size.current.w) return;
+    if (!c || !ctx || !size.current.w || !size.current.h) return;
     let k = Math.round(shown.current);
     // The nearest frame that has arrived.
     if (!imgs.current[k]) {
@@ -172,7 +215,9 @@ export function FilmScrub({
       const fx = wide ? w - fw : x0;
       const most = Math.min(full, Math.max(0, (w - fx) / fw - pan.right));
       const slid = (panAt(pan.path, k / (FRAMES - 1)) / full) * most;
-      ctx.drawImage(img, fx + slid * fw, wide ? 0 : y, fw, (fw * SRC_H) / SRC_W);
+      const fy = wide ? 0 : y;
+      const fh = (fw * SRC_H) / SRC_W;
+      ctx.drawImage(img, fx + slid * fw, fy, fw, fh);
       const first = imgs.current[0];
       if (first) {
         const edge = fx + (pan.left - (full - most) * (most ? slid / most : 0)) * fw;
@@ -182,6 +227,26 @@ export function FilmScrub({
         ctx.globalCompositeOperation = "destination-in";
         ctx.fillStyle = fade;
         ctx.fillRect(0, 0, w, h);
+        const corner = pan.corner;
+        const soft = CORNER_FADE * fw;
+        if (corner) {
+          // The still corner: out of the slid picture, and the first frame's
+          // in its place (the ground under it brings it, but on a wide
+          // window, whose ground is stretched).
+          const cx = fx + corner.x * fw;
+          const cy = fy + corner.y * fh;
+          ctx.globalCompositeOperation = "destination-out";
+          softRect(ctx, cx, fy - 2 * soft, Math.max(w, cx) + 2 * soft, cy, soft, "0,0,0");
+          ctx.globalCompositeOperation = "destination-over";
+          if (wide) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(cx - soft, 0, w, cy + soft);
+            ctx.clip();
+            ctx.drawImage(first, fx, fy, fw, fh);
+            ctx.restore();
+          }
+        }
         ctx.globalCompositeOperation = "destination-over";
         if (wide) {
           // Its empty part alone, filling the room beside him.
@@ -189,7 +254,19 @@ export function FilmScrub({
           const gh = (gw * SRC_H) / SRC_W;
           ctx.drawImage(first, 0, (h - gh) / 2, gw, gh);
         } else ctx.drawImage(first, x0, y, dw, dh);
+        if (corner) {
+          const [l, t, r, b] = corner.words;
+          if (fw < WORDS_FROM || fx + r * fw > w - 4) {
+            ctx.globalCompositeOperation = "source-over";
+            softRect(ctx, fx + l * fw, fy + t * fh, fx + r * fw, fy + b * fh, soft * 0.6, corner.ground);
+          }
+        }
       }
+    }
+    if (lift) {
+      ctx.globalCompositeOperation = "color-dodge";
+      ctx.fillStyle = `rgb(${lift},${lift},${lift})`;
+      ctx.fillRect(Math.max(0, x0), y, w, dh);
     }
     ctx.restore();
     drawn.current = k;
@@ -215,7 +292,7 @@ export function FilmScrub({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- draw reads refs
   }, [fit, focus.x, focus.y, rightKeep]);
 
-  // The frames: when near, the first, then the rest in order.
+  // The frames: when near, the first; a step away, the rest in order.
   useEffect(() => {
     if (!near) return;
     let cancelled = false;
@@ -225,6 +302,8 @@ export function FilmScrub({
         if (imgs.current[k]) return ok();
         const im = new Image();
         im.decoding = "async";
+        // The first is the slide's picture: ahead of whatever else is loading.
+        if (k === 0) im.fetchPriority = "high";
         im.src = `${dir}/${width}/${String(k).padStart(2, "0")}.webp`;
         im.onload = () => {
           if (!cancelled) {
@@ -237,13 +316,14 @@ export function FilmScrub({
       });
     (async () => {
       await load(0);
+      if (!reached) return;
       for (let k = 1; k < FRAMES && !cancelled; k += 4) await Promise.all([k, k + 1, k + 2, k + 3].filter((j) => j < FRAMES).map(load));
     })();
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- draw reads refs
-  }, [near]);
+  }, [near, reached]);
 
   // The scrub: the pointer's place across the span, or by itself.
   useEffect(() => {

@@ -67,6 +67,13 @@ const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
  *  which would have ended the laptop's background round for them. */
 export const EagerContext = createContext(false);
 
+/** True once the visitor has come within a step of a room, or is flying to it.
+ *  A laptop's background round brings every room's pictures (NearContext) from
+ *  the first slide on; the long films — the Tata turn's 49 frames, the caged
+ *  bird's film, 5.2 MB of the 17.5 — wait for this instead (2026-12-29, owner:
+ *  "fast loading"). Outside the slides it is true. */
+export const ReachContext = createContext(true);
+
 /** next/image, holding its download until its room is near — and drawing a
  *  PNG's lean WebP where it has one (`leanSrc`). */
 export function RoomImage({ src, alt, ...rest }: ImageProps) {

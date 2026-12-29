@@ -26,6 +26,7 @@ import { NEWSMOBILE_EXPERIENCE } from "@/constants/newsmobileExperience";
 import { ABS_EXPERIENCE } from "@/constants/absExperience";
 import { VIVID_EXPERIENCE } from "@/constants/vividExperience";
 import { ClientWip } from "@/components/client/ClientWip";
+import { HashSettle } from "@/components/experience/HashSettle";
 
 interface ClientPageProps {
   params: Promise<{ slug: string }>;
@@ -59,7 +60,14 @@ export default async function ClientPage({ params }: ClientPageProps) {
   // marquee → four work families → contact footer); every other configured
   // client uses the generic ClientExperience.
   if (slug === "tata-iis") {
-    return <TataExperience />;
+    return (
+      <>
+        {/* A link to a section (the way back from a catalogue room) stays on it
+            while the page above it settles. */}
+        <HashSettle />
+        <TataExperience />
+      </>
+    );
   }
   if (slug === "azoth-biotech") {
     return <AzothExperience />;

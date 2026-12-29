@@ -98,8 +98,9 @@ export function UidExperience() {
             </div>
           </header>
 
-          {/* The index — one circle per project. */}
-          <section aria-label="Index" className="border-b border-neutral-200 py-14">
+          {/* The index — one circle per project. #catalogue is where the way
+              back from UID's catalogue rooms lands. */}
+          <section id="catalogue" aria-label="Index" className="scroll-mt-8 border-b border-neutral-200 py-14">
             <UidCircles projects={projects} />
           </section>
 

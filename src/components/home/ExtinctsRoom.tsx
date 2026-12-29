@@ -31,6 +31,7 @@ import { EXTINCTS_REPORT_PAGES } from "@/constants/extinctsReportPages";
 import { PAPER_PLATE, Z_INDEX } from "@/constants/design";
 import { DURATION, EASE_OUT } from "@/constants/motion";
 import { typeVoiceClass } from "@/constants/typography";
+import { useTabTrap } from "@/hooks/useTabTrap";
 
 const META = typeVoiceClass("logic", "meta");
 /** The project's own red (its covers and the jury deck). */
@@ -75,8 +76,11 @@ export function ExtinctsRoom() {
         })}
       </div>
 
-      {/* The section. Scrolls on its own when it runs past the room. */}
-      <div role="tabpanel" className="min-h-0 w-full flex-1 overflow-y-auto">
+      {/* The section. Scrolls on its own when it runs past the room. A box that
+          scrolls also cuts whatever leaves it, so it runs 20px past the room's
+          right edge, into the page's margin, and pads the same: the cards stay
+          where they were, with the last one's edge and shadow whole. */}
+      <div role="tabpanel" className="-mr-5 min-h-0 w-[calc(100%+1.25rem)] flex-1 overflow-y-auto pr-5">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={section}
@@ -186,6 +190,8 @@ export function ExtinctsReader({ report, onClose }: { report: ExtinctsReport | n
     close.current = onClose;
   });
   const open = report !== null;
+  const boxRef = useRef<HTMLDivElement>(null);
+  useTabTrap(open, boxRef);
 
   useEffect(() => {
     if (!open) return;
@@ -214,6 +220,7 @@ export function ExtinctsReader({ report, onClose }: { report: ExtinctsReport | n
     <AnimatePresence>
       {report && (
         <motion.div
+          ref={boxRef}
           role="dialog"
           aria-modal="true"
           aria-label={`Report ${index + 1}: ${report.title}`}

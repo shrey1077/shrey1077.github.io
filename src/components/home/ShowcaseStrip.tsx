@@ -99,7 +99,7 @@ function Mark({ src, ink, on }: { src: string; ink?: Ink; on: boolean }) {
     return (
       <span className="relative flex h-full min-w-0 items-center justify-center gap-1.5 px-2.5 py-[0.3rem] sm:py-[0.4rem]">
         <span className={`relative block aspect-square h-full shrink-0 overflow-hidden ${k.round ? "rounded-full" : ""}`}>{art}</span>
-        <span className="truncate text-[0.66rem] font-bold leading-none max-sm:hidden lg:text-[0.74rem]" style={{ fontFamily: "var(--font-barlow), ui-sans-serif, sans-serif" }}>
+        <span className="text-left text-[0.66rem] font-bold leading-[1.05] max-sm:hidden xl:truncate xl:text-[0.74rem] xl:leading-[1.2]" style={{ fontFamily: "var(--font-barlow), ui-sans-serif, sans-serif" }}>
           {k.name}
         </span>
       </span>
@@ -192,10 +192,10 @@ export function ShowcaseStrip({
         const on = it.id === activeId;
         if (creative) {
           return (
-            <Pill key={it.id} side="creative" on={on} label={it.short} onClick={() => onGo(it.id)} className={`${on ? "flex-[1.25_1_auto]" : "flex-[1_1_auto]"} max-w-[17rem] px-2 sm:px-4`}>
+            <Pill key={it.id} side="creative" on={on} label={it.short} onClick={() => onGo(it.id)} className={`${on ? "flex-[1.25_1_auto]" : "flex-[1_1_auto]"} max-w-[17rem] px-2 lg:px-3 xl:px-4`}>
               <span className="relative flex min-w-0 items-center justify-center gap-2">
                 {it.sectionId && <CreativeIcon section={it.sectionId} className="h-4 w-4 shrink-0" />}
-                <span className="face-creative truncate text-[0.78rem] font-bold leading-none max-sm:hidden">{it.short}</span>
+                <span className="face-creative text-[0.68rem] font-bold leading-[1.05] max-sm:hidden max-lg:text-balance max-lg:text-left lg:truncate lg:text-[0.7rem] lg:leading-[1.2] xl:text-[0.78rem]">{it.short}</span>
               </span>
             </Pill>
           );

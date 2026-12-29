@@ -44,6 +44,7 @@ import { PixelButton } from "@/components/home/PixelButton";
 import { usePixelPresence } from "@/components/home/pixelReveal";
 import { SITE } from "@/constants/site";
 import { HOME_TYPE } from "@/constants/faces";
+import { useTabTrap } from "@/hooks/useTabTrap";
 import { typeVoiceClass } from "@/constants/typography";
 
 const META = `${typeVoiceClass("logic", "meta")} text-[0.58rem] tracking-[0.28em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
@@ -64,6 +65,7 @@ const STORY: readonly string[] = [
 function AboutDialog({ open, onClose, reduceMotion }: { open: boolean; onClose: () => void; reduceMotion: boolean }) {
   const ref = usePixelPresence<HTMLDivElement>(open, { cell: 12, duration: 0.55, reduceMotion });
   const panelRef = useRef<HTMLDivElement>(null);
+  useTabTrap(open, panelRef);
   const close = useRef(onClose);
   useEffect(() => {
     close.current = onClose;

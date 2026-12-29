@@ -214,7 +214,7 @@ export function ZabrakuSlide({
         ref={boxRef}
         data-zabraku-robot
         data-own-scroll={OWN_SCROLL || undefined}
-        className="absolute z-[5] bottom-[var(--zb-ground)] left-1/2 h-[var(--zb-tall)] w-[min(100vw,calc(var(--zb-tall)*1.5))] -translate-x-1/2 touch-none [--spline-badge-in:2%] [--spline-badge-lift:60%] stacked:[--spline-badge-lift:55%] phone-side:[--spline-badge-lift:68%] towered:[--spline-badge-lift:69%] short-phone:![--spline-badge-lift:65%]"
+        className="absolute z-[5] bottom-[var(--zb-ground)] left-1/2 h-[var(--zb-tall)] w-[min(100vw,calc(var(--zb-tall)*1.5))] -translate-x-1/2 motion-safe:touch-none [--spline-badge-in:2%] [--spline-badge-lift:60%] stacked:[--spline-badge-lift:55%] phone-side:[--spline-badge-lift:63%] towered:[--spline-badge-lift:69%] short-phone:![--spline-badge-lift:65%]"
       >
         {on && (
           <SplineScene
@@ -232,7 +232,9 @@ export function ZabrakuSlide({
         {live && !ready && (
           <p
             aria-live="polite"
-            className="font-graff pointer-events-none absolute inset-x-0 top-[45%] text-center text-[clamp(0.7rem,1.2vw,0.95rem)] uppercase tracking-[0.24em] text-neutral-500"
+            // It goes by itself if the scene's host never answers
+            // (globals.css); the robot still comes if it does later.
+            className="robot-waits font-graff pointer-events-none absolute inset-x-0 top-[45%] text-center motion-reduce:hidden text-[clamp(0.7rem,1.2vw,0.95rem)] uppercase tracking-[0.24em] text-neutral-500"
           >
             <span className="animate-pulse">Sending Robot from future…</span>
           </p>
@@ -302,8 +304,9 @@ export function ZabrakuSlide({
             {item.years}
           </p>
         </div>
-        <p className="mt-2 hidden whitespace-nowrap phone-up:text-center text-[0.75rem] leading-none text-neutral-500 stacked:block stacked:whitespace-normal stacked:text-balance stacked:text-[0.66rem] stacked:leading-[1.25] towered:sm:hidden phone-up:!whitespace-nowrap phone-up:!text-[0.75rem] phone-up:!leading-none phone-side:block phone-side:whitespace-normal phone-side:leading-tight">
-          {[item.sector, BASED, item.years].filter(Boolean).join(" · ")}
+        <p className="mt-2 hidden whitespace-nowrap phone-up:text-center text-[0.75rem] leading-none text-neutral-500 stacked:block stacked:whitespace-normal stacked:text-balance stacked:text-[0.66rem] stacked:leading-[1.25] towered:sm:hidden phone-up:!whitespace-nowrap phone-up:!text-[0.75rem] phone-up:!leading-none phone-side:block phone-side:whitespace-normal phone-side:text-right phone-side:leading-tight">
+          {/* The years on one line. */}
+          {[item.sector, BASED, item.years?.replace(/ /g, "\u00a0")].filter(Boolean).join(" · ")}
         </p>
       </div>
       {/* Lower left: the clients (owner, 2026-10-17: "include Clients: Casa

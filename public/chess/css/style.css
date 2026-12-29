@@ -468,6 +468,11 @@ ul.dropdown-menu>li>a:hover {
 	padding: 0;
 	color: #2c3e50;
 }
+/* Outside a .container, a row's -15px side margins run past the window. */
+.main__middle__container > .titles {
+	margin-left: 0;
+	margin-right: 0;
+}
 .titles.greener h2 {
 	color: #2ecc71;
 }
@@ -519,7 +524,7 @@ ul.dropdown-menu>li>a:hover {
 	padding: 45px 0;
 }
 .row.with__sep {
-	background: url('../images/lines.png') repeat-x left bottom;
+	background: none;
 }
 
 p.big-paragraph {
@@ -607,7 +612,7 @@ img.full-width {
 }
 .icons__blocks h2 {
 	color: #fff;
-	background: url('../images/lines.png') repeat-x left center;
+	background: none;
 }
 .icons__blocks h3 a {
 	color: #fff;
@@ -635,7 +640,7 @@ img.full-width {
 	width: 100%;
 }
 .separator {
-	background: url('../images/lines.png') repeat-x left 30px;
+	background: none;
 }
 .separator.sub {
 	position: relative;

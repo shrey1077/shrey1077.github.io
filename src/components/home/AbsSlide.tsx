@@ -90,13 +90,23 @@ const ASPECTS: Record<string, readonly number[]> = {
 
 interface Plate {
   src: string;
+  /** A copy at 900 px or under (scripts/make-catalogue-thumbs.mjs), for the
+   *  brands' rows, where it stands some 300 px tall (2026-12-29). */
+  light?: string;
   /** Width ÷ height. */
   a: number;
 }
 
+/** The two brands with a row, and which of their plates have a lighter copy. */
+const LIGHT: Record<string, readonly string[]> = { luzid: ["01", "02", "03", "04", "06", "07"], kartpipe: ["01", "02", "03"] };
+
 /** A folder's plates, 01 … n. */
 const plates = (folder: string): Plate[] =>
-  (ASPECTS[folder] ?? []).map((a, i) => ({ src: `${WORK}/${folder}/${String(i + 1).padStart(2, "0")}.webp`, a }));
+  (ASPECTS[folder] ?? []).map((a, i) => {
+    const n = String(i + 1).padStart(2, "0");
+    const light = LIGHT[folder]?.includes(n) ? `${WORK}/${folder}/_thumbs/${n}.webp` : undefined;
+    return { src: `${WORK}/${folder}/${n}.webp`, light, a };
+  });
 
 /** The post the wall opens on (owner, 2026-12-08: "keep this as the initial
  *  image for abs slider") — Tyson 2.0's Heavy Weight under the Himax banner. */
@@ -303,7 +313,7 @@ function BrandRow({ brand, shown, active }: { brand: Brand; shown: boolean; acti
         >
           {[...run, ...run].map((p, i) => (
             <li key={`${p.src}-${i}`} className="relative h-full shrink-0 overflow-hidden rounded-[clamp(0.6rem,1.2vw,1rem)]" style={{ aspectRatio: String(p.a) }}>
-              <Image src={p.src} alt="" fill sizes="40vw" className="object-cover" />
+              <Image src={p.light ?? p.src} alt="" fill sizes="40vw" className="object-cover" />
             </li>
           ))}
         </ul>

@@ -53,6 +53,9 @@ export interface ContentAsset {
   /** Public URL (served from /public). */
   url: string;
   kind: AssetKind;
+  /** The small copy a grid shows in place of the file; the viewer opens `url`.
+   *  Absent where there is none (scripts/make-catalogue-thumbs.mjs). */
+  thumb?: string;
 }
 
 export interface PhotoCollection {
@@ -167,6 +170,15 @@ function clientDir(slug: string, ...rest: string[]): string {
   return path.join(CONTENT_ROOT, slug, ...rest);
 }
 
+/** Whether a small copy is on disk, and lighter than its original. */
+function isLighter(copy: string, original: string): boolean {
+  try {
+    return fs.statSync(copy).size < fs.statSync(original).size;
+  } catch {
+    return false; // no copy: the grid shows the file itself
+  }
+}
+
 /* -- Readers ------------------------------------------------------------- */
 
 /** All catalogue categories for a client, ordered by meta then name. */
@@ -206,6 +218,9 @@ export interface ArtCollection {
   /** Folder name, verbatim — the collection's title. */
   name: string;
   images: string[];
+  /** A smaller copy of the first image, for the collection's tile: `_cover`
+   *  (scripts/make-catalogue-thumbs.mjs), else the slide's (`_slide`). */
+  cover?: string;
 }
 
 /** The Art room, one collection per folder under `public/content/art`
@@ -213,13 +228,19 @@ export interface ArtCollection {
 export function readArtCollections(): ArtCollection[] {
   const root = path.join(process.cwd(), "public", "content", "art");
   return listDirs(root)
-    .map((folder) => ({
-      name: folder,
-      images: listFiles(path.join(root, folder))
+    .map((folder) => {
+      const dir = path.join(root, folder);
+      const files = listFiles(dir)
         .filter((f) => assetKind(f) === "image")
-        .sort()
-        .map((f) => publicUrl("content", "art", folder, f)),
-    }))
+        .sort();
+      const small = files[0] && `${path.parse(files[0]).name}.webp`;
+      const from = small && ["_cover", "_slide"].find((d) => isLighter(path.join(dir, d, small), path.join(dir, files[0])));
+      return {
+        name: folder,
+        images: files.map((f) => publicUrl("content", "art", folder, f)),
+        ...(small && from ? { cover: publicUrl("content", "art", folder, from, small) } : {}),
+      };
+    })
     .filter((c) => c.images.length > 0);
 }
 
@@ -266,27 +287,32 @@ export function readMarkPlates(): Record<string, MarkPlate> {
 /** One case-study category's plates — curated order and intrinsic dimensions
  *  from the prepare script's `_plates.json`, falling back to whatever webp is
  *  on disk. Lifted out of CaseStudyExperience on 2026-08-20 so the homepage's
- *  Projects preview can read the same plates the client pages do. */
+ *  Projects preview can read the same plates the client pages do. `thumb` is
+ *  the coverflow card's copy, in `_thumbs` (scripts/make-catalogue-thumbs.mjs). */
 export function readCasePlates(
   slug: string,
   folder: string,
-): { url: string; w: number; h: number; name: string }[] {
+): { url: string; w: number; h: number; name: string; thumb?: string }[] {
   const dir = clientDir(slug, "work", folder);
   const base = `/content/clients/${slug}/work/${folder}`;
+  const small = (file: string) => {
+    const copy = `_thumbs/${path.parse(file).name}.webp`;
+    return isLighter(path.join(dir, copy), path.join(dir, file)) ? { thumb: `${base}/${copy}` } : {};
+  };
   try {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(dir, "_plates.json"), "utf8"),
     ) as { src: string; w: number; h: number; name?: string }[];
     return manifest
       .filter((p) => fs.existsSync(path.join(dir, p.src)))
-      .map((p) => ({ url: `${base}/${p.src}`, w: p.w, h: p.h, name: p.name ?? p.src }));
+      .map((p) => ({ url: `${base}/${p.src}`, w: p.w, h: p.h, name: p.name ?? p.src, ...small(p.src) }));
   } catch {
     try {
       return fs
         .readdirSync(dir)
         .filter((f) => f.endsWith(".webp"))
         .sort()
-        .map((f) => ({ url: `${base}/${f}`, w: 1400, h: 933, name: f }));
+        .map((f) => ({ url: `${base}/${f}`, w: 1400, h: 933, name: f, ...small(f) }));
     } catch {
       return [];
     }
@@ -414,6 +440,17 @@ export function readCatalogueCategory(
     const i = captionOrder.indexOf(file);
     return i === -1 ? Number.MAX_SAFE_INTEGER : i;
   };
+  // A picture's small copy: in `_thumbs` beside it, or — Tata IIS, whose page
+  // has them already (prepare-tata-thumbs.mjs) — in `thumbs/<category id>`.
+  const small = (file: string) => {
+    if (assetKind(file) !== "image") return {};
+    const copy = `${path.parse(file).name}.webp`;
+    if (isLighter(path.join(dir, "_thumbs", copy), path.join(dir, file)))
+      return { thumb: publicUrl("content", "clients", slug, "catalogue", folder, "_thumbs", copy) };
+    if (isLighter(clientDir(slug, "thumbs", categoryId, copy), path.join(dir, file)))
+      return { thumb: publicUrl("content", "clients", slug, "thumbs", categoryId, copy) };
+    return {};
+  };
   const assets: CollectionAsset[] = listFiles(dir)
     .sort((a, b) => curationIndex(a) - curationIndex(b) || a.localeCompare(b))
     .map((file) => ({
@@ -422,6 +459,7 @@ export function readCatalogueCategory(
       kind: assetKind(file),
       caption: meta.captions?.[file],
       portrait: meta.portrait?.includes(file) || undefined,
+      ...small(file),
     }));
 
   return {

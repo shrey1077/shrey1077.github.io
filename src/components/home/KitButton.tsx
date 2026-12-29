@@ -26,6 +26,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { motion, type MotionValue } from "framer-motion";
 import { PixelButton } from "@/components/home/PixelButton";
 import { usePixelPresence } from "@/components/home/pixelReveal";
+import { useTabTrap } from "@/hooks/useTabTrap";
 import { MyStack } from "@/components/home/MyStack";
 import { RAINBOW } from "@/components/home/MoodField";
 import { KIT, type KitIcon } from "@/constants/kit";
@@ -147,6 +148,7 @@ export function KitButton({
   const btnRef = usePixelPresence<HTMLDivElement>(show, { cell: 6, duration: 0.55, reduceMotion });
   const popRef = usePixelPresence<HTMLDivElement>(open, { cell: 10, duration: 0.5, reduceMotion });
   const dialogRef = useRef<HTMLDivElement>(null);
+  useTabTrap(open, dialogRef);
   const titleId = useId();
   const opener = useRef<HTMLElement | null>(null);
 

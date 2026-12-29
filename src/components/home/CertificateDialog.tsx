@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { usePixelPresence } from "@/components/home/pixelReveal";
+import { useTabTrap } from "@/hooks/useTabTrap";
 import { PixelButton } from "@/components/home/PixelButton";
 import { HOME_TYPE } from "@/constants/faces";
 
@@ -54,6 +55,7 @@ export function CertificateButton() {
 export function CertificateDialog({ open, onClose, reduceMotion }: { open: boolean; onClose: () => void; reduceMotion: boolean }) {
   const ref = usePixelPresence<HTMLDivElement>(open, { cell: 12, duration: 0.55, reduceMotion });
   const panelRef = useRef<HTMLDivElement>(null);
+  useTabTrap(open, panelRef);
   const close = useRef(onClose);
   useEffect(() => {
     close.current = onClose;

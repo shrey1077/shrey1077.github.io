@@ -30,7 +30,7 @@ import { typeVoiceClass } from "@/constants/typography";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { SlideMessage } from "@/components/home/SlideMessage";
 
-const META = `${typeVoiceClass("logic", "meta")} text-[0.55rem] tracking-[0.26em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
+const META = `${typeVoiceClass("logic", "meta")} text-[0.62rem] tracking-[0.22em] tall-screen:text-[0.75rem] tall-screen:tracking-[0.1em] phone-side:text-[0.78rem] phone-side:tracking-[0.12em] text-neutral-500`;
 
 /** The collections dealt in turn, so one doesn't run on for nine pieces. */
 function deal(thumbs: ArtThumb[]): GalleryImage[] {

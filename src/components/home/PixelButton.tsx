@@ -284,7 +284,7 @@ export function PixelButton({
     side === "logic"
       ? "bg-neutral-900"
       : "bg-[linear-gradient(90deg,#ff2e8b,#ff8a00,#f5c518,#7fbf2e,#00a6a6,#3f6ad8,#7a3fb0)]";
-  const pad = size === "xs" ? "h-7 px-2 text-[0.54rem] sm:px-3 tall-screen:h-10 tall-screen:px-[clamp(0.4rem,3vw,0.75rem)] tall-screen:text-[clamp(0.66rem,3.3vw,0.75rem)] phone-side:h-9 phone-side:text-[0.75rem]" : size === "sm" ? "h-9 px-4 text-[0.6rem]" : "h-11 px-4 text-[0.68rem] sm:px-5 tall-screen:text-[0.75rem] phone-side:text-[0.75rem]";
+  const pad = size === "xs" ? "h-7 px-2 text-[0.62rem] sm:px-3 tall-screen:h-10 tall-screen:px-[clamp(0.4rem,3vw,0.75rem)] tall-screen:text-[clamp(0.66rem,3.3vw,0.75rem)] phone-side:h-9 phone-side:text-[0.75rem]" : size === "sm" ? "h-9 px-4 text-[0.6rem]" : "h-11 px-4 text-[0.68rem] sm:px-5 tall-screen:text-[0.75rem] phone-side:text-[0.75rem]";
   const face =
     side === "logic"
       ? "font-graff uppercase tracking-[0.2em]"

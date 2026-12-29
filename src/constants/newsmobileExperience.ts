@@ -22,8 +22,10 @@ export const NEWSMOBILE_EXPERIENCE: CaseStudyConfig = {
   metaLines: ["newsmobile.in · newsmobile.asia", "Gurugram, Haryana", "2016 — 2018"],
   logo: "/content/career/newsmobile.png",
   // The newsroom's own colour-bars ident, run as a muted wash behind the room.
+  // A lighter copy of backdrop.mp4 (640kB for 2.7MB, no sound track): under the
+  // wash the two can't be told apart.
   backdrop: {
-    src: "/content/clients/newsmobile/brand/backdrop.mp4",
+    src: "/content/clients/newsmobile/brand/backdrop-light.mp4",
     poster: "/content/clients/newsmobile/brand/backdrop-poster.jpg",
   },
   footerNote: "NewsMobile — digital news graphics, 2016–2018",

@@ -84,6 +84,7 @@ import { toStage } from "@/components/home/BrainTraces";
 import { LEFT_BRAIN, RIGHT_BRAIN } from "@/constants/brainCopy";
 import { EASE_OUT } from "@/constants/motion";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 /** Half-width of the centre zone, as a fraction of HALF the screen: 0.4 here is
  *  20% of the full width either side of centre — the owner's "after the mouse
@@ -294,14 +295,18 @@ export function LeftRightBrain({
   const leftBlur = useTransform(leftNear, (n) => `blur(${(1 - n) * 1.6}px)`);
   const rightBlur = useTransform(rightNear, (n) => `blur(${(1 - n) * 1.6}px)`);
 
-  const leftShown = reduceMotion || leftOn;
-  const rightShown = reduceMotion || rightOn;
+  // ⚠ A touch screen has no mouse to bring a word forward: both stand forward
+  // there (2026-12-29 — on a phone held sideways they stayed faint and out of
+  // focus). A tap still draws its line.
+  const touch = useMediaQuery("(hover: none)");
+  const leftShown = reduceMotion || touch || leftOn;
+  const rightShown = reduceMotion || touch || rightOn;
   // The rule's paint is a class, not a motion value: React leaves a class the
   // server sent as it was when hydrating (it never changes after, for reduced
   // motion), so under reduced motion it is painted only once hydrated
   // (useHydrated, 2026-12-02). Everything else here framer-motion draws.
   const hydrated = useHydrated();
-  const rightPainted = rightOn || (reduceMotion && hydrated);
+  const rightPainted = rightOn || touch || (reduceMotion && hydrated);
 
   useEffect(() => {
     leftTarget.set(leftShown ? 1 : 0);
