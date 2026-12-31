@@ -561,7 +561,7 @@ export const PERSONAL_PROJECTS: readonly Showcase[] = [
     points: [
       "Drawing studies, portraits and sketchbooks — observational work.",
       "Painting, ink and pattern, and type studies drawn by hand.",
-      "Model making, and field photographs.",
+      "Model making.",
     ],
     facts: [],
     report: { label: "View Full Collection", href: "/arts-and-crafts" },

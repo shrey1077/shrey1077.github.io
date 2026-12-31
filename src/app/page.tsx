@@ -36,6 +36,7 @@ import { TouchFollow } from "@/components/home/TouchFollow";
 import fs from "node:fs";
 import path from "node:path";
 import { readCasePlates, readLogofolio, readPublicationPageSizes } from "@/content/catalogue";
+import { artShows } from "@/constants/artCull";
 import { PROJECT_STUDIES, STUDY_CONTENT_SLUG } from "@/constants/projectStudies";
 import type { Wall } from "@/components/home/AllProjectsSlide";
 import { SIX_WRITINGS } from "@/constants/showcase";
@@ -101,10 +102,11 @@ const PERSON_LD = {
 
 export default function Home() {
   // Arts & Crafts' slider: the slide-size copies of the pieces it plays, in
-  // order, and their sizes (scripts/make-art-slides.mjs writes the list).
-  const artThumbs: ArtThumb[] = JSON.parse(
+  // order, and their sizes (scripts/make-art-slides.mjs writes the list),
+  // less what the owner took off (artCull).
+  const artThumbs = (JSON.parse(
     fs.readFileSync(path.join(process.cwd(), "public", "content", "art", "_slides.json"), "utf8"),
-  );
+  ) as ArtThumb[]).filter((t) => artShows(t.collection, t.src));
 
   // The All Projects wall: the independent commissions with their plates
   // (as /all-works reads them), and the marks the owner drew. Vivid is on

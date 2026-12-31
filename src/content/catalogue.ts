@@ -25,6 +25,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { artShows } from "@/constants/artCull";
 import { AUTHORED_MARKS } from "@/constants/logofolio";
 
 const CONTENT_ROOT = path.join(process.cwd(), "public", "content", "clients");
@@ -224,14 +225,15 @@ export interface ArtCollection {
 }
 
 /** The Art room, one collection per folder under `public/content/art`
- *  (Painting, Craft, …). Empty until those folders have images. */
+ *  (Painting, Craft, …), less what the owner took off (artCull). Empty until
+ *  those folders have images. */
 export function readArtCollections(): ArtCollection[] {
   const root = path.join(process.cwd(), "public", "content", "art");
   return listDirs(root)
     .map((folder) => {
       const dir = path.join(root, folder);
       const files = listFiles(dir)
-        .filter((f) => assetKind(f) === "image")
+        .filter((f) => assetKind(f) === "image" && artShows(folder, f))
         .sort();
       const small = files[0] && `${path.parse(files[0]).name}.webp`;
       const from = small && ["_cover", "_slide"].find((d) => isLighter(path.join(dir, d, small), path.join(dir, files[0])));
