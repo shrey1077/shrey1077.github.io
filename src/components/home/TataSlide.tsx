@@ -192,9 +192,9 @@ const FILM_FOOT_FADE: React.CSSProperties = {
  *  wide as it is tall sets it in one line, so that every sentence still fits
  *  under it (.perf-tools/tmp/h3num.mjs measures it). */
 const HEADLINE_SIZE =
-  "!leading-[0.94] !tracking-[-0.045em] text-[min(clamp(4.05rem,6.3vw,6.6rem),11.2vh,max(2.4rem,27vh-7.6rem))] [@media(min-aspect-ratio:2/1)_and_(min-height:28rem)_and_(max-height:48rem)]:text-[4.3vw] portrait:text-[4.05rem] phone-up:text-[12.4vw] phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:text-[9.2vw] phone-up:[@media(max-height:38rem)]:text-[7.2vw] phone-side:text-[5vw]";
+  "!leading-[1.02] !tracking-[-0.045em] text-[min(clamp(4.05rem,6.3vw,6.6rem),10.8vh,max(2.4rem,27vh-7.8rem))] [@media(min-aspect-ratio:2/1)_and_(min-height:28rem)_and_(max-height:48rem)]:text-[4.3vw] portrait:text-[4.05rem] phone-up:text-[12.4vw] phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:text-[8.7vw] phone-up:[@media(max-height:38rem)]:text-[7.2vw] phone-side:text-[5vw]";
 const HEADLINE_PLACE =
-  "w-[7.4em] [@media(min-aspect-ratio:2/1)_and_(min-height:28rem)_and_(max-height:48rem)]:w-max mt-[var(--line-gap,0.5rem)] phone-side:w-max phone-up:mt-1.5 phone-up:w-full phone-up:text-center phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:absolute phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:left-0 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:top-full phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:mt-2 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:w-[5.6em] phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:text-left phone-up:[@media(max-height:38rem)]:whitespace-nowrap";
+  "w-[7.4em] [@media(min-aspect-ratio:2/1)_and_(min-height:28rem)_and_(max-height:48rem)]:w-max mt-[var(--line-gap,0.5rem)] phone-side:w-max phone-up:mt-1.5 phone-up:w-full phone-up:text-center phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:absolute phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:left-0 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:top-full phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:mt-1 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:w-[5.6em] phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:text-left phone-up:[@media(max-height:38rem)]:whitespace-nowrap";
 
 /** The gap above the line under the first column ("Position: …"), in
  *  lines; the line itself takes one, or two where the column is narrow. */
@@ -264,7 +264,7 @@ function FilmWrap({
   const filmRef = useRef<HTMLVideoElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const pool = useRef<Painted[]>([]);
-  const [box, setBox] = useState({ w: 0, h: 0, head: 0, logo: 0, line: 0, lineH: 0, strip: 0, ground: 0, spare: 0, tall: false, phone: false, side: false, left: 0, top: 0, floor: 0, frameW: 0, rem: 16 });
+  const [box, setBox] = useState({ w: 0, h: 0, head: 0, logo: 0, line: 0, lineH: 0, least: MAX_REM, strip: 0, ground: 0, spare: 0, tall: false, phone: false, side: false, left: 0, top: 0, floor: 0, frameW: 0, rem: 16 });
   const [wrap, setWrap] = useState<Wrap | null>(null);
   const [frame, setFrame] = useState(0);
   // The type: read off the probe (the slide's own CSS), measured on a canvas.
@@ -302,6 +302,8 @@ function FilmWrap({
         logo,
         line: line?.offsetWidth ?? 0,
         lineH,
+        // Wider in a low, very wide window, or its last sentences don't fit.
+        least: Math.min(58, Math.max(MAX_REM, MAX_REM + (window.innerWidth / window.innerHeight - 1.95) * 90)),
         strip: 0.6 * rem,
         ground: g ? g.offsetTop - el.offsetTop : el.clientHeight,
         spare: frame ? frameRight - el.offsetLeft : el.clientWidth,
@@ -401,9 +403,9 @@ function FilmWrap({
   // film under the second, its left edge on the column's (owner: "left Align
   // the animation with 2nd column"), FILM_GROW of the column's width where
   // the slide has the room to its right — smaller if the room is too short
-  // for it. As wide as the headline over it where that is wider (since
+  // for it. A little wider than the headline over it on a big screen (since
   // 2026-12-31): the words shorter, all of them fit under it.
-  const width = Math.min(box.w, Math.max(MAX_REM * 16, box.line));
+  const width = Math.min(box.w, Math.max(box.least * 16, box.line * 1.08));
   const gutter = (type?.size ?? 12) * GUTTER_EM;
   // Two swiped pages held upright, and on its side since 2026-12-25: there
   // both columns fitted only at 8px.
