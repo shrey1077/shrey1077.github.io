@@ -19,6 +19,9 @@ const ART_OFF: ReadonlySet<string> = new Set([
   "Field Photographs/02",
   "Field Photographs/03",
   "Field Photographs/04",
+  // The stepped calendar with a foot and a hand in the picture; 02 is the
+  // same view without them (owner, the same day).
+  "Model Making/01",
 ]);
 
 /** Whether a piece still shows — `file` as a name or any path to it. */
