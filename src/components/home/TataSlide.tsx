@@ -186,6 +186,16 @@ const FILM_FOOT_FADE: React.CSSProperties = {
   WebkitMaskComposite: "source-in",
 };
 
+/** The headline: its size, and where it stands at each shape of screen
+ *  (a phone of 38 to 44rem, and a shorter one, apart). Its last measure on a
+ *  wide screen: a low window takes some of it back, and one twice as
+ *  wide as it is tall sets it in one line, so that every sentence still fits
+ *  under it (.perf-tools/tmp/h3num.mjs measures it). */
+const HEADLINE_SIZE =
+  "!leading-[0.94] !tracking-[-0.045em] text-[min(clamp(4.05rem,6.3vw,6.6rem),11.2vh,max(2.4rem,27vh-7.6rem))] [@media(min-aspect-ratio:2/1)_and_(min-height:28rem)_and_(max-height:48rem)]:text-[4.3vw] portrait:text-[4.05rem] phone-up:text-[12.4vw] phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:text-[9.2vw] phone-up:[@media(max-height:38rem)]:text-[7.2vw] phone-side:text-[5vw]";
+const HEADLINE_PLACE =
+  "w-[7.4em] [@media(min-aspect-ratio:2/1)_and_(min-height:28rem)_and_(max-height:48rem)]:w-max mt-[var(--line-gap,0.5rem)] phone-side:w-max phone-up:mt-1.5 phone-up:w-full phone-up:text-center phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:absolute phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:left-0 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:top-full phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:mt-2 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:w-[5.6em] phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:text-left phone-up:[@media(max-height:38rem)]:whitespace-nowrap";
+
 /** The gap above the line under the first column ("Position: …"), in
  *  lines; the line itself takes one, or two where the column is narrow. */
 const POSITION_GAP = 0.75;
@@ -254,7 +264,7 @@ function FilmWrap({
   const filmRef = useRef<HTMLVideoElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const pool = useRef<Painted[]>([]);
-  const [box, setBox] = useState({ w: 0, h: 0, head: 0, mark: 0, strip: 0, ground: 0, spare: 0, tall: false, phone: false, side: false, left: 0, top: 0, floor: 0, frameW: 0, rem: 16 });
+  const [box, setBox] = useState({ w: 0, h: 0, head: 0, logo: 0, line: 0, lineH: 0, strip: 0, ground: 0, spare: 0, tall: false, phone: false, side: false, left: 0, top: 0, floor: 0, frameW: 0, rem: 16 });
   const [wrap, setWrap] = useState<Wrap | null>(null);
   const [frame, setFrame] = useState(0);
   // The type: read off the probe (the slide's own CSS), measured on a canvas.
@@ -276,18 +286,26 @@ function FilmWrap({
       const frame = el.offsetParent as HTMLElement | null;
       const frameRight = frame ? frame.clientWidth - (parseFloat(getComputedStyle(frame).paddingRight) || 0) : 0;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const tall = window.matchMedia("(orientation: portrait)").matches;
+      const line = headRef.current?.querySelector<HTMLElement>("[data-slide-message]");
+      const logo = headRef.current?.querySelector("img")?.offsetHeight ?? 0;
+      const lineH = line?.offsetHeight ?? 0;
       setBox({
         w: el.clientWidth,
         h: el.clientHeight,
-        head: headRef.current?.offsetHeight ?? 0,
-        // The wordmark itself (the head without its padding), and the strip's
+        // On a wide screen the head's gaps are shared out once the words are
+        // in (`gap`, below), so there it counts with the least they may be.
+        head: tall ? (headRef.current?.offsetHeight ?? 0) : logo + lineH + 2 * Math.min(10, 0.009 * window.innerHeight),
+        // The wordmark, the headline, and the strip's
         // foot above this box's top: the slide frame clears the strip by 0.6rem
         // (globals.css, .slide-frame).
-        mark: (headRef.current?.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0,
+        logo,
+        line: line?.offsetWidth ?? 0,
+        lineH,
         strip: 0.6 * rem,
         ground: g ? g.offsetTop - el.offsetTop : el.clientHeight,
         spare: frame ? frameRight - el.offsetLeft : el.clientWidth,
-        tall: window.matchMedia("(orientation: portrait)").matches,
+        tall,
         // A phone held upright (globals.css's phone-upright rule): the
         // artwork there runs out past this box to the slide's edges.
         phone: window.matchMedia("(max-width: 639.98px) and (orientation: portrait)").matches,
@@ -383,8 +401,9 @@ function FilmWrap({
   // film under the second, its left edge on the column's (owner: "left Align
   // the animation with 2nd column"), FILM_GROW of the column's width where
   // the slide has the room to its right — smaller if the room is too short
-  // for it.
-  const width = Math.min(box.w, MAX_REM * 16);
+  // for it. As wide as the headline over it where that is wider (since
+  // 2026-12-31): the words shorter, all of them fit under it.
+  const width = Math.min(box.w, Math.max(MAX_REM * 16, box.line));
   const gutter = (type?.size ?? 12) * GUTTER_EM;
   // Two swiped pages held upright, and on its side since 2026-12-25: there
   // both columns fitted only at 8px.
@@ -520,9 +539,13 @@ function FilmWrap({
   }, [planKey, wrap, type, measure, width, room, filmW, filmH, filmAt, columnsAt, feet, inkTop, posRoom, pages, across, copy, box.rem]);
   const ready = plan && plan.key === planKey ? plan : null;
 
-  /** The wordmark's top on a wide screen, midway between the strip and the
-   *  words. */
-  const headTop = !box.tall && ready ? Math.max(0, (box.ground - ready.reach - box.strip) / 2 - box.mark / 2) : null;
+  /** The wordmark's top on a wide screen, and the headline's gap under it: the
+   *  room between the strip and the words shared out evenly, so the headline
+   *  stands midway between the wordmark and the words (owner, 2026-12-31:
+   *  "keep the heading in center with respect to logo and small text"). */
+  const free = ready ? box.ground - ready.reach - box.logo - box.lineH : 0;
+  const headTop = !box.tall && ready ? Math.max(0, (free + box.strip) / 3 - box.strip) : null;
+  const gap = headTop !== null ? Math.max(0, (free - headTop) / 2) : 0;
 
   // Where the words stand, for the student (TataTurn): the wordmark and its
   // line, the columns down to the second's foot, and the boy with his cage.
@@ -532,17 +555,20 @@ function FilmWrap({
     if (box.tall) return onWords(null);
     if (!ready || headTop === null) return;
     const mark = headRef.current?.querySelector("img")?.offsetWidth ?? 0;
+    const line = box.top + headTop + box.logo + gap;
     const block = box.top + box.ground - ready.reach;
     const boyTop = ready.filmY + inkTop * filmH;
     onWords({
       floor: box.floor,
       boxes: [
-        { right: box.left + mark, top: box.top + headTop, foot: box.top + headTop + box.mark },
+        { right: box.left + mark, top: box.top + headTop, foot: box.top + headTop + box.logo },
+        // The headline, wider than the wordmark over it.
+        { right: box.left + box.line, top: line, foot: line + box.lineH },
         { right: box.left + width, top: block, foot: block + (pages ? ready.first : boyTop + TOUCHED_LINES * lineH) },
         { right: box.left + filmAt + BOY * filmW, top: block + boyTop, foot: block + ready.reach },
       ],
     });
-  }, [onWords, box, ready, headTop, inkTop, filmH, filmW, filmAt, width, pages, lineH]);
+  }, [onWords, box, ready, headTop, gap, inkTop, filmH, filmW, filmAt, width, pages, lineH]);
 
   // Reduced motion: the last frame, still, and the words round it.
   const shown = reduceMotion ? (wrap ? wrap.frames.length - 1 : 0) : frame;
@@ -601,13 +627,14 @@ function FilmWrap({
       {/* On a wide screen the wordmark stands midway between the strip and
           the words (owner, 2026-10-17: "bring tata iis logo in center of upper
           tabs and lower text"); on a tall one the artwork fills that room, so
-          it keeps the top. */}
+          it keeps the top. The headline stands midway between the two
+          (`gap`). */}
       {/* (On a phone held upright the artwork starts just under the
           wordmark — owner, 2026-12-05 — so the gap under it is small there.) */}
       <div
         ref={headRef}
-        className="absolute inset-x-0 top-0 pb-[clamp(0.75rem,4.5vh,2.75rem)] max-sm:portrait:pb-2"
-        style={headTop !== null ? { top: headTop } : undefined}
+        className="absolute inset-x-0 top-0 portrait:pb-[clamp(0.75rem,4.5vh,2.75rem)] max-sm:portrait:pb-2"
+        style={headTop !== null ? ({ top: headTop, "--line-gap": `${gap}px` } as React.CSSProperties) : undefined}
       >
         {head}
       </div>
@@ -802,17 +829,20 @@ function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: bool
                globals.css's .slide-frame.is-logic). */
             head={
               <div className="phone-up:relative phone-up:w-[calc(100vw-2rem)]">
-              <span className="relative block aspect-[1020/257] w-[min(100%,24rem,calc(13vh*1020/257))] portrait:w-[min(100%,18rem,calc(10vh*1020/257))] max-sm:portrait:!w-[70vw] max-sm:portrait:ml-[calc(15vw-1rem)] max-sm:portrait:[@media(max-height:36rem)]:!w-[52vw] max-sm:portrait:[@media(max-height:36rem)]:!ml-[calc(24vw-1rem)]">
+              <span className="relative block aspect-[1020/257] w-[min(100%,24rem,calc(10vh*1020/257))] portrait:w-[min(100%,18rem,calc(10vh*1020/257))] max-sm:portrait:!w-[70vw] max-sm:portrait:ml-[calc(15vw-1rem)] max-sm:portrait:[@media(max-height:36rem)]:!w-[52vw] max-sm:portrait:[@media(max-height:36rem)]:!ml-[calc(24vw-1rem)]">
                 <Image src={WORDMARK} alt="TATA IIS — Tata Indian Institute of Skills" fill sizes="24rem" className="object-contain object-left" />
               </span>
               {/* One element with the wordmark, so the two are centred together.
-                  On a short phone in the white left of the student instead,
-                  over the button, so the student keeps his height — but not on the
-                  shortest (320 × 568), where the button leaves it no room there: one
-                  line under the wordmark, which is smaller to make way. */}
+                  THREE TIMES the usual size since 2026-12-31 (owner: "font size
+                  for new heading shud be 3 times bigger"), in two lines: its
+                  width is in ems, so it breaks alike at every size. As big as
+                  the room allows on a phone: two lines right across; on a
+                  short one three, in the white left of the student, over the
+                  button; on the shortest, and on its side, one. */}
               <SlideMessage
                 id="tata-iis"
-                className="mt-[clamp(0.5rem,1.6vh,1rem)] phone-up:mt-1.5 phone-up:[@media(max-height:36rem)]:mt-1 phone-up:text-center phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:absolute phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:left-0 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:top-full phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:mt-4 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:w-[9.5rem] phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:text-left"
+                size={HEADLINE_SIZE}
+                className={HEADLINE_PLACE}
               />
               </div>
             }
