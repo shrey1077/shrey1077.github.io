@@ -49,6 +49,7 @@ import { BrainFooter } from "@/components/home/BrainFooter";
 import { BrainHalfShade } from "@/components/home/BrainHalfShade";
 import { AboutMe } from "@/components/home/AboutMe";
 import { PixelButton } from "@/components/home/PixelButton";
+import { NewYearSticker } from "@/components/home/NewYearSticker";
 import { useFlight } from "@/components/home/flight";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { SITE } from "@/constants/site";
@@ -809,6 +810,8 @@ export function HeroStage() {
               Download Resume <span aria-hidden>↓</span>
             </PixelButton>
           </div>
+          {/* The bottom left corner, for the New Year. */}
+          {size && orbW > 0 && <NewYearSticker />}
         </motion.div>
       </motion.div>
 

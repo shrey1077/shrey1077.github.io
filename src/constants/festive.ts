@@ -14,4 +14,7 @@
  */
 export const FESTIVE_ON = true;
 export const HAT_ON = false;
+/** The New Year sticker in the first slide's corner (NewYearSticker; owner,
+ *  2026-12-31). It goes with the snow, on the same date. */
+export const NEW_YEAR_ON = true;
 export const FESTIVE_UNTIL = Date.parse("2027-01-07T00:00:00+05:30");
