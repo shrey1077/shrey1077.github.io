@@ -264,6 +264,12 @@ export const TATA_OFF_PAGE: ReadonlySet<string> = new Set([
   "/content/clients/tata-iis/campus/workshop-band.webp",
 ]);
 
+/** Off every page, the catalogue rooms too (2026-12-31): the Trainee Spotlight
+ *  post that gives a trainee's name, photograph and family income. */
+const TATA_OFF_SITE: ReadonlySet<string> = new Set([
+  "/content/clients/tata-iis/catalogue/Socials & Screens/iism-story1-mum.webp",
+]);
+
 const plain = (url: string) => {
   try {
     return decodeURIComponent(url);
@@ -272,9 +278,14 @@ const plain = (url: string) => {
   }
 };
 
+/** False for a picture that shows nowhere on the site. */
+export function onSite(url: string): boolean {
+  return !TATA_OFF_SITE.has(plain(url));
+}
+
 /** False for a picture the owner took off the page. */
 export function onTataPage(url: string): boolean {
-  return !TATA_OFF_PAGE.has(plain(url));
+  return onSite(url) && !TATA_OFF_PAGE.has(plain(url));
 }
 
 /** Pieces filed in one Print set that belong in another: by file name

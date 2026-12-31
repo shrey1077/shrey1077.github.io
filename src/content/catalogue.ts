@@ -26,6 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { artShows } from "@/constants/artCull";
+import { onSite } from "@/constants/tataCull";
 import { AUTHORED_MARKS } from "@/constants/logofolio";
 
 const CONTENT_ROOT = path.join(process.cwd(), "public", "content", "clients");
@@ -142,6 +143,19 @@ function countFilesDeep(dir: string): number {
   return count;
 }
 
+/** A catalogue folder's own files, less any taken off the whole site. */
+function listCatalogueFiles(slug: string, folder: string): string[] {
+  return listFiles(clientDir(slug, "catalogue", folder)).filter((f) =>
+    onSite(publicUrl("content", "clients", slug, "catalogue", folder, f)),
+  );
+}
+
+/** How many pieces a category holds, less any taken off the whole site. */
+function countCatalogueFiles(slug: string, folder: string): number {
+  const dir = clientDir(slug, "catalogue", folder);
+  return countFilesDeep(dir) - (listFiles(dir).length - listCatalogueFiles(slug, folder).length);
+}
+
 function readMeta(dir: string): FolderMeta {
   try {
     const raw = fs.readFileSync(path.join(dir, "_meta.json"), "utf8");
@@ -189,7 +203,7 @@ export function readCatalogue(slug: string): CatalogueCategory[] {
     .map((folder) => {
       const dir = path.join(root, folder);
       const meta = readMeta(dir);
-      const files = listFiles(dir);
+      const files = listCatalogueFiles(slug, folder);
       // Card cover: the meta's pick when it exists on disk, else first image.
       const cover =
         (meta.cover && files.includes(meta.cover) && meta.cover) ||
@@ -198,7 +212,7 @@ export function readCatalogue(slug: string): CatalogueCategory[] {
         id: folderToId(folder),
         name: folder,
         description: meta.description,
-        assetCount: countFilesDeep(dir),
+        assetCount: countCatalogueFiles(slug, folder),
         coverUrl: cover
           ? publicUrl("content", "clients", slug, "catalogue", folder, cover)
           : undefined,
@@ -453,7 +467,7 @@ export function readCatalogueCategory(
       return { thumb: publicUrl("content", "clients", slug, "thumbs", categoryId, copy) };
     return {};
   };
-  const assets: CollectionAsset[] = listFiles(dir)
+  const assets: CollectionAsset[] = listCatalogueFiles(slug, folder)
     .sort((a, b) => curationIndex(a) - curationIndex(b) || a.localeCompare(b))
     .map((file) => ({
       name: path.parse(file).name,
@@ -476,7 +490,7 @@ export function readCatalogueCategory(
       name: folder,
       description: meta.description,
       story: meta.story,
-      assetCount: countFilesDeep(dir),
+      assetCount: countCatalogueFiles(slug, folder),
       coverUrl: assets.find((a) => a.kind === "image")?.url,
     },
     assets,
