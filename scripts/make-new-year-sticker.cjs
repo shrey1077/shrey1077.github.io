@@ -1,13 +1,16 @@
 /**
  * make-new-year-sticker — the home page's New Year sticker (NewYearSticker;
- * owner, 2026-12-31), as one SVG: the words drawn as outlines in Caveat Brush
- * (SIL Open Font License), so the page fetches no font for it. White and
- * rainbow on the band's black, cut out along the lettering with a white edge,
- * and a pixel firework in the site's squares.
+ * owner, 2026-12-31), as one SVG. In the site's own terms since the same day
+ * (owner: "the sticker should match the website theme"; it was a brush script
+ * on a black cut-out): the words in Digibra, the name's and the PORTFOLIO
+ * mark's face, drawn as outlines so nothing waits for a font; the year in the
+ * band's squares, black for the logic half and the rainbow for the
+ * imagination half, as the band and the headline split; on the buttons' white
+ * with their black line.
  *
- *   npm run build && node scripts/make-new-year-sticker.cjs 2027
+ *   node scripts/make-new-year-sticker.cjs 2027
  *
- * Reads the face out of the last build (out/_next/static/media).
+ * ⚠ The year is drawn in squares, not in Digibra: its 7 reads as a 1.
  */
 const fs = require("fs");
 const path = require("path");
@@ -15,24 +18,15 @@ const fontkit = require("next/dist/compiled/@next/font/dist/fontkit");
 const create = fontkit.create ?? fontkit.default?.create ?? fontkit.default ?? fontkit;
 
 const YEAR = process.argv[2] ?? "2027";
-const MEDIA = "out/_next/static/media";
 const OUT = `public/content/festive/new-year-${YEAR}.svg`;
-
-let face;
-for (const f of fs.readdirSync(MEDIA).filter((n) => n.endsWith(".woff2"))) {
-  try {
-    const x = create(fs.readFileSync(path.join(MEDIA, f)));
-    if (/Caveat ?Brush/i.test(x.familyName) && x.hasGlyphForCodePoint(72) && x.hasGlyphForCodePoint(121)) { face = x; break; }
-  } catch {}
-}
-if (!face) throw new Error("Caveat Brush isn't in the build");
+const face = create(fs.readFileSync("public/fonts/digibra.woff2"));
 
 const LETTER = { moveTo: "M", lineTo: "L", quadraticCurveTo: "Q", bezierCurveTo: "C", closePath: "Z" };
-/** A word as a path, `w` wide with its ink's top left at x0,y0. */
-function word(text, w, x0, y0) {
+/** A word as a path, `w` wide with its ink's top left at x0,y0; and its height. */
+function word(text, w, x0, y0, track = 0) {
   const run = face.layout(text);
   let x = 0;
-  const box = [Infinity, Infinity, -Infinity];
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
   const parts = [];
   run.glyphs.forEach((g, i) => {
     const X = x + (run.positions[i].xOffset || 0);
@@ -41,27 +35,57 @@ function word(text, w, x0, y0) {
       box[0] = Math.min(box[0], X + b.minX);
       box[1] = Math.min(box[1], -b.maxY);
       box[2] = Math.max(box[2], X + b.maxX);
+      box[3] = Math.max(box[3], -b.minY);
     }
     for (const c of g.path.commands) parts.push([c.command, c.args.map((a, j) => (j % 2 ? -a : a + X))]);
-    x += run.positions[i].xAdvance;
+    x += run.positions[i].xAdvance + track * face.unitsPerEm;
   });
   const k = w / (box[2] - box[0]);
-  return parts.map(([c, a]) => LETTER[c] + a.map((v, j) => Math.round((v - box[j % 2]) * k + (j % 2 ? y0 : x0))).join(" ")).join("");
+  return {
+    d: parts.map(([c, a]) => LETTER[c] + a.map((v, j) => Math.round((v - box[j % 2]) * k + (j % 2 ? y0 : x0))).join(" ")).join(""),
+    h: Math.round((box[3] - box[1]) * k),
+  };
 }
 
-const happy = word("Happy", 380, 70, 60);
-const newYear = word("New Year", 520, 40, 212);
-const year = word(YEAR, 300, 150, 348);
-/** The firework: squares on a 14-unit grid. */
-const C = 14;
-const px = [[3, 0, "#f5c518"], [3, 1, "#f5c518"], [3, 5, "#ff2e8b"], [3, 6, "#ff2e8b"], [0, 3, "#19c3c3"], [1, 3, "#19c3c3"], [5, 3, "#ff8a00"], [6, 3, "#ff8a00"], [1, 1, "#7fd03a"], [5, 1, "#ff5a3c"], [1, 5, "#6f8dff"], [5, 5, "#c07bff"], [3, 3, "#ffffff"]];
-const at = (i, j) => `M${474 + i * C} ${92 + j * C}h${C - 2}v${C - 2}h-${C - 2}z`;
-const all = happy + newYear + year + px.map(([i, j]) => at(i, j)).join("");
-// …and what the words leave open between the lines, filled in.
-const fill = "M100 190h430v60h-430z";
-const layer = (color, wide) => `<use href="#a" fill="${color}" stroke="${color}" stroke-width="${wide}" stroke-linejoin="round"/>`;
+/** The digits, five squares by seven. */
+const DIGIT = {
+  0: "01110 11011 11011 11011 11011 11011 01110", 1: "00110 01110 00110 00110 00110 00110 01111",
+  2: "11110 00011 00011 01110 11000 11000 11111", 3: "11110 00011 00011 01110 00011 00011 11110",
+  4: "11011 11011 11011 11111 00011 00011 00011", 5: "11111 11000 11000 11110 00011 00011 11110",
+  6: "01111 11000 11000 11110 11011 11011 01110", 7: "11111 00011 00011 00110 00110 01100 01100",
+  8: "01110 11011 11011 01110 11011 11011 01110", 9: "01110 11011 11011 01111 00011 00011 11110",
+};
+const RAINBOW = ["#ff2e8b", "#ff8a00", "#f5c518", "#7fbf2e", "#00a6a6", "#3f6ad8", "#7a3fb0"];
+/** The rainbow at t (0–1), its stops blended. */
+const paint = (t) => {
+  const p = Math.min(Math.max(t, 0), 1) * (RAINBOW.length - 1), i = Math.min(Math.floor(p), RAINBOW.length - 2);
+  const ch = (h, n) => parseInt(h.slice(1 + n * 2, 3 + n * 2), 16);
+  return "#" + [0, 1, 2].map((n) => Math.round(ch(RAINBOW[i], n) + (ch(RAINBOW[i + 1], n) - ch(RAINBOW[i], n)) * (p - i)).toString(16).padStart(2, "0")).join("");
+};
+const INK = "#111";
+/** The logic half's squares: black, one in three a shade up, as on the band. */
+const GREY = [INK, INK, "#3d3d3d"];
 
+const X = 75, W = 500, CELL = W / 23;
+const happy = word("HAPPY", W, X, 78);
+const ny = word("NEW YEAR", W, X, 78 + happy.h + 34);
+const top = 78 + happy.h + 34 + ny.h + 42;
+let squares = "";
+[...YEAR].forEach((d, n) =>
+  DIGIT[d].split(" ").forEach((row, j) =>
+    [...row].forEach((on, i) => {
+      if (on !== "1") return;
+      const col = n * 6 + i;
+      const c = n < 2 ? GREY[(col * 7 + j * 5) % 3] : paint((col - 12) / 10);
+      squares += `<path fill="${c}" d="M${+(X + col * CELL).toFixed(1)} ${+(top + j * CELL).toFixed(1)}h${+(CELL - 2.6).toFixed(1)}v${+(CELL - 2.6).toFixed(1)}h-${+(CELL - 2.6).toFixed(1)}z"/>`;
+    }),
+  ),
+);
+const H = Math.round(top + 7 * CELL + 38);
+const card = (x, fill, more = "") => `<rect x="${20 + x}" y="${20 + x}" width="${610 - 2 * x}" height="${H - 2 * x}" rx="${74 - x}" fill="${fill}"${more}/>`;
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -10 650 560" width="650" height="560"><defs><path id="a" d="${all}"/><linearGradient id="r" gradientUnits="userSpaceOnUse" x1="40" x2="560" y1="0" y2="0"><stop stop-color="#ff2e8b"/><stop offset=".22" stop-color="#ff8a00"/><stop offset=".42" stop-color="#f5c518"/><stop offset=".6" stop-color="#7fd03a"/><stop offset=".8" stop-color="#19c3c3"/><stop offset="1" stop-color="#6f8dff"/></linearGradient></defs><g transform="rotate(-6 300 270)">${layer("#d4d4d4", 92)}${layer("#fff", 86)}${layer("#111", 58)}<path d="${fill}" fill="#111"/><path d="${happy}${year}" fill="#fff"/><path d="${newYear}" fill="url(#r)"/>${px.map(([i, j, c]) => `<path d="${at(i, j)}" fill="${c}"/>`).join("")}</g></svg>
-`);
-console.log(OUT, Math.round(fs.statSync(OUT).size / 1024), "KB");
+fs.writeFileSync(
+  OUT,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 ${H + 40}" width="650" height="${H + 40}">${card(0, "#fff")}${card(14, "#fff", ` stroke="${INK}" stroke-width="7"`)}<path d="${happy.d}${ny.d}" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${squares}</svg>\n`,
+);
+console.log(OUT, `650x${H + 40}`, Math.round(fs.statSync(OUT).size / 1024), "KB");
