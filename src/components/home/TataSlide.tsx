@@ -802,15 +802,17 @@ function TataOverview({ item, live, reduceMotion }: { item: Showcase; live: bool
                globals.css's .slide-frame.is-logic). */
             head={
               <div className="phone-up:relative phone-up:w-[calc(100vw-2rem)]">
-              <span className="relative block aspect-[1020/257] w-[min(100%,24rem,calc(13vh*1020/257))] portrait:w-[min(100%,18rem,calc(10vh*1020/257))] max-sm:portrait:!w-[70vw] max-sm:portrait:ml-[calc(15vw-1rem)]">
+              <span className="relative block aspect-[1020/257] w-[min(100%,24rem,calc(13vh*1020/257))] portrait:w-[min(100%,18rem,calc(10vh*1020/257))] max-sm:portrait:!w-[70vw] max-sm:portrait:ml-[calc(15vw-1rem)] max-sm:portrait:[@media(max-height:36rem)]:!w-[52vw] max-sm:portrait:[@media(max-height:36rem)]:!ml-[calc(24vw-1rem)]">
                 <Image src={WORDMARK} alt="TATA IIS — Tata Indian Institute of Skills" fill sizes="24rem" className="object-contain object-left" />
               </span>
               {/* One element with the wordmark, so the two are centred together.
                   On a short phone in the white left of the student instead,
-                  over the button, so the student keeps his height. */}
+                  over the button, so the student keeps his height — but not on the
+                  shortest (320 × 568), where the button leaves it no room there: one
+                  line under the wordmark, which is smaller to make way. */}
               <SlideMessage
                 id="tata-iis"
-                className="mt-[clamp(0.5rem,1.6vh,1rem)] phone-up:mt-1.5 phone-up:text-center phone-up:[@media(max-height:44rem)]:absolute phone-up:[@media(max-height:44rem)]:left-0 phone-up:[@media(max-height:44rem)]:top-full phone-up:[@media(max-height:44rem)]:mt-4 phone-up:[@media(max-height:44rem)]:w-[9.5rem] phone-up:[@media(max-height:44rem)]:text-left"
+                className="mt-[clamp(0.5rem,1.6vh,1rem)] phone-up:mt-1.5 phone-up:[@media(max-height:36rem)]:mt-1 phone-up:text-center phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:absolute phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:left-0 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:top-full phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:mt-4 phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:w-[9.5rem] phone-up:[@media(min-height:38.01rem)_and_(max-height:44rem)]:text-left"
               />
               </div>
             }

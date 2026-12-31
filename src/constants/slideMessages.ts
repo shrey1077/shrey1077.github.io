@@ -11,8 +11,9 @@
  * not there. Edit a line here and its slide follows.
  */
 export const SLIDE_MESSAGES = {
-  /** The identity is built on one construction grid; 180+ artifacts from it. */
-  "tata-iis": { lead: "One grid. 180+ artifacts." },
+  /** The owner's pick of ten (2026-12-31). Until then "One grid. 180+
+   *  artifacts." — the count is still on the project page. */
+  "tata-iis": { lead: "Designing India’s skill story." },
   /** The mark is a mycelial monogram; the company works in mushrooms. */
   "azoth-biotech": { lead: "Identity grown from mycelium." },
   /** ABS sells to shops, not to shoppers: its posts were made for retailers
