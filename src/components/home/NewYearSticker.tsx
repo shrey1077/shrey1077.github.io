@@ -3,7 +3,7 @@
 /**
  * NewYearSticker — "Happy New Year 2027" in the first slide's bottom left
  * corner (owner, 2026-12-31: "add a happy new year sticker on bottom left
- * corner on main page"), until 7 January with the snow (constants/festive).
+ * corner on main page"), until the date in constants/festive.
  *
  * In the page's own terms (owner, the same day: "the sticker should match the
  * website theme"): the words in Digibra, the name's face; the year in the

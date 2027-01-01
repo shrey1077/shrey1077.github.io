@@ -2,7 +2,7 @@
 
 /**
  * Snow — a minimal snowfall over the home page (owner, 2026-12-24), until
- * 7 January (constants/festive).
+ * the date in constants/festive.
  *
  * In the site's own squares: small ones, and a few flakes drawn on a pixel
  * grid. One ice blue, mid-toned, because the slides under it are white, black

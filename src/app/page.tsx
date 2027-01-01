@@ -161,7 +161,7 @@ export default function Home() {
         <HeroStage />
       </Flythrough>
       <SiteFooter />
-      {/* A little snow, until 7 January (constants/festive). */}
+      {/* A little snow, until the date in constants/festive. */}
       <Snow />
       {/* Phones and tablets: the page explained in handwriting, as it opens
           (2026-12-25; owner: "have a page explainer in beginning"). It took
